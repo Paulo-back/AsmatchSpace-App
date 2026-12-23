@@ -61,8 +61,9 @@ public class AuthInterceptor implements Interceptor {
 
         Response response = chain.proceed(requestComToken);
 
-        // Enviamos um token e o servidor o rejeitou: sessão expirada/ inválida.
-        if (response.code() == 401 || response.code() == 403) {
+        // Só 401 quer dizer sessão inválida. 403 é uma ação negada e 5xx é falha do servidor:
+        // encerrar a sessão nesses casos apagaria os alarmes de lembrete.
+        if (response.code() == 401) {
             tratarSessaoExpirada(session);
         }
 

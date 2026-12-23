@@ -68,10 +68,10 @@ public class LembreteScheduler {
     /**
      * Agenda de novo os lembretes guardados.
      *
-     * @param aposReinicio true quando o aparelho reiniciou e os alarmes se perderam. Se for false,
+     * @param refazerTodos true quando os alarmes podem ter se perdido, como num reinício. Se for false,
      *                     um lembrete atrasado ainda está na fila do Android e não é tocado aqui.
      */
-    public static void reagendarTodos(Context context, boolean aposReinicio) {
+    public static void reagendarTodos(Context context, boolean refazerTodos) {
         SharedPreferences prefs = prefs(context);
         long agora = System.currentTimeMillis();
 
@@ -83,7 +83,7 @@ public class LembreteScheduler {
                 Log.w(TAG, "Entrada inválida, ignorando: " + entry.getKey());
                 continue;
             }
-            if (!aposReinicio && lembrete.disparoEmMillis() < agora) continue;
+            if (!refazerTodos && lembrete.disparoEmMillis() < agora) continue;
 
             if (!agendar(context, lembrete, agora)) {
                 prefs.edit().remove(entry.getKey()).apply();

@@ -141,9 +141,9 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
             @Override
             public void onResponse(Call<DadosDetalhamentoCliente> call,
                                    Response<DadosDetalhamentoCliente> response) {
+                // Token recusado (401) é tratado no AuthInterceptor; outros erros mantêm a sessão
                 if (!response.isSuccessful()) {
-                    session.clear(MainActivity.this);
-                    redirecionarParaLogin();
+                    Log.w("MainActivity", "Token não validado, resposta " + response.code());
                 }
             }
             @Override

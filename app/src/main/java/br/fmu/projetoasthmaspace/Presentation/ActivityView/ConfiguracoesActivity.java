@@ -14,6 +14,7 @@ import androidx.work.WorkManager;
 import br.fmu.projetoasthmaspace.Core.Util.PermissoesLembrete;
 import br.fmu.projetoasthmaspace.Data.worker.NotificacaoScheduler;
 import br.fmu.projetoasthmaspace.Core.Session.UserSessionManager;
+import br.fmu.projetoasthmaspace.Data.worker.LembreteScheduler;
 import br.fmu.projetoasthmaspace.R;
 import br.fmu.projetoasthmaspace.Data.Service.Client.ApiClient;
 import br.fmu.projetoasthmaspace.Data.Service.Client.ApiService;
@@ -95,10 +96,11 @@ public class ConfiguracoesActivity extends BaseActivity  {
             boolean novo = !prefs.getBoolean(KEY_LEMBRETES, true);
             prefs.edit().putBoolean(KEY_LEMBRETES, novo).apply();
             atualizarStatusNotificacoes();
+            if (novo) LembreteScheduler.reagendarTodos(this, true);
 
             String msg = novo ? "Lembretes de medicação ativados" : "Lembretes de medicação desativados";
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
-            // O LembreteReceiver já lê essa preferência antes de disparar a notificação
+            // Desligado, o LembreteReceiver não notifica, mas continua agendando os próximos
         });
     }
 

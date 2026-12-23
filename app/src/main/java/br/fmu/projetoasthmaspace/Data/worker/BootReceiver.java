@@ -7,7 +7,7 @@ import android.content.Intent;
 import android.util.Log;
 
 
-/** Refaz os alarmes quando o aparelho reinicia ou quando o alarme exato é liberado. */
+/** Refaz os alarmes quando o aparelho reinicia, o app é atualizado ou o alarme exato é liberado. */
 public class BootReceiver extends BroadcastReceiver {
 
     private static final String TAG = "BootReceiver";
@@ -15,15 +15,16 @@ public class BootReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         String acao = intent.getAction();
-        boolean reiniciou = Intent.ACTION_BOOT_COMPLETED.equals(acao);
-        if (!reiniciou && !AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED.equals(acao)) {
+        // Na atualização, recupera os lembretes que versões antigas deixaram sem alarme
+        boolean refazerTodos = Intent.ACTION_BOOT_COMPLETED.equals(acao)
+                || Intent.ACTION_MY_PACKAGE_REPLACED.equals(acao);
+        if (!refazerTodos && !AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED.equals(acao)) {
             return;
         }
 
-        Log.d(TAG, reiniciou ? "Boot detectado — reagendando alarmes."
-                : "Alarme exato liberado — reagendando alarmes.");
+        Log.d(TAG, "Reagendando alarmes — " + acao);
 
         NotificacaoScheduler.agendarProximoAlarme(context);
-        LembreteScheduler.reagendarTodos(context, reiniciou);
+        LembreteScheduler.reagendarTodos(context, refazerTodos);
     }
 }

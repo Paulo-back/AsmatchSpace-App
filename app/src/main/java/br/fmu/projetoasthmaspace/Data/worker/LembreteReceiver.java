@@ -30,9 +30,6 @@ public class LembreteReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        SharedPreferences config = context.getSharedPreferences("CONFIG", Context.MODE_PRIVATE);
-        if (!config.getBoolean("lembretes_ativos", true)) return;
-
         String titulo = intent.getStringExtra("titulo");
         String mensagem = intent.getStringExtra("mensagem");
         int hora = intent.getIntExtra("hora", -1);
@@ -53,9 +50,21 @@ public class LembreteReceiver extends BroadcastReceiver {
             return;
         }
 
-        dispararNotificacao(context, titulo, mensagem, requestCode);
+        // Desligado, o lembrete fica mudo, mas o próximo é agendado: senão ele não voltaria ao religar
+        SharedPreferences config = context.getSharedPreferences("CONFIG", Context.MODE_PRIVATE);
+        if (config.getBoolean("lembretes_ativos", true)) {
+            dispararNotificacao(context, titulo, mensagem, requestCode);
+            guardarNoHistorico(context, titulo, mensagem, templateId);
+        }
 
+        // Parte da data prevista, não de hoje: um disparo atrasado não muda o dia da semana
+        LembreteAgendado salvo = LembreteScheduler.salvo(context, templateId);
+        reagendarSeRecorrente(context, salvo != null ? salvo
+                : new LembreteAgendado(titulo, mensagem, hora, minuto, recorrencia,
+                null, hoje(), templateId, dataFim));
+    }
 
+    private void guardarNoHistorico(Context context, String titulo, String mensagem, long templateId) {
         String dataHora = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
                 .format(Calendar.getInstance(TimeZone.getTimeZone("America/Sao_Paulo")).getTime());
         NotificacaoEntity notif = new NotificacaoEntity(titulo, mensagem, dataHora, "LEMBRETE");
@@ -63,12 +72,6 @@ public class LembreteReceiver extends BroadcastReceiver {
         new Thread(() ->
                 NotificacaoDatabase.getInstance(context).dao().inserir(notif)
         ).start();
-
-        // Parte da data prevista, não de hoje: um disparo atrasado não muda o dia da semana
-        LembreteAgendado salvo = LembreteScheduler.salvo(context, templateId);
-        reagendarSeRecorrente(context, salvo != null ? salvo
-                : new LembreteAgendado(titulo, mensagem, hora, minuto, recorrencia,
-                null, hoje(), templateId, dataFim));
     }
 
     private static String hoje() {

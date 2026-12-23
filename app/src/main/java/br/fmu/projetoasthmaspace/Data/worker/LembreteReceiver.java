@@ -18,7 +18,6 @@ import java.util.Calendar;
 import java.util.Locale;
 import java.util.TimeZone;
 
-import br.fmu.projetoasthmaspace.Core.Util.AlarmeLembreteUtil;
 import br.fmu.projetoasthmaspace.Core.Util.LembreteAgendado;
 import br.fmu.projetoasthmaspace.Data.Local.NotificacaoDatabase;
 import br.fmu.projetoasthmaspace.Data.Local.NotificacaoEntity;
@@ -48,9 +47,8 @@ public class LembreteReceiver extends BroadcastReceiver {
 
         // ✅ Legado (era pré-templateId) ou órfão (sem registro nas prefs): morre mudo
         boolean legado = (templateId == -1L);
-        SharedPreferences reboot = context.getSharedPreferences("lembretes_reboot", Context.MODE_PRIVATE);
-        if (legado || !reboot.contains("lembrete_" + requestCode)) {
-            reboot.edit().remove("lembrete_" + requestCode).apply();
+        if (legado || !LembreteScheduler.temRegistro(context, requestCode)) {
+            LembreteScheduler.cancelar(context, requestCode);
             Log.d(TAG, "Alarme legado/órfão extinto sem notificar — requestCode=" + requestCode);
             return;
         }
@@ -67,13 +65,12 @@ public class LembreteReceiver extends BroadcastReceiver {
         ).start();
 
         reagendarSeRecorrente(context, new LembreteAgendado(titulo, mensagem, hora, minuto,
-                recorrencia, dataAgendada(reboot, requestCode), templateId, dataFim));
+                recorrencia, dataAgendada(context, templateId), templateId, dataFim));
     }
 
     /** Parte da data prevista, não de hoje: um disparo atrasado não muda o dia da semana. */
-    private String dataAgendada(SharedPreferences reboot, int requestCode) {
-        LembreteAgendado salvo = LembreteAgendado.ler(
-                reboot.getString("lembrete_" + requestCode, null));
+    private String dataAgendada(Context context, long templateId) {
+        LembreteAgendado salvo = LembreteScheduler.salvo(context, templateId);
         if (salvo != null) return salvo.data;
 
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
@@ -117,9 +114,8 @@ public class LembreteReceiver extends BroadcastReceiver {
 
         // Um minuto à frente, para nunca repetir o horário que acabou de tocar
         long depoisDeste = System.currentTimeMillis() + 60_000L;
-        if (!AlarmeLembreteUtil.agendar(context, lembrete, depoisDeste)) {
-            context.getSharedPreferences("lembretes_reboot", Context.MODE_PRIVATE)
-                    .edit().remove(lembrete.chave()).apply();
+        if (!LembreteScheduler.agendar(context, lembrete, depoisDeste)) {
+            LembreteScheduler.cancelar(context, lembrete.templateId);
             Log.d(TAG, "Prazo encerrado — não reagendado. requestCode=" + lembrete.requestCode());
         }
     }

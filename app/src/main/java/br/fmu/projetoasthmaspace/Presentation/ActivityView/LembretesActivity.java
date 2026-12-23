@@ -1,11 +1,7 @@
 package br.fmu.projetoasthmaspace.Presentation.ActivityView;
 
-import android.app.AlarmManager;
 import android.app.DatePickerDialog;
-import android.app.PendingIntent;
 import android.content.Context;
-import android.content.Intent;
-import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.os.Bundle;
@@ -45,13 +41,12 @@ import java.util.TimeZone;
 import br.fmu.projetoasthmaspace.Core.Domain.Lembretes.LembreteInstancia;
 import br.fmu.projetoasthmaspace.Core.Domain.Lembretes.LembreteTemplate;
 import br.fmu.projetoasthmaspace.Core.Domain.Lembretes.LembreteTemplateRequest;
-import br.fmu.projetoasthmaspace.Core.Util.AlarmeLembreteUtil;
 import br.fmu.projetoasthmaspace.Core.Util.LembreteAgendado;
 import br.fmu.projetoasthmaspace.Core.Util.LocationHelper;
 import br.fmu.projetoasthmaspace.Core.Util.PermissoesLembrete;
 import br.fmu.projetoasthmaspace.Data.Service.Client.ApiClient;
 import br.fmu.projetoasthmaspace.Data.Service.Client.ApiService;
-import br.fmu.projetoasthmaspace.Data.worker.LembreteReceiver;
+import br.fmu.projetoasthmaspace.Data.worker.LembreteScheduler;
 import br.fmu.projetoasthmaspace.R;
 import br.fmu.projetoasthmaspace.databinding.ActivityLembretesBinding;
 import br.fmu.projetoasthmaspace.databinding.CardLembreteStatBinding;
@@ -186,7 +181,7 @@ public class LembretesActivity extends Fragment {
                     listaDeInstancias.clear();
                     listaDeInstancias.addAll(response.body());
 
-                    migrarLembretesAntigos(response.body()); // ← Migra lembretes antigos para o novo formato
+                    LembreteScheduler.migrarRegistrosSemTemplate(requireContext(), response.body()); // ← Migra lembretes antigos para o novo formato
                     sanearAlarmesOrfaos();
 
                     atualizarPainelDeResumo();
@@ -823,31 +818,14 @@ public class LembretesActivity extends Fragment {
 
         LembreteAgendado lembrete = new LembreteAgendado(titulo, mensagem, hora, minuto,
                 tipoRecorrencia, dataStr, templateId, dataFim);
-        if (!AlarmeLembreteUtil.agendar(ctx, lembrete, System.currentTimeMillis())) {
+        if (!LembreteScheduler.agendar(ctx, lembrete, System.currentTimeMillis())) {
             Log.d("Lembretes", "Sem próximo disparo, não agendado — templateId=" + templateId);
         }
     }
 
     private void cancelarAlarmeLocal(long templateId) {
         Context ctx = getContext();
-        if (ctx == null) return;
-
-        int requestCode = (int) templateId;
-
-        Intent intent = new Intent(ctx, LembreteReceiver.class);
-        PendingIntent pendingIntent = PendingIntent.getBroadcast(
-                ctx, requestCode, intent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-
-        AlarmManager alarmManager = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
-        if (alarmManager != null) alarmManager.cancel(pendingIntent);
-        pendingIntent.cancel();
-
-        // Remove da persistência de reboot — senão o BootReceiver ressuscita o alarme
-        ctx.getSharedPreferences("lembretes_reboot", Context.MODE_PRIVATE)
-                .edit().remove("lembrete_" + requestCode).apply();
-
-        Log.d("Lembretes", "Alarme cancelado — templateId=" + templateId);
+        if (ctx != null) LembreteScheduler.cancelar(ctx, templateId);
     }
 
     private void limparHistoricoNotificacoes(long templateId) {
@@ -857,65 +835,6 @@ public class LembretesActivity extends Fragment {
                 br.fmu.projetoasthmaspace.Data.Local.NotificacaoDatabase
                         .getInstance(ctx).dao().deletarPorTemplate(templateId)
         ).start();
-    }
-
-//método separado chamado uma única vez via flag SharedPreferences
-    private void migrarLembretesAntigos(List<LembreteInstancia> instancias) {
-        SharedPreferences prefs = requireContext()
-                .getSharedPreferences("lembretes_reboot", Context.MODE_PRIVATE);
-
-        // Evita rodar mais de uma vez
-        if (prefs.getBoolean("migrado_v2", false)) return;
-
-        SharedPreferences.Editor editor = prefs.edit();
-
-        for (Map.Entry<String, ?> entry : prefs.getAll().entrySet()) {
-            String valor = (String) entry.getValue();
-            if (valor == null) continue;
-            String[] partes = valor.split("\\|");
-            if (partes.length != 6) continue; // só entradas antigas
-
-            String titulo = partes[0];
-            int hora      = Integer.parseInt(partes[2]);
-            int minuto    = Integer.parseInt(partes[3]);
-
-            // Busca o templateId correspondente nas instâncias carregadas
-            Long templateId = null;
-            for (LembreteInstancia inst : instancias) {
-                if (inst.titulo.equals(titulo)
-                        && inst.horario != null
-                        && inst.horario.startsWith(String.format("%02d:%02d", hora, minuto))) {
-                    templateId = inst.templateId;
-                    break;
-                }
-            }
-
-            if (templateId == null) {
-                // Não achou correspondência — remove entrada órfã
-                editor.remove(entry.getKey());
-                Log.d("Migração", "Entrada órfã removida: " + entry.getKey());
-                continue;
-            }
-
-            // Reconstrói com 7 campos e chave correta
-            String novoValor = partes[0] + "|" + partes[1] + "|" + partes[2] + "|"
-                    + partes[3] + "|" + partes[4] + "|" + partes[5] + "|" + templateId;
-            String novaChave = "lembrete_" + (int) (long) templateId;
-
-            editor.remove(entry.getKey()); // remove chave antiga (hash)
-            editor.putString(novaChave, novoValor); // adiciona com chave nova
-            Log.d("Migração", "Migrado → templateId=" + templateId);
-        }
-
-        editor.putBoolean("migrado_v2", true);
-        editor.apply();
-
-        // Reagenda tudo com os dados corrigidos
-        if (getContext() != null) {
-            new br.fmu.projetoasthmaspace.Data.worker.BootReceiver()
-                    .onReceive(requireContext(),
-                            new Intent(Intent.ACTION_BOOT_COMPLETED));
-        }
     }
 
     private void sanearAlarmesOrfaos() {
@@ -932,35 +851,24 @@ public class LembretesActivity extends Fragment {
 
                 Context ctx = getContext();
                 if (ctx == null) return;
-                SharedPreferences prefs = ctx.getSharedPreferences(
-                        "lembretes_reboot", Context.MODE_PRIVATE);
 
                 // ── Parte 1: mata órfãos (alarme local sem template no backend)
-                for (Map.Entry<String, ?> entry : prefs.getAll().entrySet()) {
-                    if (!(entry.getValue() instanceof String)) continue;
-                    String[] p = ((String) entry.getValue()).split("\\|");
-                    if (p.length < 7) continue;
-                    try {
-                        long tid = Long.parseLong(p[6]);
-                        if (!templatesAtivos.contains(tid)) {
-                            cancelarAlarmeLocal(tid);
-                            limparHistoricoNotificacoes(tid);
-                            Log.d("Lembretes", "Órfão saneado — templateId=" + tid);
-                        }
-                    } catch (NumberFormatException ignored) {}
+                for (LembreteAgendado salvo : LembreteScheduler.salvos(ctx)) {
+                    if (templatesAtivos.contains(salvo.templateId)) continue;
+                    cancelarAlarmeLocal(salvo.templateId);
+                    limparHistoricoNotificacoes(salvo.templateId);
+                    Log.d("Lembretes", "Órfão saneado — templateId=" + salvo.templateId);
                 }
 
                 //(mão dupla): restaura alarmes que existem no backend
                 //    mas não têm registro local (ex: relogin após logout)
                 for (LembreteTemplate t : response.body()) {
+                    LembreteAgendado salvo = LembreteScheduler.salvo(ctx, t.id);
                     // Versões antigas perdiam a data final ao reiniciar o aparelho: recupera do servidor
-                    LembreteAgendado salvo = LembreteAgendado.ler(
-                            prefs.getString("lembrete_" + (int) (long) t.id, null));
-                    if (salvo != null && salvo.dataFim == null
-                            && t.dataFim != null && !t.dataFim.isEmpty()) {
-                        cancelarAlarmeLocal(t.id);
-                    }
-                    if (!prefs.contains("lembrete_" + (int) (long) t.id)) {
+                    boolean perdeuDataFim = salvo != null && salvo.dataFim == null
+                            && t.dataFim != null && !t.dataFim.isEmpty();
+                    if (salvo == null || perdeuDataFim) {
+                        cancelarAlarmeLocal(t.id); // inclui registros ilegíveis
                         try {
                             String[] hm = t.horario.split(":");
                             agendarLembrete(Integer.parseInt(hm[0]), Integer.parseInt(hm[1]),

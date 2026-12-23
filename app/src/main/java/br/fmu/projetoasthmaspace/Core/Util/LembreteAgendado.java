@@ -1,5 +1,8 @@
 package br.fmu.projetoasthmaspace.Core.Util;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -36,9 +39,28 @@ public final class LembreteAgendado {
         this.dataFim = dataFim == null || dataFim.isEmpty() ? null : dataFim;
     }
 
-    /** Lê titulo|mensagem|hora|minuto|recorrencia|data|templateId|dataFim. Devolve null se for inválido. */
+    /** Lê o JSON atual ou o texto separado por barra das versões antigas. Devolve null se for inválido. */
     public static LembreteAgendado ler(String valor) {
         if (valor == null) return null;
+        LembreteAgendado lembrete = lerJson(valor);
+        return lembrete != null ? lembrete : lerFormatoAntigo(valor);
+    }
+
+    private static LembreteAgendado lerJson(String valor) {
+        try {
+            JsonObject j = JsonParser.parseString(valor).getAsJsonObject();
+            return new LembreteAgendado(j.get("titulo").getAsString(), j.get("mensagem").getAsString(),
+                    j.get("hora").getAsInt(), j.get("minuto").getAsInt(),
+                    j.get("recorrencia").getAsString(), j.get("data").getAsString(),
+                    j.get("templateId").getAsLong(),
+                    j.has("dataFim") ? j.get("dataFim").getAsString() : null);
+        } catch (RuntimeException e) { // JSON malformado, campo ausente ou de outro tipo
+            return null;
+        }
+    }
+
+    /** titulo|mensagem|hora|minuto|recorrencia|data|templateId|dataFim */
+    private static LembreteAgendado lerFormatoAntigo(String valor) {
         String[] p = valor.split("\\|");
         if (p.length < 7) return null;
         try {
@@ -50,9 +72,16 @@ public final class LembreteAgendado {
     }
 
     public String gravar() {
-        return semSeparador(titulo) + "|" + semSeparador(mensagem) + "|" + hora + "|" + minuto
-                + "|" + recorrencia + "|" + data + "|" + templateId
-                + "|" + (dataFim == null ? "" : dataFim);
+        JsonObject j = new JsonObject();
+        j.addProperty("titulo", titulo == null ? "" : titulo);
+        j.addProperty("mensagem", mensagem == null ? "" : mensagem);
+        j.addProperty("hora", hora);
+        j.addProperty("minuto", minuto);
+        j.addProperty("recorrencia", recorrencia == null ? "NENHUMA" : recorrencia);
+        j.addProperty("data", data);
+        j.addProperty("templateId", templateId);
+        if (dataFim != null) j.addProperty("dataFim", dataFim);
+        return j.toString();
     }
 
     public int requestCode() {
@@ -60,7 +89,11 @@ public final class LembreteAgendado {
     }
 
     public String chave() {
-        return "lembrete_" + requestCode();
+        return chave(requestCode());
+    }
+
+    public static String chave(int requestCode) {
+        return "lembrete_" + requestCode;
     }
 
     /** Horário exato de {@link #data}, ou -1 se a data for inválida. */
@@ -110,9 +143,5 @@ public final class LembreteAgendado {
         SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
         f.setTimeZone(FUSO);
         return f;
-    }
-
-    private static String semSeparador(String texto) {
-        return texto == null ? "" : texto.replace('|', '/');
     }
 }

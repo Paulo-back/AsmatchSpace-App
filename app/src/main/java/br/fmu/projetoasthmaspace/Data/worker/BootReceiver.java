@@ -6,7 +6,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.util.Log;
 
-import br.fmu.projetoasthmaspace.Core.Util.AlarmeLembreteUtil;
 
 /** Refaz os alarmes quando o aparelho reinicia ou quando o alarme exato é liberado. */
 public class BootReceiver extends BroadcastReceiver {
@@ -25,6 +24,6 @@ public class BootReceiver extends BroadcastReceiver {
                 : "Alarme exato liberado — reagendando alarmes.");
 
         NotificacaoScheduler.agendarProximoAlarme(context);
-        AlarmeLembreteUtil.reagendarTodos(context, reiniciou);
+        LembreteScheduler.reagendarTodos(context, reiniciou);
     }
 }

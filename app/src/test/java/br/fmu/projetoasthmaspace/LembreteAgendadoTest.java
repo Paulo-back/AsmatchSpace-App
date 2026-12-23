@@ -82,9 +82,36 @@ public class LembreteAgendadoTest {
     }
 
     @Test
-    public void tituloComBarraVerticalContinuaLegivel() {
-        LembreteAgendado l = new LembreteAgendado("Manhã | noite", "Oi", 8, 30, "DIARIA",
-                "2026-03-10", 7L, null);
-        assertEquals("Manhã / noite", LembreteAgendado.ler(l.gravar()).titulo);
+    public void gravarELerPreservaTodosOsCampos() {
+        LembreteAgendado l = new LembreteAgendado("Manhã | \"noite\" {1}\n💊", "Oi|tchau", 8, 5, "SEMANAL",
+                "2026-03-10", 7L, "2026-04-01");
+        LembreteAgendado lido = LembreteAgendado.ler(l.gravar());
+        assertEquals(l.titulo, lido.titulo);
+        assertEquals(l.mensagem, lido.mensagem);
+        assertEquals(8, lido.hora);
+        assertEquals(5, lido.minuto);
+        assertEquals("SEMANAL", lido.recorrencia);
+        assertEquals("2026-03-10", lido.data);
+        assertEquals(7L, lido.templateId);
+        assertEquals("2026-04-01", lido.dataFim);
+    }
+
+    @Test
+    public void formatoAntigoViraJsonAoSerGravado() {
+        LembreteAgendado antigo = LembreteAgendado.ler(
+                "Bombinha|Oi|8|30|DIARIA|2026-03-10|7|2026-03-12");
+        String novo = antigo.gravar();
+        assertEquals('{', novo.charAt(0));
+        assertEquals("Bombinha", LembreteAgendado.ler(novo).titulo);
+        assertEquals("2026-03-12", LembreteAgendado.ler(novo).dataFim);
+    }
+
+    @Test
+    public void jsonIncompletoOuCorrompidoEIgnorado() {
+        assertNull(LembreteAgendado.ler(""));
+        assertNull(LembreteAgendado.ler("{}"));
+        assertNull(LembreteAgendado.ler("{\"titulo\":\"a\""));
+        assertNull(LembreteAgendado.ler("[1,2]"));
+        assertNull(LembreteAgendado.ler(lembrete("DIARIA", null).gravar().replace("30", "\"x\"")));
     }
 }

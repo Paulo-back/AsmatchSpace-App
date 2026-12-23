@@ -8,8 +8,10 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 
+import androidx.core.content.ContextCompat;
 import androidx.work.WorkManager;
 
+import br.fmu.projetoasthmaspace.Core.Util.PermissoesLembrete;
 import br.fmu.projetoasthmaspace.Data.worker.NotificacaoScheduler;
 import br.fmu.projetoasthmaspace.Core.Session.UserSessionManager;
 import br.fmu.projetoasthmaspace.R;
@@ -68,13 +70,12 @@ public class ConfiguracoesActivity extends BaseActivity  {
 
     // ── NOTIFICAÇÕES DE QUALIDADE DO AR ───────────────────────────
     private void setupNotificacoes() {
-        boolean ativo = prefs.getBoolean(KEY_NOTIFICACOES, true);
-        atualizarStatus(txtStatusNotif, ativo);
-
         findViewById(R.id.toggleNotificacoes).setOnClickListener(v -> {
+            if (abrirSeBloqueado(KEY_NOTIFICACOES, PermissoesLembrete.CANAL_AR)) return;
+
             boolean novo = !prefs.getBoolean(KEY_NOTIFICACOES, true);
             prefs.edit().putBoolean(KEY_NOTIFICACOES, novo).apply();
-            atualizarStatus(txtStatusNotif, novo);
+            atualizarStatusNotificacoes();
 
             if (novo) {
                 NotificacaoScheduler.agendarVerificacaoAr(this);
@@ -88,13 +89,12 @@ public class ConfiguracoesActivity extends BaseActivity  {
 
     // ── LEMBRETES DE MEDICAÇÃO ────────────────────────────────────
     private void setupLembretes() {
-        boolean ativo = prefs.getBoolean(KEY_LEMBRETES, true);
-        atualizarStatus(txtStatusLembretes, ativo);
-
         findViewById(R.id.toggleLembretes).setOnClickListener(v -> {
+            if (abrirSeBloqueado(KEY_LEMBRETES, PermissoesLembrete.CANAL_LEMBRETES)) return;
+
             boolean novo = !prefs.getBoolean(KEY_LEMBRETES, true);
             prefs.edit().putBoolean(KEY_LEMBRETES, novo).apply();
-            atualizarStatus(txtStatusLembretes, novo);
+            atualizarStatusNotificacoes();
 
             String msg = novo ? "Lembretes de medicação ativados" : "Lembretes de medicação desativados";
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
@@ -211,7 +211,35 @@ public class ConfiguracoesActivity extends BaseActivity  {
     }
 
     // ── HELPERS ───────────────────────────────────────────────────
-    private void atualizarStatus(TextView txt, boolean ativo) {
+    /** Roda também ao voltar das configurações do Android, onde a permissão pode ter mudado. */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        atualizarStatusNotificacoes();
+    }
+
+    private void atualizarStatusNotificacoes() {
+        atualizarStatus(txtStatusNotif, KEY_NOTIFICACOES, PermissoesLembrete.CANAL_AR);
+        atualizarStatus(txtStatusLembretes, KEY_LEMBRETES, PermissoesLembrete.CANAL_LEMBRETES);
+    }
+
+    private boolean bloqueadoNoAparelho(String chave, String canal) {
+        return prefs.getBoolean(chave, true) && !PermissoesLembrete.notificacaoLiberada(this, canal);
+    }
+
+    private boolean abrirSeBloqueado(String chave, String canal) {
+        if (!bloqueadoNoAparelho(chave, canal)) return false;
+        startActivity(PermissoesLembrete.telaDeNotificacoes(this));
+        return true;
+    }
+
+    private void atualizarStatus(TextView txt, String chave, String canal) {
+        if (bloqueadoNoAparelho(chave, canal)) {
+            txt.setText(R.string.bloqueado_no_aparelho);
+            txt.setTextColor(ContextCompat.getColor(this, R.color.amarelo_aviso));
+            return;
+        }
+        boolean ativo = prefs.getBoolean(chave, true);
         txt.setText(ativo ? "Ativado" : "Desativado");
         txt.setTextColor(ativo ? 0xFF4FC3F7 : 0xFF5A7A9F);
     }

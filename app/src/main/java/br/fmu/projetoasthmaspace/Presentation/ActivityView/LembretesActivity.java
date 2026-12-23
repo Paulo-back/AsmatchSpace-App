@@ -8,7 +8,6 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
-import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -46,7 +45,10 @@ import java.util.TimeZone;
 import br.fmu.projetoasthmaspace.Core.Domain.Lembretes.LembreteInstancia;
 import br.fmu.projetoasthmaspace.Core.Domain.Lembretes.LembreteTemplate;
 import br.fmu.projetoasthmaspace.Core.Domain.Lembretes.LembreteTemplateRequest;
+import br.fmu.projetoasthmaspace.Core.Util.AlarmeLembreteUtil;
+import br.fmu.projetoasthmaspace.Core.Util.LembreteAgendado;
 import br.fmu.projetoasthmaspace.Core.Util.LocationHelper;
+import br.fmu.projetoasthmaspace.Core.Util.PermissoesLembrete;
 import br.fmu.projetoasthmaspace.Data.Service.Client.ApiClient;
 import br.fmu.projetoasthmaspace.Data.Service.Client.ApiService;
 import br.fmu.projetoasthmaspace.Data.worker.LembreteReceiver;
@@ -94,6 +96,8 @@ public class LembretesActivity extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         api = ApiClient.getApiService(requireContext());
 
+        binding.btnAtivarPermissao.setOnClickListener(v ->
+                ((MainActivity) requireActivity()).ativarPermissoesDeLembrete());
         binding.fabNovoLembrete.setOnClickListener(v -> showTemplateDialog(null));
         binding.fabEditarLembrete.setOnClickListener(v -> {
             isEditMode = !isEditMode;
@@ -113,6 +117,19 @@ public class LembretesActivity extends Fragment {
         super.onResume();
         dadosCarregados = false;
         carregarInstanciasPorPeriodo();
+        atualizarAvisoDePermissao();
+    }
+
+    /** Aviso fixo enquanto o aparelho impedir o lembrete de aparecer ou de tocar na hora. */
+    private void atualizarAvisoDePermissao() {
+        if (binding == null) return;
+        Context ctx = requireContext();
+        boolean bloqueado = !PermissoesLembrete.notificacaoLiberada(ctx, PermissoesLembrete.CANAL_LEMBRETES);
+        boolean impreciso = !PermissoesLembrete.alarmeExatoLiberado(ctx);
+
+        binding.avisoPermissao.setVisibility(bloqueado || impreciso ? View.VISIBLE : View.GONE);
+        binding.textoAvisoPermissao.setText(bloqueado
+                ? R.string.aviso_notificacao_bloqueada : R.string.aviso_alarme_impreciso);
     }
 
     @Override
@@ -801,103 +818,14 @@ public class LembretesActivity extends Fragment {
                                  String titulo, String mensagem,
                                  String tipoRecorrencia, long templateId,
                                  @Nullable String dataFim) {
-        Calendar c = Calendar.getInstance(TimeZone.getTimeZone("America/Sao_Paulo"));
-        try {
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
-            sdf.setTimeZone(TimeZone.getTimeZone("America/Sao_Paulo"));
-            Date dataParsed = sdf.parse(dataStr);
-            if (dataParsed != null) c.setTime(dataParsed);
-        } catch (ParseException ignored) {}
+        Context ctx = getContext();
+        if (ctx == null) return;
 
-        c.set(Calendar.HOUR_OF_DAY, hora);
-        c.set(Calendar.MINUTE, minuto);
-        c.set(Calendar.SECOND, 0);
-        c.set(Calendar.MILLISECOND, 0);
-
-        if (c.before(Calendar.getInstance())) {
-            int diasParaAvancar;
-            if ("DIARIA".equals(tipoRecorrencia)) {
-                diasParaAvancar = 1;
-            } else if ("SEMANAL".equals(tipoRecorrencia)) {
-                diasParaAvancar = 7;
-            } else {
-                Log.d("Lembretes", "Horário já passou e sem recorrência, não agendado.");
-                return;
-            }
-            while (c.before(Calendar.getInstance())) {
-                c.add(Calendar.DAY_OF_MONTH, diasParaAvancar);
-            }
+        LembreteAgendado lembrete = new LembreteAgendado(titulo, mensagem, hora, minuto,
+                tipoRecorrencia, dataStr, templateId, dataFim);
+        if (!AlarmeLembreteUtil.agendar(ctx, lembrete, System.currentTimeMillis())) {
+            Log.d("Lembretes", "Sem próximo disparo, não agendado — templateId=" + templateId);
         }
-
-        // Se o próximo disparo cai depois do data_fim, o lembrete já expirou: não agenda
-        if (dataFim != null && !dataFim.isEmpty()) {
-            try {
-                SimpleDateFormat sdfFim = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
-                sdfFim.setTimeZone(TimeZone.getTimeZone("America/Sao_Paulo"));
-                Date fim = sdfFim.parse(dataFim);
-                if (fim != null) {
-                    Calendar fimDoDia = Calendar.getInstance(TimeZone.getTimeZone("America/Sao_Paulo"));
-                    fimDoDia.setTime(fim);
-                    fimDoDia.set(Calendar.HOUR_OF_DAY, 23);
-                    fimDoDia.set(Calendar.MINUTE, 59);
-                    fimDoDia.set(Calendar.SECOND, 59);
-                    if (c.after(fimDoDia)) {
-                        Log.d("Lembretes", "Template expirado (data_fim=" + dataFim + "), não agendado.");
-                        return;
-                    }
-                }
-            } catch (ParseException ignored) {}
-        }
-
-        // ✅ requestCode = templateId (estável, único, sem colisão)
-        int requestCode = (int) templateId;
-
-        Intent intent = new Intent(getContext(), LembreteReceiver.class);
-        intent.putExtra("titulo", titulo);
-        intent.putExtra("mensagem", mensagem);
-        intent.putExtra("hora", hora);
-        intent.putExtra("minuto", minuto);
-        intent.putExtra("recorrencia", tipoRecorrencia);
-        intent.putExtra("requestCode", requestCode);
-        intent.putExtra("templateId", templateId); // ✅ passado explicitamente
-        intent.putExtra("dataFim", dataFim); // yyyy-MM-dd ou null
-
-        PendingIntent pendingIntent = PendingIntent.getBroadcast(
-                getContext(), requestCode, intent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-
-        AlarmManager alarmManager =
-                (AlarmManager) requireActivity().getSystemService(Context.ALARM_SERVICE);
-        if (alarmManager == null) return;
-
-        // ✅ Salva no SharedPreferences para sobreviver a reboot
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
-        sdf.setTimeZone(TimeZone.getTimeZone("America/Sao_Paulo"));
-        String dataAgendada = sdf.format(c.getTime());
-        SharedPreferences prefs = requireContext()
-                .getSharedPreferences("lembretes_reboot", Context.MODE_PRIVATE);
-        // formato: titulo|mensagem|hora|minuto|recorrencia|data|templateId|dataFim
-        String valor = titulo + "|" + mensagem + "|" + hora + "|" + minuto
-                + "|" + tipoRecorrencia + "|" + dataAgendada + "|" + templateId
-                + "|" + (dataFim == null ? "" : dataFim);
-        prefs.edit().putString("lembrete_" + requestCode, valor).apply();
-
-        Log.d("Lembretes", "Agendando para " + c.getTime()
-                + " [" + tipoRecorrencia + "] requestCode=" + requestCode);
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            if (alarmManager.canScheduleExactAlarms()) {
-                alarmManager.setExactAndAllowWhileIdle(
-                        AlarmManager.RTC_WAKEUP, c.getTimeInMillis(), pendingIntent);
-            } else {
-                alarmManager.set(AlarmManager.RTC_WAKEUP, c.getTimeInMillis(), pendingIntent);
-                Toast.makeText(getContext(), "Agendado como alarme aproximado.", Toast.LENGTH_LONG).show();
-            }
-        } else {
-            alarmManager.setExactAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP, c.getTimeInMillis(), pendingIntent);
-        }
-
     }
 
     private void cancelarAlarmeLocal(long templateId) {
@@ -1025,6 +953,13 @@ public class LembretesActivity extends Fragment {
                 //(mão dupla): restaura alarmes que existem no backend
                 //    mas não têm registro local (ex: relogin após logout)
                 for (LembreteTemplate t : response.body()) {
+                    // Versões antigas perdiam a data final ao reiniciar o aparelho: recupera do servidor
+                    LembreteAgendado salvo = LembreteAgendado.ler(
+                            prefs.getString("lembrete_" + (int) (long) t.id, null));
+                    if (salvo != null && salvo.dataFim == null
+                            && t.dataFim != null && !t.dataFim.isEmpty()) {
+                        cancelarAlarmeLocal(t.id);
+                    }
                     if (!prefs.contains("lembrete_" + (int) (long) t.id)) {
                         try {
                             String[] hm = t.horario.split(":");

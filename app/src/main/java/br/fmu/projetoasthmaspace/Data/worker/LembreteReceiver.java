@@ -1,6 +1,5 @@
 package br.fmu.projetoasthmaspace.Data.worker;
 
-import android.app.AlarmManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
@@ -14,13 +13,13 @@ import android.util.Log;
 
 import androidx.core.app.NotificationCompat;
 
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
-import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
 
+import br.fmu.projetoasthmaspace.Core.Util.AlarmeLembreteUtil;
+import br.fmu.projetoasthmaspace.Core.Util.LembreteAgendado;
 import br.fmu.projetoasthmaspace.Data.Local.NotificacaoDatabase;
 import br.fmu.projetoasthmaspace.Data.Local.NotificacaoEntity;
 import br.fmu.projetoasthmaspace.R;
@@ -67,11 +66,20 @@ public class LembreteReceiver extends BroadcastReceiver {
                 NotificacaoDatabase.getInstance(context).dao().inserir(notif)
         ).start();
 
-        reagendarSeRecorrente(context, titulo, mensagem, hora, minuto,
-                recorrencia, requestCode, templateId, dataFim);
+        reagendarSeRecorrente(context, new LembreteAgendado(titulo, mensagem, hora, minuto,
+                recorrencia, dataAgendada(reboot, requestCode), templateId, dataFim));
     }
 
+    /** Parte da data prevista, não de hoje: um disparo atrasado não muda o dia da semana. */
+    private String dataAgendada(SharedPreferences reboot, int requestCode) {
+        LembreteAgendado salvo = LembreteAgendado.ler(
+                reboot.getString("lembrete_" + requestCode, null));
+        if (salvo != null) return salvo.data;
 
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        sdf.setTimeZone(TimeZone.getTimeZone("America/Sao_Paulo"));
+        return sdf.format(Calendar.getInstance().getTime());
+    }
 
     private void dispararNotificacao(Context context, String titulo, String mensagem, int notifId) {
         NotificationManager manager =
@@ -104,89 +112,15 @@ public class LembreteReceiver extends BroadcastReceiver {
         manager.notify(notifId, builder.build());
     }
 
-    private void reagendarSeRecorrente(Context context, String titulo, String mensagem,
-                                       int hora, int minuto, String recorrencia,
-                                       int requestCode, long templateId, String dataFim) {
-        if (recorrencia == null || "NENHUMA".equals(recorrencia)) return;
+    private void reagendarSeRecorrente(Context context, LembreteAgendado lembrete) {
+        if (lembrete.recorrencia == null || "NENHUMA".equals(lembrete.recorrencia)) return;
 
-        Calendar proximo = Calendar.getInstance(TimeZone.getTimeZone("America/Sao_Paulo"));
-        proximo.set(Calendar.HOUR_OF_DAY, hora);
-        proximo.set(Calendar.MINUTE, minuto);
-        proximo.set(Calendar.SECOND, 0);
-        proximo.set(Calendar.MILLISECOND, 0);
-
-        if ("DIARIA".equals(recorrencia)) {
-            proximo.add(Calendar.DAY_OF_MONTH, 1);
-        } else if ("SEMANAL".equals(recorrencia)) {
-            proximo.add(Calendar.DAY_OF_MONTH, 7);
-        } else {
-            return;
+        // Um minuto à frente, para nunca repetir o horário que acabou de tocar
+        long depoisDeste = System.currentTimeMillis() + 60_000L;
+        if (!AlarmeLembreteUtil.agendar(context, lembrete, depoisDeste)) {
+            context.getSharedPreferences("lembretes_reboot", Context.MODE_PRIVATE)
+                    .edit().remove(lembrete.chave()).apply();
+            Log.d(TAG, "Prazo encerrado — não reagendado. requestCode=" + lembrete.requestCode());
         }
-
-        // ✅ Prazo encerrado: não reagenda e limpa a persistência de reboot
-        if (dataFim != null && !dataFim.isEmpty()) {
-            try {
-                SimpleDateFormat sdfFim = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
-                sdfFim.setTimeZone(TimeZone.getTimeZone("America/Sao_Paulo"));
-                Date fim = sdfFim.parse(dataFim);
-                if (fim != null) {
-                    Calendar fimDoDia = Calendar.getInstance(TimeZone.getTimeZone("America/Sao_Paulo"));
-                    fimDoDia.setTime(fim);
-                    fimDoDia.set(Calendar.HOUR_OF_DAY, 23);
-                    fimDoDia.set(Calendar.MINUTE, 59);
-                    fimDoDia.set(Calendar.SECOND, 59);
-                    if (proximo.after(fimDoDia)) {
-                        context.getSharedPreferences("lembretes_reboot", Context.MODE_PRIVATE)
-                                .edit().remove("lembrete_" + requestCode).apply();
-                        Log.d(TAG, "Prazo encerrado (" + dataFim + ") — não reagendado. requestCode=" + requestCode);
-                        return;
-                    }
-                }
-            } catch (ParseException e) {
-                Log.e(TAG, "dataFim inválida: " + dataFim);
-            }
-        }
-
-        Intent novoIntent = new Intent(context, LembreteReceiver.class);
-        novoIntent.putExtra("titulo", titulo);
-        novoIntent.putExtra("mensagem", mensagem);
-        novoIntent.putExtra("hora", hora);
-        novoIntent.putExtra("minuto", minuto);
-        novoIntent.putExtra("recorrencia", recorrencia);
-        novoIntent.putExtra("requestCode", requestCode);
-        novoIntent.putExtra("templateId", templateId); // ✅
-        novoIntent.putExtra("dataFim", dataFim);
-
-        PendingIntent pendingIntent = PendingIntent.getBroadcast(
-                context, requestCode, novoIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-
-        AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
-        if (alarmManager == null) return;
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && alarmManager.canScheduleExactAlarms()) {
-            alarmManager.setExactAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP, proximo.getTimeInMillis(), pendingIntent);
-        } else {
-            alarmManager.set(AlarmManager.RTC_WAKEUP, proximo.getTimeInMillis(), pendingIntent);
-        }
-
-        // ✅ Atualiza SharedPreferences com a nova data e templateId
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
-        sdf.setTimeZone(TimeZone.getTimeZone("America/Sao_Paulo"));
-        String novaData = sdf.format(proximo.getTime());
-
-        SharedPreferences prefs = context.getSharedPreferences("lembretes_reboot", Context.MODE_PRIVATE);
-        String key   = "lembrete_" + requestCode;
-        // formato: titulo|mensagem|hora|minuto|recorrencia|data|templateId|dataFim
-        String valor = titulo + "|" + mensagem + "|" + hora + "|" + minuto
-                + "|" + recorrencia + "|" + novaData + "|" + templateId
-                + "|" + (dataFim == null ? "" : dataFim);
-        prefs.edit().putString(key, valor).apply();
-
-        Log.d(TAG, "Reagendado (" + recorrencia + ") para: " + novaData
-                + " " + hora + ":" + minuto + " requestCode=" + requestCode);
     }
-
-
 }

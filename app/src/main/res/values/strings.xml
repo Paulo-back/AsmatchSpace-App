@@ -8,4 +8,15 @@
         <item>Prefiro não informar</item>
     </string-array>
     <string name="nao_tem_conta_cadastre_se">Não tem uma conta? Cadastre-se!</string>
+    <!-- Permissões dos lembretes -->
+    <string name="ativar">Ativar</string>
+    <string name="agora_nao">Agora não</string>
+    <string name="abrir_configuracao">Abrir</string>
+    <string name="bloqueado_no_aparelho">Bloqueado no aparelho</string>
+    <string name="permissao_lembrete_titulo">Receba seus lembretes</string>
+    <string name="permissao_lembrete_texto">Para avisar na hora do remédio, o Asthma Space precisa da sua permissão. Você pode mudar isso quando quiser.</string>
+    <string name="permissao_alarme_titulo">Lembretes na hora certa</string>
+    <string name="permissao_alarme_texto">Na próxima tela, ligue a opção de alarmes e lembretes para o Asthma Space. Sem ela, os avisos podem atrasar.</string>
+    <string name="aviso_notificacao_bloqueada">As notificações estão bloqueadas. Seus lembretes não vão aparecer.</string>
+    <string name="aviso_alarme_impreciso">Seus lembretes podem atrasar neste aparelho.</string>
 </resources>

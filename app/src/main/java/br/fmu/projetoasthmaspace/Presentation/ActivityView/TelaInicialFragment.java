@@ -139,6 +139,7 @@ public class TelaInicialFragment extends Fragment {
                 ActivityCompat.checkSelfPermission(requireContext(),
                         Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
             obterLocalizacaoECarregar();
+            explicarPermissoesDeLembrete();
         } else {
             requestPermissions(
                     new String[]{
@@ -164,7 +165,20 @@ public class TelaInicialFragment extends Fragment {
                         Toast.LENGTH_LONG).show();
                 carregarDadosReais(-23.5505, -46.6333, "São Paulo, SP");
             }
+            // Lista vazia = pergunta interrompida, não respondida
+            if (grantResults.length > 0) explicarPermissoesDeLembrete();
         }
+    }
+
+    /** Só depois da localização, para não abrir duas perguntas ao mesmo tempo. */
+    private void explicarPermissoesDeLembrete() {
+        View tela = getView();
+        if (tela == null) return;
+        tela.post(() -> {
+            if (getActivity() instanceof MainActivity) {
+                ((MainActivity) getActivity()).explicarPermissoesDeLembrete();
+            }
+        });
     }
 
     private void obterLocalizacaoECarregar() {

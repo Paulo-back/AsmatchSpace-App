@@ -1,7 +1,9 @@
 package br.fmu.projetoasthmaspace.Presentation.ActivityView;
 
-import android.content.Context;
+import android.Manifest;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.BitmapShader;
@@ -13,12 +15,13 @@ import android.graphics.drawable.BitmapDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.PowerManager;
-import android.provider.Settings;
 import android.util.Log;
 import android.view.View;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -38,6 +41,7 @@ import br.fmu.projetoasthmaspace.Core.Navegation.NavegacaoCallback;
 import br.fmu.projetoasthmaspace.Core.Session.UserServiceHelper;
 import br.fmu.projetoasthmaspace.Core.Domain.Cliente.DadosDetalhamentoCliente;
 import br.fmu.projetoasthmaspace.Core.Session.UserSessionManager;
+import br.fmu.projetoasthmaspace.Core.Util.PermissoesLembrete;
 import br.fmu.projetoasthmaspace.Presentation.Fragment.DiarioSintomasFragment;
 import br.fmu.projetoasthmaspace.Presentation.Fragment.EducativoFragment;
 import br.fmu.projetoasthmaspace.R;
@@ -59,6 +63,15 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
     private final EducativoFragment    fragEducativo  = new EducativoFragment();
 
     private Fragment fragAtivo;
+
+    private static final String KEY_PERMISSOES_EXPLICADAS = "permissoes_lembrete_explicadas";
+    private static final String KEY_NOTIFICACAO_PEDIDA    = "permissao_notificacao_pedida";
+
+    private AlertDialog dialogoPermissao;
+
+    private final ActivityResultLauncher<String> pedidoDeNotificacao = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(),
+            liberada -> { if (liberada) pedirAlarmeExato(); });
 
     // -------------------------------------------------------------------------
     // Legado — lista estática usada em outras partes do app
@@ -111,7 +124,6 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
 
             return WindowInsetsCompat.CONSUMED;
         });
-        solicitarIgnorarOtimizacaoBateria();
         tratarIntentDeNotificacao(getIntent());
 
 
@@ -330,15 +342,72 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
         finish();
     }
 
-    private void solicitarIgnorarOtimizacaoBateria() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-            if (pm != null && !pm.isIgnoringBatteryOptimizations(getPackageName())) {
-                Intent intent = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
-                intent.setData(Uri.parse("package:" + getPackageName()));
-                startActivity(intent);
-            }
+    // -------------------------------------------------------------------------
+    // Permissões dos lembretes
+    // -------------------------------------------------------------------------
+
+    /** Explica e pede uma única vez. Depois disso, o aviso na aba Lembretes assume. */
+    public void explicarPermissoesDeLembrete() {
+        SharedPreferences config = getSharedPreferences("CONFIG", MODE_PRIVATE);
+        boolean tudoLiberado = PermissoesLembrete.notificacaoLiberada(this, PermissoesLembrete.CANAL_LEMBRETES)
+                && PermissoesLembrete.alarmeExatoLiberado(this);
+        if (tudoLiberado || config.getBoolean(KEY_PERMISSOES_EXPLICADAS, false)
+                || isFinishing() || dialogoPermissao != null) return;
+
+        dialogoPermissao = new AlertDialog.Builder(this, R.style.DialogTheme)
+                .setTitle(R.string.permissao_lembrete_titulo)
+                .setMessage(R.string.permissao_lembrete_texto)
+                .setPositiveButton(R.string.ativar, (d, w) -> ativarPermissoesDeLembrete())
+                .setNegativeButton(R.string.agora_nao, null)
+                .setOnDismissListener(d -> {
+                    // Fechar por rotação ou saída da tela não conta como resposta
+                    if (!isChangingConfigurations() && !isFinishing()) {
+                        config.edit().putBoolean(KEY_PERMISSOES_EXPLICADAS, true).apply();
+                    }
+                })
+                .show();
+    }
+
+    /** Leva à próxima permissão que falta: primeiro a notificação, depois o alarme exato. */
+    public void ativarPermissoesDeLembrete() {
+        if (PermissoesLembrete.notificacaoLiberada(this, PermissoesLembrete.CANAL_LEMBRETES)) {
+            pedirAlarmeExato();
+            return;
         }
+
+        SharedPreferences config = getSharedPreferences("CONFIG", MODE_PRIVATE);
+        boolean faltaPermissao = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED;
+        // Depois de duas recusas o Android não mostra mais a pergunta: só resta a tela de configurações
+        boolean podePerguntar = faltaPermissao
+                && (!config.getBoolean(KEY_NOTIFICACAO_PEDIDA, false)
+                || shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS));
+
+        if (podePerguntar) {
+            config.edit().putBoolean(KEY_NOTIFICACAO_PEDIDA, true).apply();
+            pedidoDeNotificacao.launch(Manifest.permission.POST_NOTIFICATIONS);
+        } else {
+            startActivity(PermissoesLembrete.telaDeNotificacoes(this));
+        }
+    }
+
+    private void pedirAlarmeExato() {
+        if (PermissoesLembrete.alarmeExatoLiberado(this) || isFinishing()) return;
+
+        dialogoPermissao = new AlertDialog.Builder(this, R.style.DialogTheme)
+                .setTitle(R.string.permissao_alarme_titulo)
+                .setMessage(R.string.permissao_alarme_texto)
+                .setPositiveButton(R.string.abrir_configuracao, (d, w) ->
+                        startActivity(PermissoesLembrete.telaDeAlarmeExato(this)))
+                .setNegativeButton(R.string.agora_nao, null)
+                .show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (dialogoPermissao != null) dialogoPermissao.dismiss();
+        super.onDestroy();
     }
 
         @Override

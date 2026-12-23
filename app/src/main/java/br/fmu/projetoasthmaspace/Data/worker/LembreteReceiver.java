@@ -64,15 +64,14 @@ public class LembreteReceiver extends BroadcastReceiver {
                 NotificacaoDatabase.getInstance(context).dao().inserir(notif)
         ).start();
 
-        reagendarSeRecorrente(context, new LembreteAgendado(titulo, mensagem, hora, minuto,
-                recorrencia, dataAgendada(context, templateId), templateId, dataFim));
+        // Parte da data prevista, não de hoje: um disparo atrasado não muda o dia da semana
+        LembreteAgendado salvo = LembreteScheduler.salvo(context, templateId);
+        reagendarSeRecorrente(context, salvo != null ? salvo
+                : new LembreteAgendado(titulo, mensagem, hora, minuto, recorrencia,
+                null, hoje(), templateId, dataFim));
     }
 
-    /** Parte da data prevista, não de hoje: um disparo atrasado não muda o dia da semana. */
-    private String dataAgendada(Context context, long templateId) {
-        LembreteAgendado salvo = LembreteScheduler.salvo(context, templateId);
-        if (salvo != null) return salvo.data;
-
+    private static String hoje() {
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
         sdf.setTimeZone(TimeZone.getTimeZone("America/Sao_Paulo"));
         return sdf.format(Calendar.getInstance().getTime());

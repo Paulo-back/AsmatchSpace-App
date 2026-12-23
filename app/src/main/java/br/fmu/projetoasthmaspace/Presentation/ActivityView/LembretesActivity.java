@@ -214,7 +214,7 @@ public class LembretesActivity extends Fragment {
                     Toast.makeText(getContext(), "Lembrete salvo!", Toast.LENGTH_SHORT).show();
                     // ✅ Fora do callback de localização — templateId disponível
                     agendarLembrete(hora, minuto, req.dataInicio, titulo,
-                            "Lembrete programado!", req.tipoRecorrencia, criado.id,
+                            "Lembrete programado!", req.tipoRecorrencia, req.diasSemana, criado.id,
                             req.dataFim);
                     dadosCarregados = false;
                     carregarInstanciasPorPeriodo();
@@ -239,7 +239,7 @@ public class LembretesActivity extends Fragment {
                 if (response.isSuccessful()) {
                     cancelarAlarmeLocal(templateId);
                     agendarLembrete(hora, minuto, req.dataInicio, req.titulo,
-                            "Lembrete programado!", req.tipoRecorrencia, templateId,
+                            "Lembrete programado!", req.tipoRecorrencia, req.diasSemana, templateId,
                             req.dataFim);
                     Toast.makeText(getContext(), "Lembrete atualizado!", Toast.LENGTH_SHORT).show();
                     dadosCarregados = false;
@@ -811,13 +811,14 @@ public class LembretesActivity extends Fragment {
 
     private void agendarLembrete(int hora, int minuto, String dataStr,
                                  String titulo, String mensagem,
-                                 String tipoRecorrencia, long templateId,
+                                 String tipoRecorrencia, @Nullable String diasSemana,
+                                 long templateId,
                                  @Nullable String dataFim) {
         Context ctx = getContext();
         if (ctx == null) return;
 
         LembreteAgendado lembrete = new LembreteAgendado(titulo, mensagem, hora, minuto,
-                tipoRecorrencia, dataStr, templateId, dataFim);
+                tipoRecorrencia, diasSemana, dataStr, templateId, dataFim);
         if (!LembreteScheduler.agendar(ctx, lembrete, System.currentTimeMillis())) {
             Log.d("Lembretes", "Sem próximo disparo, não agendado — templateId=" + templateId);
         }
@@ -864,16 +865,15 @@ public class LembretesActivity extends Fragment {
                 //    mas não têm registro local (ex: relogin após logout)
                 for (LembreteTemplate t : response.body()) {
                     LembreteAgendado salvo = LembreteScheduler.salvo(ctx, t.id);
-                    // Versões antigas perdiam a data final ao reiniciar o aparelho: recupera do servidor
-                    boolean perdeuDataFim = salvo != null && salvo.dataFim == null
-                            && t.dataFim != null && !t.dataFim.isEmpty();
-                    if (salvo == null || perdeuDataFim) {
+                    // Versões antigas não guardavam os dias da semana e perdiam a data final
+                    if (salvo == null
+                            || !salvo.mesmaRepeticao(t.tipoRecorrencia, t.diasSemana, t.dataFim)) {
                         cancelarAlarmeLocal(t.id); // inclui registros ilegíveis
                         try {
                             String[] hm = t.horario.split(":");
                             agendarLembrete(Integer.parseInt(hm[0]), Integer.parseInt(hm[1]),
                                     t.dataInicio, t.titulo, "Lembrete programado!",
-                                    t.tipoRecorrencia, t.id, t.dataFim);
+                                    t.tipoRecorrencia, t.diasSemana, t.id, t.dataFim);
                             Log.d("Lembretes", "Alarme restaurado — templateId=" + t.id);
                         } catch (Exception e) {
                             Log.e("Lembretes", "Falha ao restaurar templateId=" + t.id, e);

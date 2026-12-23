@@ -66,6 +66,7 @@ public class LembretesActivity extends Fragment {
     private boolean dadosCarregados = false;
 
     private final java.util.Set<String> gruposExpandidos = new java.util.HashSet<>();
+    private boolean abrindoEdicao = false;
     private boolean carregando = false; // ← flag anti-duplicata
     private final List<LembreteInstancia> listaDeInstancias = new ArrayList<>();
     private int diasPassadosFiltro = 7;
@@ -204,18 +205,15 @@ public class LembretesActivity extends Fragment {
         });
     }
 
-    private void criarTemplate(LembreteTemplateRequest req, int hora, int minuto, String titulo) {
+    private void criarTemplate(LembreteTemplateRequest req) {
         api.criarTemplate(req).enqueue(new Callback<LembreteTemplate>() {
             @Override
             public void onResponse(Call<LembreteTemplate> call, Response<LembreteTemplate> response) {
                 if (!isAdded()) return;
                 if (response.isSuccessful() && response.body() != null) {
-                    LembreteTemplate criado = response.body();
                     Toast.makeText(getContext(), "Lembrete salvo!", Toast.LENGTH_SHORT).show();
                     // ✅ Fora do callback de localização — templateId disponível
-                    agendarLembrete(hora, minuto, req.dataInicio, titulo,
-                            "Lembrete programado!", req.tipoRecorrencia, req.diasSemana, criado.id,
-                            req.dataFim);
+                    agendarTemplate(response.body());
                     dadosCarregados = false;
                     carregarInstanciasPorPeriodo();
                 } else {
@@ -230,17 +228,15 @@ public class LembretesActivity extends Fragment {
         });
     }
 
-    private void atualizarTemplate(Long templateId, LembreteTemplateRequest req,
-                                   int hora, int minuto) {
+    private void atualizarTemplate(Long templateId, LembreteTemplateRequest req) {
         api.atualizarTemplate(templateId, req).enqueue(new Callback<LembreteTemplate>() {
             @Override
             public void onResponse(Call<LembreteTemplate> call, Response<LembreteTemplate> response) {
                 if (!isAdded()) return;
-                if (response.isSuccessful()) {
+                if (response.isSuccessful() && response.body() != null) {
                     cancelarAlarmeLocal(templateId);
-                    agendarLembrete(hora, minuto, req.dataInicio, req.titulo,
-                            "Lembrete programado!", req.tipoRecorrencia, req.diasSemana, templateId,
-                            req.dataFim);
+                    // O servidor pode ajustar a data inicial: o alarme segue o que ele confirmou
+                    agendarTemplate(response.body());
                     Toast.makeText(getContext(), "Lembrete atualizado!", Toast.LENGTH_SHORT).show();
                     dadosCarregados = false;
                     carregarInstanciasPorPeriodo();
@@ -378,13 +374,43 @@ public class LembretesActivity extends Fragment {
 
     // ── Dialog criação/edição ─────────────────────────────────────────────────
 
-    private void showTemplateDialog(@Nullable final LembreteInstancia instanciaExistente) {
-        final boolean isEditing = instanciaExistente != null;
+    /** A lista só traz o item do dia; a edição precisa do lembrete inteiro, com repetição e datas. */
+    private void abrirEdicao(Long templateId) {
+        if (abrindoEdicao) return;
+        abrindoEdicao = true;
+        api.listarTemplates().enqueue(new Callback<List<LembreteTemplate>>() {
+            @Override
+            public void onResponse(Call<List<LembreteTemplate>> call,
+                                   Response<List<LembreteTemplate>> response) {
+                abrindoEdicao = false;
+                if (!isAdded() || binding == null) return;
+                if (response.isSuccessful() && response.body() != null) {
+                    for (LembreteTemplate t : response.body()) {
+                        if (t.id.equals(templateId)) {
+                            showTemplateDialog(t);
+                            return;
+                        }
+                    }
+                }
+                Toast.makeText(getContext(), "Não foi possível abrir o lembrete.", Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onFailure(Call<List<LembreteTemplate>> call, Throwable t) {
+                abrindoEdicao = false;
+                if (!isAdded()) return;
+                Toast.makeText(getContext(), "Falha de conexão!", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void showTemplateDialog(@Nullable final LembreteTemplate existente) {
+        final boolean isEditing = existente != null;
 
         final int[] horaSelecionada   = {Calendar.getInstance().get(Calendar.HOUR_OF_DAY)};
         final int[] minutoSelecionado = {Calendar.getInstance().get(Calendar.MINUTE)};
-        final String[] dataSelecionada    = {isEditing ? instanciaExistente.data : parseDateFormat.format(new Date())};
-        final String[] dataFimSelecionada = {null};
+        final String[] dataSelecionada    = {isEditing ? existente.dataInicio : parseDateFormat.format(new Date())};
+        final String[] dataFimSelecionada = {isEditing ? existente.dataFim : null};
         final String[] tipoRecorrencia    = {"NENHUMA"};
         final String[] diasSemana         = {null};
 
@@ -400,6 +426,7 @@ public class LembretesActivity extends Fragment {
         LinearLayout btnDataFim       = dialogView.findViewById(R.id.btn_selecionar_data_fim);
         RadioGroup   radioRecorrencia = dialogView.findViewById(R.id.radio_recorrencia);
         View         cardDiasSemana   = dialogView.findViewById(R.id.card_dias_semana);
+        TextView     btnRemoverFim    = dialogView.findViewById(R.id.btn_remover_data_fim);
         View         cardDataFim      = dialogView.findViewById(R.id.card_data_fim);
         View         labelDataFim     = dialogView.findViewById(R.id.label_data_fim);
 
@@ -412,8 +439,8 @@ public class LembretesActivity extends Fragment {
         CheckBox cbDom = dialogView.findViewById(R.id.cb_dom);
 
         if (isEditing) {
-            tituloInput.setText(instanciaExistente.titulo);
-            String h = instanciaExistente.horario;
+            tituloInput.setText(existente.titulo);
+            String h = existente.horario;
             if (h != null && h.contains(":")) {
                 String[] p = h.split(":");
                 horaSelecionada[0]   = Integer.parseInt(p[0]);
@@ -443,6 +470,34 @@ public class LembretesActivity extends Fragment {
                 labelDataFim.setVisibility(View.VISIBLE);
             }
         });
+
+        Runnable mostrarDataFim = () -> {
+            boolean temFim = dataFimSelecionada[0] != null;
+            textDataFim.setText(temFim ? formatarDataParaExibicao(dataFimSelecionada[0])
+                    : "Sem data de encerramento");
+            textDataFim.setTextColor(temFim ? Color.WHITE
+                    : ContextCompat.getColor(requireContext(), R.color.label_color));
+            btnRemoverFim.setVisibility(temFim ? View.VISIBLE : View.GONE);
+        };
+        btnRemoverFim.setOnClickListener(v -> {
+            dataFimSelecionada[0] = null;
+            mostrarDataFim.run();
+        });
+
+        if (isEditing) {
+            // Depois do listener, para que os cartões de dias e data final apareçam
+            if ("DIARIA".equals(existente.tipoRecorrencia)) {
+                radioRecorrencia.check(R.id.radio_diaria);
+            } else if ("SEMANAL".equals(existente.tipoRecorrencia)) {
+                radioRecorrencia.check(R.id.radio_semanal);
+                String dias = existente.diasSemana == null ? "" : existente.diasSemana;
+                CheckBox[] caixas = {cbSeg, cbTer, cbQua, cbQui, cbSex, cbSab, cbDom};
+                for (int i = 0; i < caixas.length; i++) {
+                    caixas[i].setChecked(dias.contains(String.valueOf(i + 1)));
+                }
+            }
+            mostrarDataFim.run();
+        }
 
         btnHorario.setOnClickListener(v ->
                 new android.app.TimePickerDialog(getContext(),
@@ -477,8 +532,7 @@ public class LembretesActivity extends Fragment {
                         Calendar sel = Calendar.getInstance();
                         sel.set(ano, mes, dia);
                         dataFimSelecionada[0] = parseDateFormat.format(sel.getTime());
-                        textDataFim.setText(formatarDataParaExibicao(dataFimSelecionada[0]));
-                        textDataFim.setTextColor(Color.WHITE);
+                        mostrarDataFim.run();
                     },
                     cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)
             ).show();
@@ -522,6 +576,8 @@ public class LembretesActivity extends Fragment {
                     diasSemana[0] = sb.toString().replaceAll(",$", "");
                 }
 
+                if ("NENHUMA".equals(tipoRecorrencia[0])) dataFimSelecionada[0] = null;
+
                 String horarioFormatado = String.format("%02d:%02d:00",
                         horaSelecionada[0], minutoSelecionado[0]);
 
@@ -530,10 +586,10 @@ public class LembretesActivity extends Fragment {
                         dataFimSelecionada[0], tipoRecorrencia[0], diasSemana[0]);
 
                 if (isEditing) {
-                    atualizarTemplate(instanciaExistente.templateId, req,
-                            horaSelecionada[0], minutoSelecionado[0]);
+                    if (existente.dataFim != null && req.dataFim == null) req.removerDataFim = true;
+                    atualizarTemplate(existente.id, req);
                 } else {
-                    criarTemplate(req, horaSelecionada[0], minutoSelecionado[0], titulo);
+                    criarTemplate(req);
                 }
                 dialog.dismiss();
             });
@@ -655,7 +711,7 @@ public class LembretesActivity extends Fragment {
                         concluirItemIcon.setVisibility(View.GONE);
                     }
 
-                    lembreteText.setOnClickListener(v -> showTemplateDialog(inst));
+                    lembreteText.setOnClickListener(v -> abrirEdicao(inst.templateId));
                 } else {
                     deleteItemIcon.setVisibility(View.GONE);
                     concluirItemIcon.setVisibility(View.GONE);
@@ -809,18 +865,19 @@ public class LembretesActivity extends Fragment {
         } catch (ParseException e) { return dataStr; }
     }
 
-    private void agendarLembrete(int hora, int minuto, String dataStr,
-                                 String titulo, String mensagem,
-                                 String tipoRecorrencia, @Nullable String diasSemana,
-                                 long templateId,
-                                 @Nullable String dataFim) {
+    private void agendarTemplate(LembreteTemplate t) {
         Context ctx = getContext();
         if (ctx == null) return;
-
-        LembreteAgendado lembrete = new LembreteAgendado(titulo, mensagem, hora, minuto,
-                tipoRecorrencia, diasSemana, dataStr, templateId, dataFim);
-        if (!LembreteScheduler.agendar(ctx, lembrete, System.currentTimeMillis())) {
-            Log.d("Lembretes", "Sem próximo disparo, não agendado — templateId=" + templateId);
+        try {
+            String[] hm = t.horario.split(":");
+            LembreteAgendado lembrete = new LembreteAgendado(t.titulo, "Lembrete programado!",
+                    Integer.parseInt(hm[0]), Integer.parseInt(hm[1]),
+                    t.tipoRecorrencia, t.diasSemana, t.dataInicio, t.id, t.dataFim);
+            if (!LembreteScheduler.agendar(ctx, lembrete, System.currentTimeMillis())) {
+                Log.d("Lembretes", "Sem próximo disparo, não agendado — templateId=" + t.id);
+            }
+        } catch (Exception e) {
+            Log.e("Lembretes", "Falha ao agendar templateId=" + t.id, e);
         }
     }
 
@@ -869,15 +926,7 @@ public class LembretesActivity extends Fragment {
                     if (salvo == null
                             || !salvo.mesmaRepeticao(t.tipoRecorrencia, t.diasSemana, t.dataFim)) {
                         cancelarAlarmeLocal(t.id); // inclui registros ilegíveis
-                        try {
-                            String[] hm = t.horario.split(":");
-                            agendarLembrete(Integer.parseInt(hm[0]), Integer.parseInt(hm[1]),
-                                    t.dataInicio, t.titulo, "Lembrete programado!",
-                                    t.tipoRecorrencia, t.diasSemana, t.id, t.dataFim);
-                            Log.d("Lembretes", "Alarme restaurado — templateId=" + t.id);
-                        } catch (Exception e) {
-                            Log.e("Lembretes", "Falha ao restaurar templateId=" + t.id, e);
-                        }
+                        agendarTemplate(t);
                     }
                 }
             }

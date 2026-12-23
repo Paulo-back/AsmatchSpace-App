@@ -92,6 +92,19 @@ public class LembreteScheduler {
         }
     }
 
+    /** Não toca no dia removido pela pessoa; os outros dias continuam. */
+    public static void pularDia(Context context, long templateId, String dia) {
+        LembreteAgendado salvo = salvo(context, templateId);
+        if (salvo == null || !salvo.data.equals(dia)) return; // o próximo alarme é de outro dia
+
+        long agora = System.currentTimeMillis();
+        LembreteAgendado seguinte = salvo.seguinte(agora);
+        if (seguinte == null || !agendar(context, seguinte, agora)) {
+            // Era o último dia. O registro fica: sem ele, o app reagendaria a partir do servidor
+            cancelarAlarme(context, salvo.requestCode());
+        }
+    }
+
     /** Cancela o alarme e apaga o registro, senão ele voltaria no próximo reinício. */
     public static void cancelar(Context context, long templateId) {
         int requestCode = (int) templateId;

@@ -190,4 +190,15 @@ public class LembreteAgendadoTest {
         // O servidor guarda os dias mesmo depois de o lembrete virar diário
         assertTrue(lembrete("DIARIA", null).mesmaRepeticao("DIARIA", "1,3,5", null));
     }
+
+    @Test
+    public void seguintePulaSomenteODiaRemovido() {
+        long antes = em(10, 7, 0);
+        assertEquals("2026-03-11", lembrete("DIARIA", null).seguinte(antes).data);
+        assertEquals("2026-03-13", semanal("2,5", "2026-03-10", null).seguinte(antes).data);
+        assertEquals("2026-03-17", lembrete("SEMANAL", null).seguinte(antes).data);
+        assertNull(lembrete("DIARIA", "2026-03-10").seguinte(antes));
+        // Alarme atrasado de um dia antigo: vai para o próximo que ainda não passou
+        assertEquals("2026-03-15", lembrete("DIARIA", null).seguinte(em(14, 9, 0)).data);
+    }
 }

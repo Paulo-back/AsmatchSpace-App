@@ -140,6 +140,11 @@ public final class LembreteAgendado {
                 diasSemana, novaData, templateId, dataFim);
     }
 
+    /** O disparo seguinte ao de {@link #data}, ou null se ele era o último. */
+    public LembreteAgendado seguinte(long agora) {
+        return proximo(Math.max(agora, disparoEmMillis() + 1));
+    }
+
     private boolean tocaNoDia(Calendar c) {
         if (diasSemana == null) return true;
         // Calendar conta de domingo = 1; o servidor, de segunda = 1 a domingo = 7

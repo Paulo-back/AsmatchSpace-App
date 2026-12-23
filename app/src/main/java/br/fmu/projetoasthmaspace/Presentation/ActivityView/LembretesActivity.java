@@ -275,12 +275,13 @@ public class LembretesActivity extends Fragment {
         });
     }
 
-    private void deletarInstancia(Long instanciaId) {
-        api.deletarInstancia(instanciaId).enqueue(new Callback<Void>() {
+    private void deletarInstancia(LembreteInstancia inst) {
+        api.deletarInstancia(inst.instanciaId).enqueue(new Callback<Void>() {
             @Override
             public void onResponse(Call<Void> call, Response<Void> response) {
                 if (!isAdded()) return;
                 if (response.isSuccessful()) {
+                    LembreteScheduler.pularDia(requireContext(), inst.templateId, inst.data);
                     Toast.makeText(getContext(), "Dia removido!", Toast.LENGTH_SHORT).show();
                     dadosCarregados = false;
                     carregarInstanciasPorPeriodo();
@@ -817,7 +818,7 @@ public class LembretesActivity extends Fragment {
                 .setSingleChoiceItems(opcoes, 0, (dialog, which) -> opcaoSelecionada[0] = which)
                 .setPositiveButton("Excluir", (dialog, w) -> {
                     switch (opcaoSelecionada[0]) {
-                        case 0: deletarInstancia(inst.instanciaId);        break;
+                        case 0: deletarInstancia(inst);                    break;
                         case 1: deletarInstanciaEFuturas(inst.instanciaId, inst.templateId); break;
                         case 2: deletarTemplate(inst.templateId);           break;
                     }

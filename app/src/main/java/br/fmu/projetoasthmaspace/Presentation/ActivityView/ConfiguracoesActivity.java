@@ -9,7 +9,6 @@ import android.widget.Toast;
 
 
 import androidx.core.content.ContextCompat;
-import androidx.work.WorkManager;
 
 import br.fmu.projetoasthmaspace.Core.Util.PermissoesLembrete;
 import br.fmu.projetoasthmaspace.Data.worker.NotificacaoScheduler;
@@ -82,7 +81,7 @@ public class ConfiguracoesActivity extends BaseActivity  {
                 NotificacaoScheduler.agendarVerificacaoAr(this);
                 Toast.makeText(this, "Notificações do ar ativadas", Toast.LENGTH_SHORT).show();
             } else {
-                WorkManager.getInstance(this).cancelUniqueWork("qualidade_ar_worker");
+                NotificacaoScheduler.cancelar(this);
                 Toast.makeText(this, "Notificações do ar desativadas", Toast.LENGTH_SHORT).show();
             }
         });

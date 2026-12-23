@@ -1,6 +1,7 @@
 package br.fmu.projetoasthmaspace.Presentation.ActivityView;
 
 import android.Manifest;
+import android.content.Context;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.os.Bundle;
@@ -30,6 +31,7 @@ import java.util.List;
 
 import br.fmu.projetoasthmaspace.Core.Navegation.NavegacaoCallback;
 import br.fmu.projetoasthmaspace.Core.Util.AirQualityUtils;
+import br.fmu.projetoasthmaspace.Core.Util.UltimaLocalizacao;
 import br.fmu.projetoasthmaspace.Presentation.Adapter.PoluenteAdapter;
 import br.fmu.projetoasthmaspace.Presentation.Fragment.EducativoFragment;
 import br.fmu.projetoasthmaspace.R;
@@ -189,9 +191,11 @@ public class TelaInicialFragment extends Fragment {
             return;
         }
 
+        Context app = requireContext().getApplicationContext();
         fusedLocationClient.getLastLocation()
                 .addOnSuccessListener(requireActivity(), location -> {
                     if (location != null) {
+                        UltimaLocalizacao.guardar(app, location.getLatitude(), location.getLongitude());
                         carregarDadosReais(location.getLatitude(), location.getLongitude(),
                                 "Sua Localização");
                     } else {

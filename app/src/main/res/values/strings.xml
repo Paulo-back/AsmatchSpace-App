@@ -19,4 +19,5 @@
     <string name="permissao_alarme_texto">Na próxima tela, ligue a opção de alarmes e lembretes para o Asthma Space. Sem ela, os avisos podem atrasar.</string>
     <string name="aviso_notificacao_bloqueada">As notificações estão bloqueadas. Seus lembretes não vão aparecer.</string>
     <string name="aviso_alarme_impreciso">Seus lembretes podem atrasar neste aparelho.</string>
+    <string name="aviso_ar_local_padrao">📍 Dados de São Paulo. Abra o app com a localização ativada para receber os da sua região.</string>
 </resources>

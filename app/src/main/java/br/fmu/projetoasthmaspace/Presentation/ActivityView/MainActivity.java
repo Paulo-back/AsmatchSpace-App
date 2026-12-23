@@ -281,7 +281,6 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
         UserSessionManager session = new UserSessionManager(this);
         String nomeCompleto = session.getNome();
         String token = session.getToken();
-        Log.d("MainActivity", "getNome retornou: " + nomeCompleto);
 
         if (nomeCompleto != null && !nomeCompleto.trim().isEmpty()) {
             String primeiroNome = nomeCompleto.split(" ")[0];
@@ -291,7 +290,6 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
             UserServiceHelper.buscarNomeUsuario(this, new UserServiceHelper.NomeCallback() {
                 @Override
                 public void onSuccess(String nome) {
-                    Log.d("MainActivity", "buscarNome onSuccess: " + nome);
                     session.saveNome(nome);
                     runOnUiThread(() -> {
                         String primeiroNome = nome.split(" ")[0];

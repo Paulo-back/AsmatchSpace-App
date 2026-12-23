@@ -83,7 +83,7 @@ public class BootReceiver extends BroadcastReceiver {
                 if (c.before(Calendar.getInstance())) {
                     if ("NENHUMA".equals(recorrencia)) {
                         prefs.edit().remove(entry.getKey()).apply();
-                        Log.d(TAG, "Lembrete expirado removido: " + titulo);
+                        Log.d(TAG, "Lembrete expirado removido. requestCode=" + requestCode);
                         continue;
                     }
                     int diasParaAvancar = "SEMANAL".equals(recorrencia) ? 7 : 1;
@@ -120,11 +120,12 @@ public class BootReceiver extends BroadcastReceiver {
                     alarmManager.set(AlarmManager.RTC_WAKEUP, c.getTimeInMillis(), pendingIntent);
                 }
 
-                Log.d(TAG, "Reagendado: " + titulo + " para " + c.getTime()
+                Log.d(TAG, "Reagendado para " + c.getTime()
                         + " requestCode=" + requestCode);
 
             } catch (ParseException | NumberFormatException e) {
-                Log.e(TAG, "Erro ao reagendar lembrete: " + entry.getKey(), e);
+                Log.e(TAG, "Erro ao reagendar lembrete: " + entry.getKey()
+                        + " (" + e.getClass().getSimpleName() + ")");
             }
         }
     }

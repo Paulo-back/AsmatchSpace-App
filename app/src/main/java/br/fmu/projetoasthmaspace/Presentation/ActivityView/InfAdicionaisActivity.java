@@ -114,7 +114,6 @@ public class InfAdicionaisActivity extends BaseActivity  {
 
                 ViaCepResponse dados = response.body();
                 Log.d("VIA_CEP", "erro field: " + dados.erro);
-                Log.d("VIA_CEP", "logradouro: " + dados.logradouro);
 
                 if (Boolean.TRUE.equals(dados.erro)) {
                     Toast.makeText(InfAdicionaisActivity.this,

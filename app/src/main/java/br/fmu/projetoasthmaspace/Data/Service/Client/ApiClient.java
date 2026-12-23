@@ -3,7 +3,6 @@ package br.fmu.projetoasthmaspace.Data.Service.Client;
 import android.content.Context;
 
 import okhttp3.OkHttpClient;
-import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
@@ -17,12 +16,9 @@ public class ApiClient {
 
         if (retrofit == null) {
 
-            HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
-            logging.setLevel(HttpLoggingInterceptor.Level.BODY);
-
             OkHttpClient client = new OkHttpClient.Builder()
                     .addInterceptor(new AuthInterceptor(context))
-                    .addInterceptor(logging)
+                    .addInterceptor(HttpLogs.criar())
                     .build();
 
             retrofit = new Retrofit.Builder()

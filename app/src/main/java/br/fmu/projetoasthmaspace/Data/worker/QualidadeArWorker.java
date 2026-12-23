@@ -75,7 +75,6 @@ public class QualidadeArWorker extends Worker {
             double[] coords = obterCoordenadas();
             double lat = coords[0];
             double lon = coords[1];
-            Log.d(TAG, "Coordenadas: " + lat + ", " + lon);
 
             retrofit2.Response<AirResponse> response = ApiOpenWeather
                     .getApiService()

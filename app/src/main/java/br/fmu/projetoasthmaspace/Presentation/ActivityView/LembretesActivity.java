@@ -882,7 +882,7 @@ public class LembretesActivity extends Fragment {
                 + "|" + (dataFim == null ? "" : dataFim);
         prefs.edit().putString("lembrete_" + requestCode, valor).apply();
 
-        Log.d("Lembretes", "Agendando '" + titulo + "' para " + c.getTime()
+        Log.d("Lembretes", "Agendando para " + c.getTime()
                 + " [" + tipoRecorrencia + "] requestCode=" + requestCode);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -965,7 +965,7 @@ public class LembretesActivity extends Fragment {
             if (templateId == null) {
                 // Não achou correspondência — remove entrada órfã
                 editor.remove(entry.getKey());
-                Log.d("Migração", "Entrada órfã removida: " + titulo);
+                Log.d("Migração", "Entrada órfã removida: " + entry.getKey());
                 continue;
             }
 
@@ -976,7 +976,7 @@ public class LembretesActivity extends Fragment {
 
             editor.remove(entry.getKey()); // remove chave antiga (hash)
             editor.putString(novaChave, novoValor); // adiciona com chave nova
-            Log.d("Migração", "Migrado: " + titulo + " → templateId=" + templateId);
+            Log.d("Migração", "Migrado → templateId=" + templateId);
         }
 
         editor.putBoolean("migrado_v2", true);

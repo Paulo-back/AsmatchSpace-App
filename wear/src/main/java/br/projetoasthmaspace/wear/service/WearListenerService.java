@@ -94,7 +94,7 @@ public class WearListenerService extends WearableListenerService {
         String horario     = dataMap.getString("horario", "");
         String observacao  = dataMap.getString("observacao", "");
 
-        Log.d(TAG, "Lembrete recebido: " + medicamento + " às " + horario);
+        Log.d(TAG, "Lembrete recebido");
 
         String titulo   = "💊 Hora do remédio";
         String mensagem = medicamento;

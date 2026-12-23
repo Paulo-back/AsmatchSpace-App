@@ -4,16 +4,12 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
 
 import androidx.work.WorkManager;
 
-import br.fmu.projetoasthmaspace.Core.Util.AlterarSenhaRequest;
 import br.fmu.projetoasthmaspace.Data.worker.NotificacaoScheduler;
 import br.fmu.projetoasthmaspace.Core.Session.UserSessionManager;
 import br.fmu.projetoasthmaspace.R;
@@ -112,74 +108,6 @@ public class ConfiguracoesActivity extends BaseActivity  {
         findViewById(R.id.btnAlterarSenha).setOnClickListener(v ->
                 startActivity(new Intent(this, AlterarSenhaActivity.class))
         );
-    }
-
-    private void mostrarDialogSenha() {
-        View dialogView = LayoutInflater.from(this)
-                .inflate(R.layout.dialog_alterar_senha, null);
-
-        EditText etAtual      = dialogView.findViewById(R.id.etSenhaAtual);
-        EditText etNova       = dialogView.findViewById(R.id.etNovaSenha);
-        EditText etConfirmar  = dialogView.findViewById(R.id.etConfirmarSenha);
-
-        AlertDialog dialog = new AlertDialog.Builder(this, R.style.DialogTheme)
-                .setTitle("Alterar Senha")
-                .setView(dialogView)
-                .setPositiveButton("Salvar", null) // null para controlar manualmente
-                .setNegativeButton("Cancelar", null)
-                .create();
-
-        dialog.setOnShowListener(d -> {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(btn -> {
-                String atual     = etAtual.getText().toString().trim();
-                String nova      = etNova.getText().toString().trim();
-                String confirmar = etConfirmar.getText().toString().trim();
-
-                if (atual.isEmpty() || nova.isEmpty() || confirmar.isEmpty()) {
-                    Toast.makeText(this, "Preencha todos os campos", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                if (!nova.equals(confirmar)) {
-                    Toast.makeText(this, "As senhas não coincidem", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                if (nova.length() < 6) {
-                    Toast.makeText(this, "Mínimo 6 caracteres", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-
-                enviarAlteracaoSenha(atual, nova, confirmar);
-                dialog.dismiss();
-            });
-        });
-
-        dialog.show();
-    }
-
-    private void enviarAlteracaoSenha(String atual, String nova, String confirmar) {
-        ApiService api = ApiClient.getApiService(this);
-        api.alterarSenha(new AlterarSenhaRequest(atual, nova, confirmar))
-                .enqueue(new Callback<Void>() {
-                    @Override
-                    public void onResponse(Call<Void> call, Response<Void> response) {
-                        if (response.isSuccessful()) {
-                            Toast.makeText(ConfiguracoesActivity.this,
-                                    "Senha alterada com sucesso!", Toast.LENGTH_SHORT).show();
-                        } else if (response.code() == 400) {
-                            Toast.makeText(ConfiguracoesActivity.this,
-                                    "Senha atual incorreta", Toast.LENGTH_SHORT).show();
-                        } else {
-                            Toast.makeText(ConfiguracoesActivity.this,
-                                    "Erro ao alterar senha", Toast.LENGTH_SHORT).show();
-                        }
-                    }
-
-                    @Override
-                    public void onFailure(Call<Void> call, Throwable t) {
-                        Toast.makeText(ConfiguracoesActivity.this,
-                                "Erro de conexão", Toast.LENGTH_SHORT).show();
-                    }
-                });
     }
 
     // ── EXCLUIR CONTA ─────────────────────────────────────────────

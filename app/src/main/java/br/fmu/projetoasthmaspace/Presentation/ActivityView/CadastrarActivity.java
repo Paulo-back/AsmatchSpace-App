@@ -15,6 +15,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import br.fmu.projetoasthmaspace.Core.Util.RegraDeSenha;
 import br.fmu.projetoasthmaspace.Core.Util.ValidadorDataNascimento;
 import br.fmu.projetoasthmaspace.R;
 import br.fmu.projetoasthmaspace.databinding.ActivityCadastrarBinding;
@@ -61,6 +62,14 @@ public class CadastrarActivity extends BaseActivity implements AdapterView.OnIte
 
             if (sexo.equals("Selecione")) {
                 Toast.makeText(this, "Selecione um sexo.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            if (RegraDeSenha.curta(senha)) {
+                binding.editTextCriarSenha.setError(RegraDeSenha.MENSAGEM);
+                binding.editTextCriarSenha.requestFocus();
+                Toast.makeText(this, "A senha deve ter no mínimo " + RegraDeSenha.MINIMO + " caracteres.",
+                        Toast.LENGTH_SHORT).show();
                 return;
             }
 

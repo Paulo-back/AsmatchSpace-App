@@ -18,6 +18,7 @@ import br.fmu.projetoasthmaspace.Data.Service.Client.ApiClient;
 import br.fmu.projetoasthmaspace.Data.Service.Client.ApiService;
 import br.fmu.projetoasthmaspace.Core.Util.SolicitarCodigoRequest;
 import br.fmu.projetoasthmaspace.Core.Util.RedefinirSenhaComCodigoRequest;
+import br.fmu.projetoasthmaspace.Core.Util.RegraDeSenha;
 import br.fmu.projetoasthmaspace.Core.Util.MensagemResponse;
 
 import retrofit2.Call;
@@ -187,8 +188,8 @@ public class EsqueceuSenhaActivity extends BaseActivity {
         String nova     = editNovaSenha.getText().toString();
         String confirma = editConfirmarSenha.getText().toString();
 
-        if (nova.length() < 8) {
-            editNovaSenha.setError("Mínimo 8 caracteres");
+        if (RegraDeSenha.curta(nova)) {
+            editNovaSenha.setError(RegraDeSenha.MENSAGEM);
             return;
         }
         if (!nova.equals(confirma)) {

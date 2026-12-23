@@ -1,5 +1,6 @@
 package br.fmu.projetoasthmaspace.Presentation.ActivityView;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.method.HideReturnsTransformationMethod;
 import android.text.method.PasswordTransformationMethod;
@@ -8,10 +9,15 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.Toast;
 
+import com.google.gson.Gson;
+
+import br.fmu.projetoasthmaspace.Core.Session.UserSessionManager;
 import br.fmu.projetoasthmaspace.Core.Util.AlterarSenhaRequest;
+import br.fmu.projetoasthmaspace.Core.Util.RegraDeSenha;
 import br.fmu.projetoasthmaspace.Data.Service.Client.ApiClient;
 import br.fmu.projetoasthmaspace.Data.Service.Client.ApiService;
 import br.fmu.projetoasthmaspace.R;
+import br.fmu.projetoasthmaspace.exception.ErroPadrao;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -80,8 +86,8 @@ public class AlterarSenhaActivity extends BaseActivity {
             Toast.makeText(this, "As senhas não coincidem", Toast.LENGTH_SHORT).show();
             return;
         }
-        if (nova.length() < 6) {
-            Toast.makeText(this, "Mínimo 6 caracteres", Toast.LENGTH_SHORT).show();
+        if (RegraDeSenha.curta(nova)) {
+            Toast.makeText(this, RegraDeSenha.MENSAGEM, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -98,14 +104,11 @@ public class AlterarSenhaActivity extends BaseActivity {
                         btnSalvar.setText("Salvar senha");
                         if (response.isSuccessful()) {
                             Toast.makeText(AlterarSenhaActivity.this,
-                                    "Senha alterada com sucesso!", Toast.LENGTH_SHORT).show();
-                            finish();
-                        } else if (response.code() == 400) {
-                            Toast.makeText(AlterarSenhaActivity.this,
-                                    "Senha atual incorreta", Toast.LENGTH_SHORT).show();
+                                    "Senha alterada. Entre novamente.", Toast.LENGTH_LONG).show();
+                            voltarParaLogin();
                         } else {
                             Toast.makeText(AlterarSenhaActivity.this,
-                                    "Erro ao alterar senha", Toast.LENGTH_SHORT).show();
+                                    mensagemDeErro(response), Toast.LENGTH_LONG).show();
                         }
                     }
 
@@ -117,5 +120,28 @@ public class AlterarSenhaActivity extends BaseActivity {
                                 "Erro de conexão", Toast.LENGTH_SHORT).show();
                     }
                 });
+    }
+
+    /** O servidor recusa o token antigo depois da troca, então a sessão termina aqui. */
+    private void voltarParaLogin() {
+        new UserSessionManager(this).clear(this);
+        Intent intent = new Intent(this, LoginActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
+    }
+
+    private String mensagemDeErro(Response<Void> response) {
+        try {
+            if (response.errorBody() != null) {
+                ErroPadrao erro = new Gson().fromJson(response.errorBody().string(), ErroPadrao.class);
+                if (erro != null && erro.mensagem != null && !erro.mensagem.isEmpty()) {
+                    return erro.mensagem;
+                }
+            }
+        } catch (Exception ignored) {
+            // Resposta fora do formato esperado: usa o texto padrão
+        }
+        return "Erro ao alterar senha";
     }
 }

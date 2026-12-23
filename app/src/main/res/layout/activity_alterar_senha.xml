@@ -285,7 +285,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Mínimo de 6 caracteres. Use letras e números para maior segurança."
+                        android:text="Mínimo de 8 caracteres. Use letras e números para maior segurança."
                         android:textColor="@color/label_color"
                         android:textSize="12sp"
                         android:lineSpacingMultiplier="1.4" />

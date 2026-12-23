@@ -184,7 +184,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:background="@null"
-                    android:hint="Crie uma senha"
+                    android:hint="Mínimo 8 caracteres"
                     android:inputType="textPassword"
                     android:padding="10dp"
                     android:textColor="@color/white"

@@ -13,6 +13,17 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
+// Chave da OpenWeather: vem do local.properties (arquivo fora do versionamento)
+val localPropertiesFile = rootProject.file("local.properties")
+val localProperties = Properties()
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.inputStream().use { localProperties.load(it) }
+}
+val openWeatherApiKey = localProperties.getProperty("OPENWEATHER_API_KEY", "").trim()
+if (openWeatherApiKey.isEmpty()) {
+    logger.warn("AVISO: OPENWEATHER_API_KEY não definida no local.properties. A qualidade do ar não vai funcionar.")
+}
+
 android {
     namespace = "br.fmu.projetoasthmaspace"
     compileSdk {
@@ -26,8 +37,7 @@ android {
         versionCode = 1
         versionName = "1.0"
 
-        buildConfigField("String", "API_KEY", "\"${project.properties["API_KEY"]}\"")
-        println("API_KEY GRADLE = " + project.findProperty("API_KEY"))
+        buildConfigField("String", "API_KEY", "\"$openWeatherApiKey\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

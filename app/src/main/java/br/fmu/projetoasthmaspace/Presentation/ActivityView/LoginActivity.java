@@ -110,7 +110,7 @@ public class LoginActivity extends BaseActivity {
     }
 
     private void fazerLogin() {
-        String email = binding.editTextEmail.getText().toString();
+        String email = binding.editTextEmail.getText().toString().trim();
         String senha = binding.editTextSenha.getText().toString();
 
         if (email.isEmpty() || senha.isEmpty()) {

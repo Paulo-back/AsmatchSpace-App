@@ -74,9 +74,10 @@ public class AlterarSenhaActivity extends BaseActivity {
     }
 
     private void validarESalvar() {
-        String atual     = etSenhaAtual.getText().toString().trim();
-        String nova      = etNovaSenha.getText().toString().trim();
-        String confirmar = etConfirmarSenha.getText().toString().trim();
+        // Sem trim: cadastro e login também não tiram espaços da senha
+        String atual     = etSenhaAtual.getText().toString();
+        String nova      = etNovaSenha.getText().toString();
+        String confirmar = etConfirmarSenha.getText().toString();
 
         if (atual.isEmpty() || nova.isEmpty() || confirmar.isEmpty()) {
             Toast.makeText(this, "Preencha todos os campos", Toast.LENGTH_SHORT).show();

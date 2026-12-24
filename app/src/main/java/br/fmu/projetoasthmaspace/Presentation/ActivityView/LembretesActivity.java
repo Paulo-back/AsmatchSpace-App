@@ -50,6 +50,7 @@ import br.fmu.projetoasthmaspace.Data.worker.LembreteScheduler;
 import br.fmu.projetoasthmaspace.R;
 import br.fmu.projetoasthmaspace.databinding.ActivityLembretesBinding;
 import br.fmu.projetoasthmaspace.databinding.CardLembreteStatBinding;
+import br.fmu.projetoasthmaspace.exception.ErroPadrao;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -217,7 +218,8 @@ public class LembretesActivity extends Fragment {
                     dadosCarregados = false;
                     carregarInstanciasPorPeriodo();
                 } else {
-                    Toast.makeText(getContext(), "Erro ao salvar!", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getContext(), ErroPadrao.mensagem(response, "Erro ao salvar!"),
+                            Toast.LENGTH_LONG).show();
                 }
             }
             @Override
@@ -241,7 +243,8 @@ public class LembretesActivity extends Fragment {
                     dadosCarregados = false;
                     carregarInstanciasPorPeriodo();
                 } else {
-                    Toast.makeText(getContext(), "Erro ao atualizar (" + response.code() + ")", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getContext(), ErroPadrao.mensagem(response,
+                            "Erro ao atualizar (" + response.code() + ")"), Toast.LENGTH_LONG).show();
                 }
             }
             @Override
@@ -578,6 +581,15 @@ public class LembretesActivity extends Fragment {
                 }
 
                 if ("NENHUMA".equals(tipoRecorrencia[0])) dataFimSelecionada[0] = null;
+
+                // Um lembrete antigo com datas erradas ainda pode ter o título ou o horário editado
+                boolean mesmasDatas = isEditing && dataSelecionada[0].equals(existente.dataInicio)
+                        && dataFimSelecionada[0] != null && dataFimSelecionada[0].equals(existente.dataFim);
+                if (!mesmasDatas && LembreteAgendado.terminaAntesDeComecar(dataSelecionada[0], dataFimSelecionada[0])) {
+                    Toast.makeText(getContext(), "A data final não pode ser antes do início.",
+                            Toast.LENGTH_LONG).show();
+                    return;
+                }
 
                 String horarioFormatado = String.format("%02d:%02d:00",
                         horaSelecionada[0], minutoSelecionado[0]);

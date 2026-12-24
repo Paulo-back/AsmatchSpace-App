@@ -192,6 +192,16 @@ public class LembreteAgendadoTest {
     }
 
     @Test
+    public void dataFinalNaoPodeSerAntesDoInicio() {
+        assertTrue(LembreteAgendado.terminaAntesDeComecar("2026-03-10", "2026-03-09"));
+        assertTrue(LembreteAgendado.terminaAntesDeComecar("2026-01-01", "2025-12-31"));
+        assertFalse(LembreteAgendado.terminaAntesDeComecar("2026-03-10", "2026-03-10"));
+        assertFalse(LembreteAgendado.terminaAntesDeComecar("2026-03-10", "2026-04-01"));
+        assertFalse(LembreteAgendado.terminaAntesDeComecar("2026-03-10", null));
+        assertFalse(LembreteAgendado.terminaAntesDeComecar("2026-03-10", ""));
+    }
+
+    @Test
     public void seguintePulaSomenteODiaRemovido() {
         long antes = em(10, 7, 0);
         assertEquals("2026-03-11", lembrete("DIARIA", null).seguinte(antes).data);

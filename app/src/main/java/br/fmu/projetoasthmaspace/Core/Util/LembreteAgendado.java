@@ -91,6 +91,11 @@ public final class LembreteAgendado {
         return j.toString();
     }
 
+    /** Datas em yyyy-MM-dd; sem data final, nunca. */
+    public static boolean terminaAntesDeComecar(String dataInicio, String dataFim) {
+        return dataFim != null && !dataFim.isEmpty() && dataFim.compareTo(dataInicio) < 0;
+    }
+
     /** Falso quando faltam ou mudaram os dias da semana ou a data final em relação ao servidor. */
     public boolean mesmaRepeticao(String recorrenciaServidor, String diasServidor, String dataFimServidor) {
         boolean perdeuDataFim = dataFim == null && dataFimServidor != null && !dataFimServidor.isEmpty();

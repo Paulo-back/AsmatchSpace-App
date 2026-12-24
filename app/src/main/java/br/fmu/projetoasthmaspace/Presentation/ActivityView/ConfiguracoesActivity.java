@@ -17,6 +17,7 @@ import br.fmu.projetoasthmaspace.Data.worker.LembreteScheduler;
 import br.fmu.projetoasthmaspace.R;
 import br.fmu.projetoasthmaspace.Data.Service.Client.ApiClient;
 import br.fmu.projetoasthmaspace.Data.Service.Client.ApiService;
+import br.fmu.projetoasthmaspace.exception.ErroPadrao;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -165,7 +166,8 @@ public class ConfiguracoesActivity extends BaseActivity  {
                     fazerLogout();
                 } else {
                     Toast.makeText(ConfiguracoesActivity.this,
-                            "Não foi possível excluir a conta. Tente de novo.", Toast.LENGTH_LONG).show();
+                            ErroPadrao.mensagem(response, "Não foi possível excluir a conta. Tente de novo."),
+                            Toast.LENGTH_LONG).show();
                 }
             }
             @Override

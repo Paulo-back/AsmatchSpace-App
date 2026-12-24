@@ -29,12 +29,15 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@android:color/transparent"
-            android:hint="Intensidade"
+            android:hint="Título do sintoma"
+            android:maxLength="255"
             android:textColor="@color/white"
             android:textSize="16sp"
             android:textStyle="bold"
             android:maxLines="1"
             android:inputType="text" />
+
+        <include layout="@layout/grupo_intensidade" />
 
         <EditText
             android:id="@+id/edit_descricao_sintoma"

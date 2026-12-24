@@ -2,6 +2,7 @@ package br.fmu.projetoasthmaspace.Core.Domain.Diario;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
@@ -13,41 +14,32 @@ public class DiarioParser {
     private static final SimpleDateFormat DATA_FORMAT =
             new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
 
-    private static final SimpleDateFormat HORARIO_FORMAT =
-            new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
-
-    private static final SimpleDateFormat DATA_HORA_FORMAT =
-            new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
-
     // 👉 APLICAR TIMEZONE EM TODOS OS FORMATTERS
     static {
         DATA_FORMAT.setTimeZone(TZ);
-        HORARIO_FORMAT.setTimeZone(TZ);
-        DATA_HORA_FORMAT.setTimeZone(TZ);
+    }
+
+    /** Data (yyyy-MM-dd) de tantos meses atrás, no fuso de São Paulo. */
+    public static String mesesAtras(int meses, long agora) {
+        Calendar c = Calendar.getInstance(TZ);
+        c.setTimeInMillis(agora);
+        c.add(Calendar.MONTH, -meses);
+        return DATA_FORMAT.format(c.getTime());
+    }
+
+    /** O fuso é o mesmo da leitura: sem isso, a oeste de São Paulo a data aparece um dia antes. */
+    public static String exibirData(String data, String formato) {
+        Date dia = parseData(data);
+        if (dia == null) return data;
+        SimpleDateFormat exibicao = new SimpleDateFormat(formato, new Locale("pt", "BR"));
+        exibicao.setTimeZone(TZ);
+        return exibicao.format(dia);
     }
 
     public static Date parseData(String data) {
         try {
             return DATA_FORMAT.parse(data);
         } catch (ParseException e) {
-            return null;
-        }
-    }
-
-    public static Date parseHorario(String horario) {
-        try {
-
-            String normalizado = horario.length() == 5 ? horario + ":00" : horario;
-            return HORARIO_FORMAT.parse(normalizado);
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    public static Date parseDataHora(String data, String horario) {
-        try {
-            return DATA_HORA_FORMAT.parse(data + " " + horario + ":00");
-        } catch (Exception e) {
             return null;
         }
     }

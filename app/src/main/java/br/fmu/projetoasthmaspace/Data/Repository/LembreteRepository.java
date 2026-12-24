@@ -65,6 +65,10 @@ public class LembreteRepository {
         }, resultado);
     }
 
+    public void listarHoje(Resultado<List<LembreteInstancia>> resultado) {
+        chamar(api.instanciasDeHoje(), true, "Erro ao buscar as tarefas", null, resultado);
+    }
+
     /** A lista só traz o item do dia; a edição precisa do lembrete inteiro, com repetição e datas. */
     public void buscar(long templateId, Resultado<LembreteTemplate> resultado) {
         String erro = "Não foi possível abrir o lembrete.";
@@ -128,6 +132,10 @@ public class LembreteRepository {
 
     public void concluir(long instanciaId, Resultado<Void> resultado) {
         chamar(api.atualizarStatus(instanciaId, "CONCLUIDO"), false, "Erro ao concluir", null, resultado);
+    }
+
+    public void reabrir(long instanciaId, Resultado<Void> resultado) {
+        chamar(api.atualizarStatus(instanciaId, "PENDENTE"), false, "Erro ao reabrir", null, resultado);
     }
 
     /** Cancela alarmes de lembretes que não existem mais e recria os que faltam, como depois de um novo login. */

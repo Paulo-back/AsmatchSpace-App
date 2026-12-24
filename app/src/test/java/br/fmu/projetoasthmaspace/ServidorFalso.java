@@ -5,6 +5,7 @@ import static org.junit.Assert.assertFalse;
 import java.io.IOException;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import br.fmu.projetoasthmaspace.Data.Service.Client.ApiService;
@@ -50,6 +51,12 @@ class ServidorFalso {
     /** O primeiro dado enviado no pedido aberto mais antigo. */
     Object dado(String metodo) {
         for (Pedido p : abertos) if (p.metodo.equals(metodo)) return p.dados[0];
+        throw new AssertionError("Nenhum pedido aberto: " + metodo);
+    }
+
+    /** Todos os dados enviados no pedido aberto mais antigo. */
+    String dados(String metodo) {
+        for (Pedido p : abertos) if (p.metodo.equals(metodo)) return Arrays.toString(p.dados);
         throw new AssertionError("Nenhum pedido aberto: " + metodo);
     }
 

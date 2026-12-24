@@ -71,7 +71,7 @@
                 android:id="@+id/contador_tarefas"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="4 tarefas pendentes"
+                tools:text="4 tarefas pendentes"
                 android:textColor="@color/white"
                 android:textSize="16sp"
                 android:layout_marginTop="8dp"/>

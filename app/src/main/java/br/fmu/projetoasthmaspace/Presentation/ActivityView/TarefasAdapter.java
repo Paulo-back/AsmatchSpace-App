@@ -6,8 +6,10 @@ import android.view.ViewGroup;
 import android.widget.CheckBox;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import br.fmu.projetoasthmaspace.Core.Domain.Lembretes.LembreteInstancia;
@@ -19,12 +21,46 @@ public class TarefasAdapter extends RecyclerView.Adapter<TarefasAdapter.TarefaVi
         void onTarefaConcluida(LembreteInstancia tarefa);
     }
 
-    private final List<LembreteInstancia> lista;
+    private List<LembreteInstancia> lista = new ArrayList<>();
     private final OnTarefaConcluidaListener listener;
 
-    public TarefasAdapter(List<LembreteInstancia> lista, OnTarefaConcluidaListener listener) {
-        this.lista    = lista;
+    public TarefasAdapter(OnTarefaConcluidaListener listener) {
         this.listener = listener;
+    }
+
+    /**
+     * Redesenha só as linhas que mudaram: as outras podem estar com a marcação em andamento.
+     * A comparação é feita na hora, e não em segundo plano, porque uma tarefa que sai e volta logo
+     * (falha ao concluir) precisa ser desenhada de novo para ficar desmarcada.
+     */
+    public void mostrar(List<LembreteInstancia> nova) {
+        List<LembreteInstancia> antiga = lista;
+        lista = nova;
+        DiffUtil.calculateDiff(new DiffUtil.Callback() {
+            @Override
+            public int getOldListSize() {
+                return antiga.size();
+            }
+
+            @Override
+            public int getNewListSize() {
+                return nova.size();
+            }
+
+            @Override
+            public boolean areItemsTheSame(int a, int n) {
+                return antiga.get(a).instanciaId.equals(nova.get(n).instanciaId);
+            }
+
+            @Override
+            public boolean areContentsTheSame(int a, int n) {
+                return texto(antiga.get(a)).equals(texto(nova.get(n)));
+            }
+        }).dispatchUpdatesTo(this);
+    }
+
+    private static String texto(LembreteInstancia tarefa) {
+        return tarefa.titulo + " - " + tarefa.getHorarioFormatado();
     }
 
     @NonNull
@@ -41,7 +77,7 @@ public class TarefasAdapter extends RecyclerView.Adapter<TarefasAdapter.TarefaVi
 
         holder.checkbox.setOnCheckedChangeListener(null);
         holder.checkbox.setEnabled(false);
-        holder.checkbox.setText(tarefa.titulo + " - " + tarefa.getHorarioFormatado());
+        holder.checkbox.setText(texto(tarefa));
         holder.checkbox.setChecked(false);
         holder.checkbox.jumpDrawablesToCurrentState();
         holder.checkbox.setEnabled(true);

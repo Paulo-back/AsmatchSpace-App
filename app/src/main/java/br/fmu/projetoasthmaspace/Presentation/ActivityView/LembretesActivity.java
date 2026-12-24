@@ -1,19 +1,14 @@
 package br.fmu.projetoasthmaspace.Presentation.ActivityView;
 
-import android.app.DatePickerDialog;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.CheckBox;
-import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -22,55 +17,29 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.facebook.shimmer.ShimmerFrameLayout;
 
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.TimeZone;
 
 import br.fmu.projetoasthmaspace.Core.Domain.Lembretes.LembreteInstancia;
-import br.fmu.projetoasthmaspace.Core.Domain.Lembretes.LembreteTemplate;
-import br.fmu.projetoasthmaspace.Core.Domain.Lembretes.LembreteTemplateRequest;
-import br.fmu.projetoasthmaspace.Core.Util.LembreteAgendado;
-import br.fmu.projetoasthmaspace.Core.Util.LocationHelper;
+import br.fmu.projetoasthmaspace.Core.Util.DataLembrete;
 import br.fmu.projetoasthmaspace.Core.Util.PermissoesLembrete;
-import br.fmu.projetoasthmaspace.Data.Service.Client.ApiClient;
-import br.fmu.projetoasthmaspace.Data.Service.Client.ApiService;
-import br.fmu.projetoasthmaspace.Data.worker.LembreteScheduler;
+import br.fmu.projetoasthmaspace.Presentation.ViewModel.EstadoLembretes;
+import br.fmu.projetoasthmaspace.Presentation.ViewModel.EstadoLembretes.Filtro;
+import br.fmu.projetoasthmaspace.Presentation.ViewModel.LembretesViewModel;
 import br.fmu.projetoasthmaspace.R;
 import br.fmu.projetoasthmaspace.databinding.ActivityLembretesBinding;
 import br.fmu.projetoasthmaspace.databinding.CardLembreteStatBinding;
-import br.fmu.projetoasthmaspace.exception.ErroPadrao;
 
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
-
+/** Só desenha o estado do {@link LembretesViewModel} e repassa os toques para ele. */
 public class LembretesActivity extends Fragment {
 
     private ActivityLembretesBinding binding;
-    private boolean isEditMode = false;
-    private ApiService api;
-    private SimpleDateFormat parseDateFormat;
-    private SimpleDateFormat displayDateFormat;
-    private String filtroAtivo = null;
-    private boolean dadosCarregados = false;
-
-    private final java.util.Set<String> gruposExpandidos = new java.util.HashSet<>();
-    private boolean abrindoEdicao = false;
-    private boolean carregando = false; // ← flag anti-duplicata
-    private final List<LembreteInstancia> listaDeInstancias = new ArrayList<>();
-    private int diasPassadosFiltro = 7;
+    private LembretesViewModel viewModel;
 
     private ShimmerFrameLayout shimmerLayout;
     private boolean skeletonInflado = false;
@@ -80,10 +49,6 @@ public class LembretesActivity extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater,
                              @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        parseDateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
-        parseDateFormat.setTimeZone(TimeZone.getTimeZone("America/Sao_Paulo"));
-        displayDateFormat = new SimpleDateFormat("dd 'de' MMMM 'de' yyyy", new Locale("pt", "BR"));
-        displayDateFormat.setTimeZone(TimeZone.getTimeZone("America/Sao_Paulo"));
         binding = ActivityLembretesBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
@@ -91,30 +56,51 @@ public class LembretesActivity extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        api = ApiClient.getApiService(requireContext());
+        viewModel = new ViewModelProvider(this, new LembretesViewModel.Fabrica(requireContext()))
+                .get(LembretesViewModel.class);
 
         binding.btnAtivarPermissao.setOnClickListener(v ->
                 ((MainActivity) requireActivity()).ativarPermissoesDeLembrete());
-        binding.fabNovoLembrete.setOnClickListener(v -> showTemplateDialog(null));
-        binding.fabEditarLembrete.setOnClickListener(v -> {
-            isEditMode = !isEditMode;
-            toggleUiForEditMode();
-            renderizarLista();
-        });
+        binding.fabNovoLembrete.setOnClickListener(v ->
+                LembreteDialog.abrir(requireContext(), null, viewModel::criar));
+        binding.fabEditarLembrete.setOnClickListener(v -> viewModel.alternarEdicao());
 
-        binding.statHoje.getRoot().setOnClickListener(v -> toggleFiltro("hoje"));
-        binding.statProgramados.getRoot().setOnClickListener(v -> toggleFiltro("programados"));
-        binding.statConcluidos.getRoot().setOnClickListener(v -> toggleFiltro("concluidos"));
-        binding.statTodos.getRoot().setOnClickListener(v -> toggleFiltro(null));
-        binding.btnFiltrarPeriodo.setOnClickListener(v -> showFiltroPeriodoDialog());
+        binding.statHoje.getRoot().setOnClickListener(v -> viewModel.filtrar(Filtro.HOJE));
+        binding.statProgramados.getRoot().setOnClickListener(v -> viewModel.filtrar(Filtro.PENDENTES));
+        binding.statConcluidos.getRoot().setOnClickListener(v -> viewModel.filtrar(Filtro.CONCLUIDOS));
+        binding.statTodos.getRoot().setOnClickListener(v -> viewModel.filtrar(Filtro.TODOS));
+        binding.btnFiltrarPeriodo.setOnClickListener(v -> escolherPeriodo());
+
+        observar();
     }
 
+    private void observar() {
+        viewModel.estado().observe(getViewLifecycleOwner(), this::desenhar);
+        viewModel.mensagem().observe(getViewLifecycleOwner(), texto -> {
+            if (texto == null) return;
+            Toast.makeText(getContext(), texto, Toast.LENGTH_LONG).show();
+            viewModel.mensagemMostrada();
+        });
+        viewModel.edicao().observe(getViewLifecycleOwner(), template -> {
+            if (template == null) return;
+            viewModel.edicaoAberta();
+            LembreteDialog.abrir(requireContext(), template,
+                    dados -> viewModel.atualizar(template.id, dados));
+        });
+    }
+
+    /** Carrega mesmo com a aba escondida: é o que confere os alarmes ao abrir o app. */
     @Override
     public void onResume() {
         super.onResume();
-        dadosCarregados = false;
-        carregarInstanciasPorPeriodo();
+        viewModel.carregar();
         atualizarAvisoDePermissao();
+    }
+
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (!hidden && viewModel != null) viewModel.carregar();
     }
 
     /** Aviso fixo enquanto o aparelho impedir o lembrete de aparecer ou de tocar na hora. */
@@ -129,499 +115,48 @@ public class LembretesActivity extends Fragment {
                 ? R.string.aviso_notificacao_bloqueada : R.string.aviso_alarme_impreciso);
     }
 
-    @Override
-    public void onHiddenChanged(boolean hidden) {
-        super.onHiddenChanged(hidden);
-        if (hidden) {
-            dadosCarregados = false;
-        } else {
-            carregarInstanciasPorPeriodo();
+    // ── Desenho ───────────────────────────────────────────────────────────────
+
+    private void desenhar(EstadoLembretes estado) {
+        binding.btnFiltrarPeriodo.setText("Últimos " + estado.periodo + " dias");
+        binding.fabEditarLembrete.setText(estado.editando ? "Concluir" : "Editar");
+        binding.fabNovoLembrete.setVisibility(estado.editando ? View.GONE : View.VISIBLE);
+
+        if (estado.carregado) {
+            desenharResumo(estado);
+            desenharLista(estado);
         }
+        if (estado.carregando) mostrarSkeleton();
+        else esconderSkeleton();
     }
 
-    // ── Skeleton ─────────────────────────────────────────────────────────────
+    private void desenharResumo(EstadoLembretes estado) {
+        setupCard(binding.statHoje,       "Hoje",      estado.hoje,
+                R.drawable.icon_hoje,        R.drawable.bg_icon_hoje,        R.color.blue_navy);
+        setupCard(binding.statProgramados, "Pendentes", estado.pendentes,
+                R.drawable.icon_programados, R.drawable.bg_icon_programados, R.color.red_dark);
+        setupCard(binding.statTodos,       "Todos",    estado.todos,
+                R.drawable.icon_todos,       R.drawable.bg_icon_todos,       R.color.gray_dark);
+        setupCard(binding.statConcluidos,  "Concluídos", estado.concluidos,
+                R.drawable.icon_concluidos,  R.drawable.bg_icon_concluidos,  R.color.green_dark);
 
-    private void mostrarSkeleton() {
-        if (binding == null) return;
-        if (!skeletonInflado) {
-            shimmerLayout = (ShimmerFrameLayout) binding.skeletonStub.inflate();
-            skeletonInflado = true;
-        }
-        shimmerLayout.setVisibility(View.VISIBLE);
-        shimmerLayout.startShimmer();
-        getScrollViewLista().setVisibility(View.GONE);
+        destacar(binding.statHoje,        Filtro.HOJE,       estado.filtro);
+        destacar(binding.statProgramados, Filtro.PENDENTES,  estado.filtro);
+        destacar(binding.statConcluidos,  Filtro.CONCLUIDOS, estado.filtro);
+        destacar(binding.statTodos,       Filtro.TODOS,      estado.filtro);
     }
 
-    private void esconderSkeleton() {
-        if (binding == null) return;
-        if (shimmerLayout != null) {
-            shimmerLayout.stopShimmer();
-            shimmerLayout.setVisibility(View.GONE);
-        }
-        getScrollViewLista().setVisibility(View.VISIBLE);
+    /** Com um filtro ativo, os outros cartões ficam apagados. */
+    private static void destacar(CardLembreteStatBinding cartao, Filtro doCartao, Filtro ativo) {
+        cartao.getRoot().setAlpha(ativo == Filtro.TODOS || ativo == doCartao ? 1.0f : 0.5f);
     }
 
-    private View getScrollViewLista() {
-        return binding.getRoot().findViewById(R.id.scroll_lista_lembretes);
-    }
-
-    // ── Backend ───────────────────────────────────────────────────────────────
-
-    private void carregarInstanciasPorPeriodo() {
-        if (carregando) return; // ← bloqueia chamada duplicada
-        carregando = true;
-        if (!dadosCarregados) mostrarSkeleton();
-
-        api.listarInstanciasPorPeriodo(diasPassadosFiltro).enqueue(new Callback<List<LembreteInstancia>>() {
-            @Override
-            public void onResponse(Call<List<LembreteInstancia>> call,
-                                   Response<List<LembreteInstancia>> response) {
-                carregando = false; // ← libera sempre
-                if (!isAdded() || binding == null) return;
-                if (response.isSuccessful() && response.body() != null) {
-                    dadosCarregados = true;
-                    listaDeInstancias.clear();
-                    listaDeInstancias.addAll(response.body());
-
-                    LembreteScheduler.migrarRegistrosSemTemplate(requireContext(), response.body()); // ← Migra lembretes antigos para o novo formato
-                    sanearAlarmesOrfaos();
-
-                    atualizarPainelDeResumo();
-                    atualizarTextoBotaoFiltro();
-                    renderizarLista();
-                    esconderSkeleton();
-                } else {
-                    Toast.makeText(getContext(), "Erro ao buscar lembretes", Toast.LENGTH_SHORT).show();
-                    esconderSkeleton();
-                }
-            }
-
-            @Override
-            public void onFailure(Call<List<LembreteInstancia>> call, Throwable t) {
-                carregando = false; // ← libera sempre
-                if (!isAdded() || binding == null) return;
-                Toast.makeText(getContext(), "Falha na conexão", Toast.LENGTH_SHORT).show();
-                esconderSkeleton();
-            }
-        });
-    }
-
-    private void criarTemplate(LembreteTemplateRequest req) {
-        api.criarTemplate(req).enqueue(new Callback<LembreteTemplate>() {
-            @Override
-            public void onResponse(Call<LembreteTemplate> call, Response<LembreteTemplate> response) {
-                if (!isAdded()) return;
-                if (response.isSuccessful() && response.body() != null) {
-                    Toast.makeText(getContext(), "Lembrete salvo!", Toast.LENGTH_SHORT).show();
-                    // ✅ Fora do callback de localização — templateId disponível
-                    agendarTemplate(response.body());
-                    dadosCarregados = false;
-                    carregarInstanciasPorPeriodo();
-                } else {
-                    Toast.makeText(getContext(), ErroPadrao.mensagem(response, "Erro ao salvar!"),
-                            Toast.LENGTH_LONG).show();
-                }
-            }
-            @Override
-            public void onFailure(Call<LembreteTemplate> call, Throwable t) {
-                if (!isAdded()) return;
-                Toast.makeText(getContext(), "Falha na conexão!", Toast.LENGTH_SHORT).show();
-            }
-        });
-    }
-
-    private void atualizarTemplate(Long templateId, LembreteTemplateRequest req) {
-        api.atualizarTemplate(templateId, req).enqueue(new Callback<LembreteTemplate>() {
-            @Override
-            public void onResponse(Call<LembreteTemplate> call, Response<LembreteTemplate> response) {
-                if (!isAdded()) return;
-                if (response.isSuccessful() && response.body() != null) {
-                    cancelarAlarmeLocal(templateId);
-                    // O servidor pode ajustar a data inicial: o alarme segue o que ele confirmou
-                    agendarTemplate(response.body());
-                    Toast.makeText(getContext(), "Lembrete atualizado!", Toast.LENGTH_SHORT).show();
-                    dadosCarregados = false;
-                    carregarInstanciasPorPeriodo();
-                } else {
-                    Toast.makeText(getContext(), ErroPadrao.mensagem(response,
-                            "Erro ao atualizar (" + response.code() + ")"), Toast.LENGTH_LONG).show();
-                }
-            }
-            @Override
-            public void onFailure(Call<LembreteTemplate> call, Throwable t) {
-                if (!isAdded()) return;
-                Toast.makeText(getContext(), "Falha de conexão!", Toast.LENGTH_SHORT).show();
-            }
-        });
-    }
-
-    private void deletarTemplate(Long templateId) {
-        api.deletarTemplate(templateId).enqueue(new Callback<Void>() {
-            @Override
-            public void onResponse(Call<Void> call, Response<Void> response) {
-                if (!isAdded()) return;
-                if (response.isSuccessful()) {
-                    cancelarAlarmeLocal(templateId);
-                    limparHistoricoNotificacoes(templateId);
-                    Toast.makeText(getContext(), "Lembrete excluído!", Toast.LENGTH_SHORT).show();
-                    dadosCarregados = false;
-                    carregarInstanciasPorPeriodo();
-                } else {
-                    Toast.makeText(getContext(), "Erro ao excluir (" + response.code() + ")", Toast.LENGTH_SHORT).show();
-                }
-            }
-            @Override
-            public void onFailure(Call<Void> call, Throwable t) {
-                if (!isAdded()) return;
-                Toast.makeText(getContext(), "Falha de conexão!", Toast.LENGTH_SHORT).show();
-            }
-        });
-    }
-
-    private void deletarInstancia(LembreteInstancia inst) {
-        api.deletarInstancia(inst.instanciaId).enqueue(new Callback<Void>() {
-            @Override
-            public void onResponse(Call<Void> call, Response<Void> response) {
-                if (!isAdded()) return;
-                if (response.isSuccessful()) {
-                    LembreteScheduler.pularDia(requireContext(), inst.templateId, inst.data);
-                    Toast.makeText(getContext(), "Dia removido!", Toast.LENGTH_SHORT).show();
-                    dadosCarregados = false;
-                    carregarInstanciasPorPeriodo();
-                } else {
-                    Toast.makeText(getContext(), "Erro ao remover (" + response.code() + ")", Toast.LENGTH_SHORT).show();
-                }
-            }
-            @Override
-            public void onFailure(Call<Void> call, Throwable t) {
-                if (!isAdded()) return;
-                Toast.makeText(getContext(), "Falha de conexão!", Toast.LENGTH_SHORT).show();
-            }
-        });
-    }
-
-    private void deletarInstanciaEFuturas(Long instanciaId, Long templateId) {
-        api.deletarInstanciaEFuturas(instanciaId).enqueue(new Callback<Void>() {
-            @Override
-            public void onResponse(Call<Void> call, Response<Void> response) {
-                if (!isAdded()) return;
-                if (response.isSuccessful()) {
-                    if (templateId != null) cancelarAlarmeLocal(templateId);
-                    Toast.makeText(getContext(), "Este e próximos removidos!", Toast.LENGTH_SHORT).show();
-                    dadosCarregados = false;
-                    carregarInstanciasPorPeriodo();
-                } else {
-                    Toast.makeText(getContext(), "Erro ao remover (" + response.code() + ")", Toast.LENGTH_SHORT).show();
-                }
-            }
-            @Override
-            public void onFailure(Call<Void> call, Throwable t) {
-                if (!isAdded()) return;
-                Toast.makeText(getContext(), "Falha de conexão!", Toast.LENGTH_SHORT).show();
-            }
-        });
-    }
-
-    private void concluirInstancia(LembreteInstancia instancia) {
-        instancia.status = "CONCLUIDO";
-        renderizarLista();
-        atualizarPainelDeResumo();
-
-        api.atualizarStatus(instancia.instanciaId, "CONCLUIDO").enqueue(new Callback<Void>() {
-            @Override
-            public void onResponse(Call<Void> call, Response<Void> response) {
-                if (!isAdded()) return;
-                if (!response.isSuccessful()) {
-                    instancia.status = "PENDENTE";
-                    renderizarLista();
-                    atualizarPainelDeResumo();
-                    Toast.makeText(getContext(), "Erro ao concluir (" + response.code() + ")", Toast.LENGTH_SHORT).show();
-                }
-            }
-            @Override
-            public void onFailure(Call<Void> call, Throwable t) {
-                if (!isAdded()) return;
-                instancia.status = "PENDENTE";
-                renderizarLista();
-                atualizarPainelDeResumo();
-                Toast.makeText(getContext(), "Falha de conexão!", Toast.LENGTH_SHORT).show();
-            }
-        });
-    }
-
-    // ── Filtro período ────────────────────────────────────────────────────────
-
-    private void showFiltroPeriodoDialog() {
-        String[] opcoes = {"Últimos 7 dias", "Últimos 15 dias", "Últimos 30 dias", "Últimos 60 dias"};
-        int[] valores = {7, 15, 30, 60};
-        int indexAtual = 0;
-        for (int i = 0; i < valores.length; i++) {
-            if (valores[i] == diasPassadosFiltro) { indexAtual = i; break; }
-        }
-        new AlertDialog.Builder(requireContext(), R.style.DialogTheme)
-                .setTitle("Exibir lembretes de:")
-                .setSingleChoiceItems(opcoes, indexAtual, (dialog, which) -> {
-                    diasPassadosFiltro = valores[which];
-                    dialog.dismiss();
-                    dadosCarregados = false;
-                    carregarInstanciasPorPeriodo();
-                    atualizarTextoBotaoFiltro();
-                })
-                .setNegativeButton("Cancelar", null)
-                .show();
-    }
-
-    private void atualizarTextoBotaoFiltro() {
-        if (binding != null)
-            binding.btnFiltrarPeriodo.setText("Últimos " + diasPassadosFiltro + " dias");
-    }
-
-    // ── Dialog criação/edição ─────────────────────────────────────────────────
-
-    /** A lista só traz o item do dia; a edição precisa do lembrete inteiro, com repetição e datas. */
-    private void abrirEdicao(Long templateId) {
-        if (abrindoEdicao) return;
-        abrindoEdicao = true;
-        api.listarTemplates().enqueue(new Callback<List<LembreteTemplate>>() {
-            @Override
-            public void onResponse(Call<List<LembreteTemplate>> call,
-                                   Response<List<LembreteTemplate>> response) {
-                abrindoEdicao = false;
-                if (!isAdded() || binding == null) return;
-                if (response.isSuccessful() && response.body() != null) {
-                    for (LembreteTemplate t : response.body()) {
-                        if (t.id.equals(templateId)) {
-                            showTemplateDialog(t);
-                            return;
-                        }
-                    }
-                }
-                Toast.makeText(getContext(), "Não foi possível abrir o lembrete.", Toast.LENGTH_SHORT).show();
-            }
-
-            @Override
-            public void onFailure(Call<List<LembreteTemplate>> call, Throwable t) {
-                abrindoEdicao = false;
-                if (!isAdded()) return;
-                Toast.makeText(getContext(), "Falha de conexão!", Toast.LENGTH_SHORT).show();
-            }
-        });
-    }
-
-    private void showTemplateDialog(@Nullable final LembreteTemplate existente) {
-        final boolean isEditing = existente != null;
-
-        final int[] horaSelecionada   = {Calendar.getInstance().get(Calendar.HOUR_OF_DAY)};
-        final int[] minutoSelecionado = {Calendar.getInstance().get(Calendar.MINUTE)};
-        final String[] dataSelecionada    = {isEditing ? existente.dataInicio : parseDateFormat.format(new Date())};
-        final String[] dataFimSelecionada = {isEditing ? existente.dataFim : null};
-        final String[] tipoRecorrencia    = {"NENHUMA"};
-        final String[] diasSemana         = {null};
-
-        View dialogView = LayoutInflater.from(getContext())
-                .inflate(R.layout.dialog_novo_lembrete, null);
-
-        EditText     tituloInput      = dialogView.findViewById(R.id.edit_text_titulo_lembrete);
-        TextView     textHorario      = dialogView.findViewById(R.id.text_horario_selecionado);
-        TextView     textData         = dialogView.findViewById(R.id.text_data_selecionada);
-        TextView     textDataFim      = dialogView.findViewById(R.id.text_data_fim_selecionada);
-        LinearLayout btnHorario       = dialogView.findViewById(R.id.btn_selecionar_horario);
-        LinearLayout btnData          = dialogView.findViewById(R.id.btn_selecionar_data);
-        LinearLayout btnDataFim       = dialogView.findViewById(R.id.btn_selecionar_data_fim);
-        RadioGroup   radioRecorrencia = dialogView.findViewById(R.id.radio_recorrencia);
-        View         cardDiasSemana   = dialogView.findViewById(R.id.card_dias_semana);
-        TextView     btnRemoverFim    = dialogView.findViewById(R.id.btn_remover_data_fim);
-        View         cardDataFim      = dialogView.findViewById(R.id.card_data_fim);
-        View         labelDataFim     = dialogView.findViewById(R.id.label_data_fim);
-
-        CheckBox cbSeg = dialogView.findViewById(R.id.cb_seg);
-        CheckBox cbTer = dialogView.findViewById(R.id.cb_ter);
-        CheckBox cbQua = dialogView.findViewById(R.id.cb_qua);
-        CheckBox cbQui = dialogView.findViewById(R.id.cb_qui);
-        CheckBox cbSex = dialogView.findViewById(R.id.cb_sex);
-        CheckBox cbSab = dialogView.findViewById(R.id.cb_sab);
-        CheckBox cbDom = dialogView.findViewById(R.id.cb_dom);
-
-        if (isEditing) {
-            tituloInput.setText(existente.titulo);
-            String h = existente.horario;
-            if (h != null && h.contains(":")) {
-                String[] p = h.split(":");
-                horaSelecionada[0]   = Integer.parseInt(p[0]);
-                minutoSelecionado[0] = Integer.parseInt(p[1].substring(0, 2));
-            }
-            textHorario.setText(String.format("%02d:%02d", horaSelecionada[0], minutoSelecionado[0]));
-            textHorario.setTextColor(Color.WHITE);
-            textData.setText(formatarDataParaExibicao(dataSelecionada[0]));
-            textData.setTextColor(Color.WHITE);
-        }
-
-        radioRecorrencia.setOnCheckedChangeListener((group, checkedId) -> {
-            if (checkedId == R.id.radio_nenhuma) {
-                tipoRecorrencia[0] = "NENHUMA";
-                cardDiasSemana.setVisibility(View.GONE);
-                cardDataFim.setVisibility(View.GONE);
-                labelDataFim.setVisibility(View.GONE);
-            } else if (checkedId == R.id.radio_diaria) {
-                tipoRecorrencia[0] = "DIARIA";
-                cardDiasSemana.setVisibility(View.GONE);
-                cardDataFim.setVisibility(View.VISIBLE);
-                labelDataFim.setVisibility(View.VISIBLE);
-            } else if (checkedId == R.id.radio_semanal) {
-                tipoRecorrencia[0] = "SEMANAL";
-                cardDiasSemana.setVisibility(View.VISIBLE);
-                cardDataFim.setVisibility(View.VISIBLE);
-                labelDataFim.setVisibility(View.VISIBLE);
-            }
-        });
-
-        Runnable mostrarDataFim = () -> {
-            boolean temFim = dataFimSelecionada[0] != null;
-            textDataFim.setText(temFim ? formatarDataParaExibicao(dataFimSelecionada[0])
-                    : "Sem data de encerramento");
-            textDataFim.setTextColor(temFim ? Color.WHITE
-                    : ContextCompat.getColor(requireContext(), R.color.label_color));
-            btnRemoverFim.setVisibility(temFim ? View.VISIBLE : View.GONE);
-        };
-        btnRemoverFim.setOnClickListener(v -> {
-            dataFimSelecionada[0] = null;
-            mostrarDataFim.run();
-        });
-
-        if (isEditing) {
-            // Depois do listener, para que os cartões de dias e data final apareçam
-            if ("DIARIA".equals(existente.tipoRecorrencia)) {
-                radioRecorrencia.check(R.id.radio_diaria);
-            } else if ("SEMANAL".equals(existente.tipoRecorrencia)) {
-                radioRecorrencia.check(R.id.radio_semanal);
-                String dias = existente.diasSemana == null ? "" : existente.diasSemana;
-                CheckBox[] caixas = {cbSeg, cbTer, cbQua, cbQui, cbSex, cbSab, cbDom};
-                for (int i = 0; i < caixas.length; i++) {
-                    caixas[i].setChecked(dias.contains(String.valueOf(i + 1)));
-                }
-            }
-            mostrarDataFim.run();
-        }
-
-        btnHorario.setOnClickListener(v ->
-                new android.app.TimePickerDialog(getContext(),
-                        (view, hora, minuto) -> {
-                            horaSelecionada[0]   = hora;
-                            minutoSelecionado[0] = minuto;
-                            textHorario.setText(String.format("%02d:%02d", hora, minuto));
-                            textHorario.setTextColor(Color.WHITE);
-                        },
-                        horaSelecionada[0], minutoSelecionado[0], true).show());
-
-        btnData.setOnClickListener(v -> {
-            Calendar cal = Calendar.getInstance();
-            try { Date d = parseDateFormat.parse(dataSelecionada[0]); if (d != null) cal.setTime(d); }
-            catch (ParseException ignored) {}
-            new DatePickerDialog(requireContext(),
-                    (view, ano, mes, dia) -> {
-                        Calendar sel = Calendar.getInstance();
-                        sel.set(ano, mes, dia);
-                        dataSelecionada[0] = parseDateFormat.format(sel.getTime());
-                        textData.setText(formatarDataParaExibicao(dataSelecionada[0]));
-                        textData.setTextColor(Color.WHITE);
-                    },
-                    cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)
-            ).show();
-        });
-
-        btnDataFim.setOnClickListener(v -> {
-            Calendar cal = Calendar.getInstance();
-            new DatePickerDialog(requireContext(),
-                    (view, ano, mes, dia) -> {
-                        Calendar sel = Calendar.getInstance();
-                        sel.set(ano, mes, dia);
-                        dataFimSelecionada[0] = parseDateFormat.format(sel.getTime());
-                        mostrarDataFim.run();
-                    },
-                    cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)
-            ).show();
-        });
-
-        AlertDialog dialog = new AlertDialog.Builder(getContext(), R.style.DialogTheme)
-                .setTitle(isEditing ? "Editar Lembrete" : "Novo Lembrete")
-                .setView(dialogView)
-                .setPositiveButton("Salvar", null)
-                .setNegativeButton("Cancelar", (d, id) -> d.dismiss())
-                .create();
-
-        dialog.setOnShowListener(d -> {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.parseColor("#4FC3F7"));
-            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.parseColor("#8EADD4"));
-
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-                String titulo = tituloInput.getText().toString().trim();
-                if (titulo.isEmpty()) {
-                    Toast.makeText(getContext(), "Informe o título.", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                if (textHorario.getTextColors().getDefaultColor() ==
-                        getResources().getColor(R.color.label_color, null)) {
-                    Toast.makeText(getContext(), "Selecione o horário.", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                if ("SEMANAL".equals(tipoRecorrencia[0])) {
-                    StringBuilder sb = new StringBuilder();
-                    if (cbSeg.isChecked()) sb.append("1,");
-                    if (cbTer.isChecked()) sb.append("2,");
-                    if (cbQua.isChecked()) sb.append("3,");
-                    if (cbQui.isChecked()) sb.append("4,");
-                    if (cbSex.isChecked()) sb.append("5,");
-                    if (cbSab.isChecked()) sb.append("6,");
-                    if (cbDom.isChecked()) sb.append("7,");
-                    if (sb.length() == 0) {
-                        Toast.makeText(getContext(), "Selecione ao menos um dia.", Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    diasSemana[0] = sb.toString().replaceAll(",$", "");
-                }
-
-                if ("NENHUMA".equals(tipoRecorrencia[0])) dataFimSelecionada[0] = null;
-
-                // Um lembrete antigo com datas erradas ainda pode ter o título ou o horário editado
-                boolean mesmasDatas = isEditing && dataSelecionada[0].equals(existente.dataInicio)
-                        && dataFimSelecionada[0] != null && dataFimSelecionada[0].equals(existente.dataFim);
-                if (!mesmasDatas && LembreteAgendado.terminaAntesDeComecar(dataSelecionada[0], dataFimSelecionada[0])) {
-                    Toast.makeText(getContext(), "A data final não pode ser antes do início.",
-                            Toast.LENGTH_LONG).show();
-                    return;
-                }
-
-                String horarioFormatado = String.format("%02d:%02d:00",
-                        horaSelecionada[0], minutoSelecionado[0]);
-
-                LembreteTemplateRequest req = new LembreteTemplateRequest(
-                        titulo, horarioFormatado, dataSelecionada[0],
-                        dataFimSelecionada[0], tipoRecorrencia[0], diasSemana[0]);
-
-                if (isEditing) {
-                    if (existente.dataFim != null && req.dataFim == null) req.removerDataFim = true;
-                    atualizarTemplate(existente.id, req);
-                } else {
-                    criarTemplate(req);
-                }
-                dialog.dismiss();
-            });
-        });
-
-        dialog.show();
-    }
-
-    // ── Renderização da lista ─────────────────────────────────────────────────
-
-    private void renderizarLista() {
-        if (binding == null) return;
+    private void desenharLista(EstadoLembretes estado) {
         binding.containerLembretes.removeAllViews();
 
-        List<LembreteInstancia> listaParaExibir = getListaFiltrada();
-
-        if (listaParaExibir.isEmpty()) {
+        if (estado.dias.isEmpty()) {
             TextView vazio = new TextView(getContext());
-            vazio.setText(filtroAtivo == null
+            vazio.setText(estado.filtro == Filtro.TODOS
                     ? "Nenhum lembrete encontrado."
                     : "Nenhum lembrete nesta categoria.");
             vazio.setTextColor(Color.parseColor("#8EADD4"));
@@ -631,32 +166,10 @@ public class LembretesActivity extends Fragment {
             return;
         }
 
-        Map<String, List<LembreteInstancia>> agrupados = new HashMap<>();
-        for (LembreteInstancia inst : listaParaExibir) {
-            try {
-                Date date = parseDateFormat.parse(inst.data);
-                String key = displayDateFormat.format(date);
-                if (!agrupados.containsKey(key)) agrupados.put(key, new ArrayList<>());
-                agrupados.get(key).add(inst);
-            } catch (ParseException e) {
-                Log.e("Lembretes", "Erro ao parsear data: " + inst.data, e);
-            }
-        }
-
-        List<String> datasOrdenadas = new ArrayList<>(agrupados.keySet());
-        Collections.sort(datasOrdenadas, (s1, s2) -> {
-            try {
-                Date d1 = displayDateFormat.parse(s1);
-                Date d2 = displayDateFormat.parse(s2);
-                return d2.compareTo(d1);
-            } catch (ParseException e) { return 0; }
-        });
-
         LayoutInflater inflater = LayoutInflater.from(getContext());
 
-        for (String dataKey : datasOrdenadas) {
-            List<LembreteInstancia> instanciasDoDia = agrupados.get(dataKey);
-            instanciasDoDia.sort(Comparator.comparing(i -> i.horario));
+        for (Map.Entry<String, List<LembreteInstancia>> dia : estado.dias.entrySet()) {
+            String data = dia.getKey();
 
             View groupView = inflater.inflate(R.layout.item_data_expandable,
                     binding.containerLembretes, false);
@@ -664,10 +177,10 @@ public class LembretesActivity extends Fragment {
             ImageView    deleteGroup  = groupView.findViewById(R.id.icon_delete_group);
             LinearLayout containerDia = groupView.findViewById(R.id.container_lembretes_do_dia);
 
-            dataHeader.setText(dataKey);
+            dataHeader.setText(DataLembrete.porExtenso(data));
             deleteGroup.setVisibility(View.GONE);
 
-            for (LembreteInstancia inst : instanciasDoDia) {
+            for (LembreteInstancia inst : dia.getValue()) {
                 View itemView = inflater.inflate(R.layout.item_lembrete_edit, containerDia, false);
                 TextView  lembreteText     = itemView.findViewById(R.id.text_lembrete);
                 ImageView deleteItemIcon   = itemView.findViewById(R.id.icon_delete_item);
@@ -699,13 +212,12 @@ public class LembretesActivity extends Fragment {
                 lembreteText.setText(String.format(Locale.getDefault(), "%s %s - %s",
                         statusIcon, inst.getHorarioFormatado(), inst.titulo));
 
-                if (isEditMode) {
+                if (estado.editando) {
                     deleteItemIcon.setVisibility(View.VISIBLE);
                     deleteItemIcon.setColorFilter(
                             ContextCompat.getColor(getContext(), R.color.red_dark),
                             PorterDuff.Mode.SRC_IN);
-                    deleteItemIcon.setOnClickListener(v -> showDeleteConfirmationDialog(inst));
-
+                    deleteItemIcon.setOnClickListener(v -> confirmarExclusao(inst));
 
                     if (!inst.isConcluido()) {
                         concluirItemIcon.setVisibility(View.VISIBLE);
@@ -718,13 +230,13 @@ public class LembretesActivity extends Fragment {
                                     ContextCompat.getColor(getContext(), R.color.green_dark),
                                     PorterDuff.Mode.SRC_IN);
                             concluirItemIcon.setEnabled(false);
-                            concluirItemIcon.postDelayed(() -> concluirInstancia(inst), 400);
+                            concluirItemIcon.postDelayed(() -> viewModel.concluir(inst), 400);
                         });
                     } else {
                         concluirItemIcon.setVisibility(View.GONE);
                     }
 
-                    lembreteText.setOnClickListener(v -> abrirEdicao(inst.templateId));
+                    lembreteText.setOnClickListener(v -> viewModel.abrirEdicao(inst.templateId));
                 } else {
                     deleteItemIcon.setVisibility(View.GONE);
                     concluirItemIcon.setVisibility(View.GONE);
@@ -734,75 +246,59 @@ public class LembretesActivity extends Fragment {
                 containerDia.addView(itemView);
             }
 
-            // Restaura o estado de expansão que o usuário deixou antes do re-render
-            containerDia.setVisibility(
-                    gruposExpandidos.contains(dataKey) ? View.VISIBLE : View.GONE);
-
-            dataHeader.setOnClickListener(v -> {
-                if (containerDia.getVisibility() == View.GONE) {
-                    containerDia.setVisibility(View.VISIBLE);
-                    gruposExpandidos.add(dataKey);
-                } else {
-                    containerDia.setVisibility(View.GONE);
-                    gruposExpandidos.remove(dataKey);
-                }
-            });
+            containerDia.setVisibility(viewModel.diaAberto(data) ? View.VISIBLE : View.GONE);
+            dataHeader.setOnClickListener(v ->
+                    containerDia.setVisibility(viewModel.alternarDia(data) ? View.VISIBLE : View.GONE));
 
             binding.containerLembretes.addView(groupView);
         }
     }
 
-    // ── Painel de resumo e filtros ────────────────────────────────────────────
-
-    private void atualizarPainelDeResumo() {
-        long hojeCount       = listaDeInstancias.stream().filter(i -> isToday(i.data)).count();
-        long pendentesCount  = listaDeInstancias.stream().filter(i -> !i.isConcluido()).count();
-        long todosCount      = listaDeInstancias.size();
-        long concluidosCount = listaDeInstancias.stream().filter(LembreteInstancia::isConcluido).count();
-
-        setupCard(binding.statHoje,       "Hoje",      String.valueOf(hojeCount),
-                R.drawable.icon_hoje,        R.drawable.bg_icon_hoje,        R.color.blue_navy);
-        setupCard(binding.statProgramados, "Pendentes", String.valueOf(pendentesCount),
-                R.drawable.icon_programados, R.drawable.bg_icon_programados, R.color.red_dark);
-        setupCard(binding.statTodos,       "Todos",    String.valueOf(todosCount),
-                R.drawable.icon_todos,       R.drawable.bg_icon_todos,       R.color.gray_dark);
-        setupCard(binding.statConcluidos,  "Concluídos", String.valueOf(concluidosCount),
-                R.drawable.icon_concluidos,  R.drawable.bg_icon_concluidos,  R.color.green_dark);
-    }
-
-    private void toggleFiltro(String filtro) {
-        filtroAtivo = (filtro == null || filtro.equals(filtroAtivo)) ? null : filtro;
-        destacarCardFiltro();
-        renderizarLista();
-    }
-
-    private void destacarCardFiltro() {
-        float ativo = 1.0f, inativo = 0.5f;
-        binding.statHoje.getRoot().setAlpha(
-                "hoje".equals(filtroAtivo) || filtroAtivo == null ? ativo : inativo);
-        binding.statProgramados.getRoot().setAlpha(
-                "programados".equals(filtroAtivo) || filtroAtivo == null ? ativo : inativo);
-        binding.statConcluidos.getRoot().setAlpha(
-                "concluidos".equals(filtroAtivo) || filtroAtivo == null ? ativo : inativo);
-        binding.statTodos.getRoot().setAlpha(filtroAtivo == null ? ativo : inativo);
-    }
-
-    private List<LembreteInstancia> getListaFiltrada() {
-        if (filtroAtivo == null) return new ArrayList<>(listaDeInstancias);
-        List<LembreteInstancia> filtrada = new ArrayList<>();
-        for (LembreteInstancia i : listaDeInstancias) {
-            switch (filtroAtivo) {
-                case "hoje":        if (isToday(i.data))  filtrada.add(i); break;
-                case "programados": if (!i.isConcluido()) filtrada.add(i); break;
-                case "concluidos":  if (i.isConcluido())  filtrada.add(i); break;
-            }
+    private void mostrarSkeleton() {
+        if (binding == null) return;
+        if (!skeletonInflado) {
+            shimmerLayout = (ShimmerFrameLayout) binding.skeletonStub.inflate();
+            skeletonInflado = true;
         }
-        return filtrada;
+        shimmerLayout.setVisibility(View.VISIBLE);
+        shimmerLayout.startShimmer();
+        getScrollViewLista().setVisibility(View.GONE);
     }
 
-    // ── Helpers ───────────────────────────────────────────────────────────────
+    private void esconderSkeleton() {
+        if (binding == null) return;
+        if (shimmerLayout != null) {
+            shimmerLayout.stopShimmer();
+            shimmerLayout.setVisibility(View.GONE);
+        }
+        getScrollViewLista().setVisibility(View.VISIBLE);
+    }
 
-    private void showDeleteConfirmationDialog(LembreteInstancia inst) {
+    private View getScrollViewLista() {
+        return binding.getRoot().findViewById(R.id.scroll_lista_lembretes);
+    }
+
+    // ── Janelas ───────────────────────────────────────────────────────────────
+
+    private void escolherPeriodo() {
+        String[] opcoes = {"Últimos 7 dias", "Últimos 15 dias", "Últimos 30 dias", "Últimos 60 dias"};
+        int[] valores = {7, 15, 30, 60};
+        int periodo = viewModel.estado().getValue().periodo;
+        int indexAtual = 0;
+        for (int i = 0; i < valores.length; i++) {
+            if (valores[i] == periodo) { indexAtual = i; break; }
+        }
+        new AlertDialog.Builder(requireContext(), R.style.DialogTheme)
+                .setTitle("Exibir lembretes de:")
+                .setSingleChoiceItems(opcoes, indexAtual, (dialog, which) -> {
+                    dialog.dismiss();
+                    viewModel.trocarPeriodo(valores[which]);
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
+    private void confirmarExclusao(LembreteInstancia inst) {
         if (inst == null || inst.templateId == null) return;
 
         boolean isRecorrente = "DIARIA".equals(inst.tipoRecorrencia)
@@ -812,7 +308,7 @@ public class LembretesActivity extends Fragment {
             new AlertDialog.Builder(requireContext(), R.style.DialogTheme)
                     .setTitle("Excluir Lembrete")
                     .setMessage("Deseja excluir este lembrete?")
-                    .setPositiveButton("Excluir", (d, w) -> deletarTemplate(inst.templateId))
+                    .setPositiveButton("Excluir", (d, w) -> viewModel.excluir(inst.templateId))
                     .setNegativeButton("Cancelar", null)
                     .show();
             return;
@@ -830,127 +326,24 @@ public class LembretesActivity extends Fragment {
                 .setSingleChoiceItems(opcoes, 0, (dialog, which) -> opcaoSelecionada[0] = which)
                 .setPositiveButton("Excluir", (dialog, w) -> {
                     switch (opcaoSelecionada[0]) {
-                        case 0: deletarInstancia(inst);                    break;
-                        case 1: deletarInstanciaEFuturas(inst.instanciaId, inst.templateId); break;
-                        case 2: deletarTemplate(inst.templateId);           break;
+                        case 0: viewModel.excluirDia(inst);          break;
+                        case 1: viewModel.excluirDiaEProximos(inst); break;
+                        case 2: viewModel.excluir(inst.templateId);  break;
                     }
                 })
                 .setNegativeButton("Cancelar", null)
                 .show();
     }
 
-    private void setupCard(CardLembreteStatBinding b, String title, String count,
+    private void setupCard(CardLembreteStatBinding b, String title, int count,
                            int iconRes, int bgRes, int tintColorRes) {
         b.statTitle.setText(title);
-        b.statCount.setText(count);
+        b.statCount.setText(String.valueOf(count));
         b.statIcon.setImageResource(iconRes);
         b.statIcon.setBackgroundResource(bgRes);
         b.statIcon.setColorFilter(ContextCompat.getColor(getContext(), tintColorRes),
                 PorterDuff.Mode.SRC_IN);
     }
-
-    private void toggleUiForEditMode() {
-        if (isEditMode) {
-            binding.fabEditarLembrete.setText("Concluir");
-            binding.fabNovoLembrete.setVisibility(View.GONE);
-        } else {
-            binding.fabEditarLembrete.setText("Editar");
-            binding.fabNovoLembrete.setVisibility(View.VISIBLE);
-        }
-    }
-
-    private boolean isToday(String dataStr) {
-        if (dataStr == null || dataStr.isEmpty()) return false;
-        try {
-            Date date = parseDateFormat.parse(dataStr);
-            Calendar hoje = Calendar.getInstance();
-            Calendar data = Calendar.getInstance();
-            data.setTime(date);
-            return hoje.get(Calendar.YEAR) == data.get(Calendar.YEAR)
-                    && hoje.get(Calendar.DAY_OF_YEAR) == data.get(Calendar.DAY_OF_YEAR);
-        } catch (ParseException e) { return false; }
-    }
-
-    private String formatarDataParaExibicao(String dataStr) {
-        try {
-            Date d = parseDateFormat.parse(dataStr);
-            return displayDateFormat.format(d);
-        } catch (ParseException e) { return dataStr; }
-    }
-
-    private void agendarTemplate(LembreteTemplate t) {
-        Context ctx = getContext();
-        if (ctx == null) return;
-        try {
-            String[] hm = t.horario.split(":");
-            LembreteAgendado lembrete = new LembreteAgendado(t.titulo, "Lembrete programado!",
-                    Integer.parseInt(hm[0]), Integer.parseInt(hm[1]),
-                    t.tipoRecorrencia, t.diasSemana, t.dataInicio, t.id, t.dataFim);
-            if (!LembreteScheduler.agendar(ctx, lembrete, System.currentTimeMillis())) {
-                Log.d("Lembretes", "Sem próximo disparo, não agendado — templateId=" + t.id);
-            }
-        } catch (Exception e) {
-            Log.e("Lembretes", "Falha ao agendar templateId=" + t.id, e);
-        }
-    }
-
-    private void cancelarAlarmeLocal(long templateId) {
-        Context ctx = getContext();
-        if (ctx != null) LembreteScheduler.cancelar(ctx, templateId);
-    }
-
-    private void limparHistoricoNotificacoes(long templateId) {
-        Context ctx = getContext();
-        if (ctx == null) return;
-        new Thread(() ->
-                br.fmu.projetoasthmaspace.Data.Local.NotificacaoDatabase
-                        .getInstance(ctx).dao().deletarPorTemplate(templateId)
-        ).start();
-    }
-
-    private void sanearAlarmesOrfaos() {
-        api.listarTemplates().enqueue(new Callback<List<LembreteTemplate>>() {
-            @Override
-            public void onResponse(Call<List<LembreteTemplate>> call,
-                                   Response<List<LembreteTemplate>> response) {
-                if (!isAdded() || !response.isSuccessful() || response.body() == null) return;
-
-                java.util.Set<Long> templatesAtivos = new java.util.HashSet<>();
-                for (LembreteTemplate t : response.body()) {
-                    templatesAtivos.add(t.id);
-                }
-
-                Context ctx = getContext();
-                if (ctx == null) return;
-
-                // ── Parte 1: mata órfãos (alarme local sem template no backend)
-                for (LembreteAgendado salvo : LembreteScheduler.salvos(ctx)) {
-                    if (templatesAtivos.contains(salvo.templateId)) continue;
-                    cancelarAlarmeLocal(salvo.templateId);
-                    limparHistoricoNotificacoes(salvo.templateId);
-                    Log.d("Lembretes", "Órfão saneado — templateId=" + salvo.templateId);
-                }
-
-                //(mão dupla): restaura alarmes que existem no backend
-                //    mas não têm registro local (ex: relogin após logout)
-                for (LembreteTemplate t : response.body()) {
-                    LembreteAgendado salvo = LembreteScheduler.salvo(ctx, t.id);
-                    // Versões antigas não guardavam os dias da semana e perdiam a data final
-                    if (salvo == null
-                            || !salvo.mesmaRepeticao(t.tipoRecorrencia, t.diasSemana, t.dataFim)) {
-                        cancelarAlarmeLocal(t.id); // inclui registros ilegíveis
-                        agendarTemplate(t);
-                    }
-                }
-            }
-
-            @Override
-            public void onFailure(Call<List<LembreteTemplate>> call, Throwable t) {
-                // Sem rede: não saneia nada — nunca cancelar por falta de informação
-            }
-        });
-    }
-
 
     @Override
     public void onDestroyView() {

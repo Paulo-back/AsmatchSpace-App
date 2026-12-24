@@ -11,6 +11,8 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.TimeZone;
 
+import br.fmu.projetoasthmaspace.Core.Domain.Lembretes.LembreteTemplate;
+
 /**
  * Dados de um lembrete guardados no aparelho, com o cálculo do próximo horário.
  * Não depende do Android, para poder ser testado sem emulador.
@@ -89,6 +91,14 @@ public final class LembreteAgendado {
         j.addProperty("templateId", templateId);
         if (dataFim != null) j.addProperty("dataFim", dataFim);
         return j.toString();
+    }
+
+    /** O alarme de um lembrete vindo do servidor. */
+    public static LembreteAgendado de(LembreteTemplate t) {
+        String[] horario = t.horario.split(":");
+        return new LembreteAgendado(t.titulo, "Lembrete programado!",
+                Integer.parseInt(horario[0]), Integer.parseInt(horario[1]),
+                t.tipoRecorrencia, t.diasSemana, t.dataInicio, t.id, t.dataFim);
     }
 
     /** Datas em yyyy-MM-dd; sem data final, nunca. */

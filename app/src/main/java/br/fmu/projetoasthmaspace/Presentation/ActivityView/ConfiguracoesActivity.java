@@ -145,8 +145,10 @@ public class ConfiguracoesActivity extends BaseActivity  {
     private void setupExcluirConta() {
         findViewById(R.id.btnExcluirConta).setOnClickListener(v ->
                 new AlertDialog.Builder(this, R.style.DialogTheme)
-                        .setTitle("Excluir Conta")
-                        .setMessage("Tem certeza? Esta ação não pode ser desfeita.")
+                        .setTitle("Excluir conta")
+                        .setMessage("Seus dados pessoais, o diário de sintomas e os lembretes serão "
+                                + "apagados. Esta ação não pode ser desfeita.\n\n"
+                                + "Se quiser guardar o diário, baixe o PDF antes.")
                         .setPositiveButton("Excluir", (d, w) -> excluirConta())
                         .setNegativeButton("Cancelar", null)
                         .show()
@@ -159,11 +161,11 @@ public class ConfiguracoesActivity extends BaseActivity  {
             public void onResponse(Call<Void> call, Response<Void> response) {
                 if (response.isSuccessful()) {
                     Toast.makeText(ConfiguracoesActivity.this,
-                            "Conta encerrada.", Toast.LENGTH_LONG).show();
+                            "Conta excluída.", Toast.LENGTH_LONG).show();
                     fazerLogout();
                 } else {
                     Toast.makeText(ConfiguracoesActivity.this,
-                            "Erro ao excluir conta", Toast.LENGTH_SHORT).show();
+                            "Não foi possível excluir a conta. Tente de novo.", Toast.LENGTH_LONG).show();
                 }
             }
             @Override

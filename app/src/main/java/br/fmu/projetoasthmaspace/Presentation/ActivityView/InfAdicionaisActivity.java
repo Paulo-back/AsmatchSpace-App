@@ -9,7 +9,6 @@ import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.gson.Gson;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -202,15 +201,8 @@ public class InfAdicionaisActivity extends BaseActivity  {
                     fazerLoginAutomatico(session, email, senha);
                 } else {
                     binding.btnConcluir.setEnabled(true);
-                    // Em erro interno o servidor não manda "mensagem"
-                    String mensagem = null;
-                    try {
-                        mensagem = new Gson().fromJson(response.errorBody().string(), ErroPadrao.class).mensagem;
-                    } catch (Exception e) {
-                        Log.w("CADASTRO", "Resposta de erro ilegível: " + response.code());
-                    }
                     Toast.makeText(InfAdicionaisActivity.this,
-                            mensagem != null ? mensagem : "Não foi possível concluir o cadastro. Tente de novo.",
+                            ErroPadrao.mensagem(response, "Não foi possível concluir o cadastro. Tente de novo."),
                             Toast.LENGTH_LONG).show();
                 }
             }

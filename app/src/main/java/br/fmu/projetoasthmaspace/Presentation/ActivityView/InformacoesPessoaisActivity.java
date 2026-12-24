@@ -34,6 +34,7 @@ import br.fmu.projetoasthmaspace.Data.Service.Client.ApiClient;
 import br.fmu.projetoasthmaspace.Data.Service.Client.ApiService;
 import br.fmu.projetoasthmaspace.Data.Service.ViaCep.ViaCepResponse;
 import br.fmu.projetoasthmaspace.databinding.ActivityInformacoesPessoaisBinding;
+import br.fmu.projetoasthmaspace.exception.ErroPadrao;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -370,7 +371,7 @@ public class InformacoesPessoaisActivity extends BaseActivity {
                 } else {
                     Log.e("INFO_PESSOAIS", "Erro HTTP: " + response.code());
                     Toast.makeText(InformacoesPessoaisActivity.this,
-                            "Erro ao salvar alterações", Toast.LENGTH_SHORT).show();
+                            ErroPadrao.mensagem(response, "Erro ao salvar alterações"), Toast.LENGTH_LONG).show();
                 }
             }
 

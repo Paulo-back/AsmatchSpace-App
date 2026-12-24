@@ -25,7 +25,21 @@ public final class ValidadorCadastro {
 
     /** Opcional, mas incompleto não vale. */
     public static String erroCpf(String cpf) {
-        return cpf.trim().isEmpty() || soDigitos(cpf).length() == 11 ? null : "O CPF tem 11 dígitos.";
+        if (cpf.trim().isEmpty()) return null;
+        String digitos = soDigitos(cpf);
+        if (digitos.length() != 11) return "O CPF tem 11 dígitos.";
+        boolean certo = !digitos.matches("(\\d)\\1{10}")
+                && verificador(digitos, 9) == digitos.charAt(9) - '0'
+                && verificador(digitos, 10) == digitos.charAt(10) - '0';
+        return certo ? null : "CPF inválido. Confira os números.";
+    }
+
+    /** Dígito verificador calculado sobre os primeiros números do CPF. */
+    private static int verificador(String digitos, int quantos) {
+        int soma = 0;
+        for (int i = 0; i < quantos; i++) soma += (digitos.charAt(i) - '0') * (quantos + 1 - i);
+        int resto = soma % 11;
+        return resto < 2 ? 0 : 11 - resto;
     }
 
     /** O servidor recusa parênteses, espaços e traços. */

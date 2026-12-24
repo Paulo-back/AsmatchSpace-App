@@ -39,6 +39,13 @@ public class ValidadorCadastroTest {
     public void cpfAceitaPontuacaoEVazio() {
         assertNull(ValidadorCadastro.erroCpf(""));
         assertNull(ValidadorCadastro.erroCpf("123.456.789-09"));
+        assertNull(ValidadorCadastro.erroCpf("52998224725"));
         assertNotNull(ValidadorCadastro.erroCpf("123456789"));
+    }
+
+    @Test
+    public void cpfConfereOsDigitosVerificadores() {
+        for (String errado : new String[]{"111.111.111-11", "529.982.247-24", "529.982.247-15"})
+            assertNotNull(errado, ValidadorCadastro.erroCpf(errado));
     }
 }

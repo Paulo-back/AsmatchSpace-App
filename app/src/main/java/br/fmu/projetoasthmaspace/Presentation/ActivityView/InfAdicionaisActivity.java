@@ -14,6 +14,7 @@ import com.google.gson.Gson;
 import java.util.ArrayList;
 import java.util.List;
 
+import br.fmu.projetoasthmaspace.Core.Util.ValidadorCadastro;
 import br.fmu.projetoasthmaspace.Data.Service.ViaCep.ApiViaCep;
 import br.fmu.projetoasthmaspace.Core.Domain.Cliente.DadosCadastroCliente;
 import br.fmu.projetoasthmaspace.Core.Domain.Cliente.DadosDetalhamentoCliente;
@@ -152,6 +153,18 @@ public class InfAdicionaisActivity extends BaseActivity  {
     }
 
     private void enviarCadastro() {
+        String contato = binding.editTextContatoEmerg.getText().toString();
+        String erroContato = ValidadorCadastro.erroTelefone(contato);
+        if (erroContato != null) {
+            binding.editTextContatoEmerg.setError(erroContato);
+            binding.editTextContatoEmerg.requestFocus();
+            Toast.makeText(this, erroContato, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Evita enviar duas vezes; volta a ser liberado se o cadastro falhar
+        binding.btnConcluir.setEnabled(false);
+
         DadosEndereco endereco = new DadosEndereco(
                 binding.editTextLogradouro.getText().toString(),
                 binding.editTextBairro.getText().toString(),
@@ -173,7 +186,7 @@ public class InfAdicionaisActivity extends BaseActivity  {
                 endereco,
                 coletarProblemasRespiratorios(),
                 binding.editTextMedicamentos.getText().toString(),
-                binding.editTextContatoEmerg.getText().toString()
+                ValidadorCadastro.soDigitos(contato)
         );
 
         api = ApiClient.getApiService(getApplicationContext());
@@ -188,23 +201,25 @@ public class InfAdicionaisActivity extends BaseActivity  {
                     session.saveNome(usuarioCriado.getNome());
                     fazerLoginAutomatico(session, email, senha);
                 } else {
+                    binding.btnConcluir.setEnabled(true);
+                    // Em erro interno o servidor não manda "mensagem"
+                    String mensagem = null;
                     try {
-                        Gson gson = new Gson();
-                        String erroJson = response.errorBody().string();
-                        ErroPadrao erro = gson.fromJson(erroJson, ErroPadrao.class);
-                        Toast.makeText(InfAdicionaisActivity.this, erro.mensagem, Toast.LENGTH_LONG).show();
+                        mensagem = new Gson().fromJson(response.errorBody().string(), ErroPadrao.class).mensagem;
                     } catch (Exception e) {
-                        Toast.makeText(InfAdicionaisActivity.this,
-                                "Erro ao processar resposta do servidor",
-                                Toast.LENGTH_LONG).show();
+                        Log.w("CADASTRO", "Resposta de erro ilegível: " + response.code());
                     }
+                    Toast.makeText(InfAdicionaisActivity.this,
+                            mensagem != null ? mensagem : "Não foi possível concluir o cadastro. Tente de novo.",
+                            Toast.LENGTH_LONG).show();
                 }
             }
 
             @Override
             public void onFailure(Call<DadosDetalhamentoCliente> call, Throwable t) {
+                binding.btnConcluir.setEnabled(true);
                 Toast.makeText(InfAdicionaisActivity.this,
-                        "Falha de conexão: " + t.getMessage(),
+                        "Falha de conexão. Tente de novo.",
                         Toast.LENGTH_LONG).show();
             }
         });

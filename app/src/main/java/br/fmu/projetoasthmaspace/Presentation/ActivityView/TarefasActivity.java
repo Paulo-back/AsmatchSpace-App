@@ -284,6 +284,9 @@ public class TarefasActivity extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        skeletonInflado = false; // a próxima view tem outro skeleton
+        shimmerLayout = null;
+        adapter = null;         // e outra lista: sem isto ela volta vazia
         binding = null;
     }
 }

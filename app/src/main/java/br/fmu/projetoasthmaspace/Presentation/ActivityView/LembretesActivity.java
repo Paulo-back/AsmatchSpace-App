@@ -943,6 +943,8 @@ public class LembretesActivity extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        skeletonInflado = false; // a próxima view tem outro skeleton
+        shimmerLayout = null;
         binding = null;
     }
 }

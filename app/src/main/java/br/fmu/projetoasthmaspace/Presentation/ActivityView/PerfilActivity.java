@@ -208,9 +208,8 @@ public class PerfilActivity extends Fragment {
 
                         @Override
                         public void onSuccess(String nome) {
-                            requireActivity().runOnUiThread(() ->
-                                    binding.textName.setText(nome)
-                            );
+                            // A resposta pode chegar depois que a pessoa saiu do Perfil
+                            if (isAdded() && binding != null) binding.textName.setText(nome);
                         }
 
                         @Override

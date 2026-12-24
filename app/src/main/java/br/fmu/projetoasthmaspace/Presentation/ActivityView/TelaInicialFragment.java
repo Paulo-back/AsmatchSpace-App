@@ -196,6 +196,9 @@ public class TelaInicialFragment extends Fragment {
                 .addOnSuccessListener(requireActivity(), location -> {
                     if (location != null) {
                         UltimaLocalizacao.guardar(app, location.getLatitude(), location.getLongitude());
+                    }
+                    if (telaFechada()) return;
+                    if (location != null) {
                         carregarDadosReais(location.getLatitude(), location.getLongitude(),
                                 "Sua Localização");
                     } else {
@@ -206,11 +209,17 @@ public class TelaInicialFragment extends Fragment {
                     }
                 })
                 .addOnFailureListener(e -> {
+                    if (telaFechada()) return;
                     Toast.makeText(getContext(),
                             "Erro ao obter localização. Usando São Paulo.",
                             Toast.LENGTH_SHORT).show();
                     carregarDadosReais(-23.5505, -46.6333, "São Paulo, SP");
                 });
+    }
+
+    /** A resposta pode chegar depois que a pessoa saiu da tela. */
+    private boolean telaFechada() {
+        return !isAdded() || binding == null;
     }
 
     private void carregarDadosReais(double lat, double lon, String nomeCidade) {
@@ -220,8 +229,10 @@ public class TelaInicialFragment extends Fragment {
 
             @Override
             public void onResponse(Call<AirResponse> call, Response<AirResponse> response) {
+                if (telaFechada()) return;
                 if (!response.isSuccessful()
                         || response.body() == null
+                        || response.body().list == null
                         || response.body().list.isEmpty()) {
                     Log.e(TAG, "Resposta sem sucesso: " + response.code());
                     // ── NOVO: esconde skeleton mesmo em erro ─────────────────
@@ -244,6 +255,7 @@ public class TelaInicialFragment extends Fragment {
 
             @Override
             public void onFailure(Call<AirResponse> call, Throwable t) {
+                if (telaFechada()) return;
                 Log.e(TAG, "Erro na API: " + t.getMessage());
                 // ── NOVO: esconde skeleton em falha de rede ───────────────────
                 if (getView() != null) esconderSkeleton();
@@ -285,6 +297,8 @@ public class TelaInicialFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        skeletonInflado = false; // a próxima view tem outro skeleton
+        shimmerLayout = null;
         binding = null;
     }
 }

@@ -22,6 +22,7 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -56,11 +57,13 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
     ActivityMainBinding binding;
 
     // Fragments mantidos vivos — nunca recriados ao trocar de aba
-    private final TelaInicialFragment  fragHome      = new TelaInicialFragment();
-    private final LembretesActivity    fragLembretes = new LembretesActivity();
-    private final TarefasActivity      fragTarefas   = new TarefasActivity();
-    private final DiarioSintomasFragment fragDiario  = new DiarioSintomasFragment();
-    private final EducativoFragment    fragEducativo  = new EducativoFragment();
+    private Fragment fragHome;
+    private Fragment fragLembretes;
+    private Fragment fragTarefas;
+    private Fragment fragDiario;
+    private Fragment fragEducativo;
+
+    private static final String KEY_ABA_ATIVA = "aba_ativa";
 
     private Fragment fragAtivo;
 
@@ -124,8 +127,8 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
 
             return WindowInsetsCompat.CONSUMED;
         });
-        tratarIntentDeNotificacao(getIntent());
-
+        // Ao recriar a tela, o intent antigo volta com o extra e reabriria as notificações
+        if (savedInstanceState == null) tratarIntentDeNotificacao(getIntent());
 
 
         // Validação do token
@@ -157,23 +160,21 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
         // Adiciona todos os fragments de uma vez, escondendo os que não são o inicial
         FragmentManager fm = getSupportFragmentManager();
         FragmentTransaction ft = fm.beginTransaction();
-        ft.add(R.id.frameLayout, fragHome,      "HOME");
-        ft.add(R.id.frameLayout, fragLembretes, "LEMBRETES");
-        ft.add(R.id.frameLayout, fragTarefas,   "TAREFAS");
-        ft.add(R.id.frameLayout, fragDiario,    "DIARIO");
-        ft.add(R.id.frameLayout, fragEducativo, "EDUCATIVO");
-        ft.hide(fragLembretes);
-        ft.hide(fragTarefas);
-        ft.hide(fragDiario);
-        ft.hide(fragEducativo);
-        ft.commit();
+        fragHome      = restaurarOuAdicionar(ft, "HOME",      new TelaInicialFragment());
+        fragLembretes = restaurarOuAdicionar(ft, "LEMBRETES", new LembretesActivity());
+        fragTarefas   = restaurarOuAdicionar(ft, "TAREFAS",   new TarefasActivity());
+        fragDiario    = restaurarOuAdicionar(ft, "DIARIO",    new DiarioSintomasFragment());
+        fragEducativo = restaurarOuAdicionar(ft, "EDUCATIVO", new EducativoFragment());
+        if (!ft.isEmpty()) ft.commit();
         getSupportFragmentManager().addOnBackStackChangedListener(() -> {
             if (getSupportFragmentManager().getBackStackEntryCount() == 0) {
                 carregarFotoPerfilToolbar();
             }
         });
 
-        fragAtivo = fragHome;
+        Fragment abaAnterior = savedInstanceState == null ? null
+                : fm.findFragmentByTag(savedInstanceState.getString(KEY_ABA_ATIVA));
+        fragAtivo = abaAnterior != null ? abaAnterior : fragHome;
 
         // Perfil — ainda usa replace pois é uma tela separada
         binding.toolbarPerfilContainer.setOnClickListener(v -> {
@@ -264,6 +265,21 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
     // -------------------------------------------------------------------------
     // Navegação
     // -------------------------------------------------------------------------
+
+    /** Ao recriar a tela (giro, tema, volta do segundo plano), o Android já restaurou as abas. */
+    private Fragment restaurarOuAdicionar(FragmentTransaction ft, String tag, Fragment nova) {
+        Fragment restaurada = getSupportFragmentManager().findFragmentByTag(tag);
+        if (restaurada != null) return restaurada;
+        ft.add(R.id.frameLayout, nova, tag);
+        if (!"HOME".equals(tag)) ft.hide(nova);
+        return nova;
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (fragAtivo != null) outState.putString(KEY_ABA_ATIVA, fragAtivo.getTag());
+    }
 
     /** Troca entre os fragments fixos usando show/hide — sem recriar. */
     private void mostrarFragment(Fragment alvo) {

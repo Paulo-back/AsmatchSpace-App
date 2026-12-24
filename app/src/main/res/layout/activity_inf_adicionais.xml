@@ -472,7 +472,8 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="5dp"
                         android:background="@drawable/text_box"
-                        android:inputType="text"
+                        android:inputType="textCapCharacters"
+                        android:maxLength="2"
                         android:padding="10dp"
                         android:textSize="12dp" />
                 </LinearLayout>

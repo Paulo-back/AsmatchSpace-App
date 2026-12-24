@@ -692,6 +692,8 @@ public class DiarioSintomasFragment extends Fragment {
         super.onDestroyView();
         cancelarCarregamento();
         isEditMode = false;
+        skeletonInflado = false; // a próxima view tem outro skeleton
+        shimmerLayout = null;
         binding = null;
     }
 }

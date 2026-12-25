@@ -55,9 +55,13 @@ class ServidorFalso {
     }
 
     /** Todos os dados enviados no pedido aberto mais antigo. */
-    String dados(String metodo) {
-        for (Pedido p : abertos) if (p.metodo.equals(metodo)) return Arrays.toString(p.dados);
+    Object[] todos(String metodo) {
+        for (Pedido p : abertos) if (p.metodo.equals(metodo)) return p.dados;
         throw new AssertionError("Nenhum pedido aberto: " + metodo);
+    }
+
+    String dados(String metodo) {
+        return Arrays.toString(todos(metodo));
     }
 
     void responder(String metodo, Object corpo) {

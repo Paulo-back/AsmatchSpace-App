@@ -12,11 +12,23 @@ public class DiarioParser {
     private static final TimeZone TZ = TimeZone.getTimeZone("America/Sao_Paulo");
 
     private static final SimpleDateFormat DATA_FORMAT =
-            new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+            new SimpleDateFormat("yyyy-MM-dd", Locale.US);
 
     // 👉 APLICAR TIMEZONE EM TODOS OS FORMATTERS
     static {
         DATA_FORMAT.setTimeZone(TZ);
+    }
+
+    /** Data (yyyy-MM-dd) deste momento, no fuso de São Paulo. */
+    public static String dataDe(long momento) {
+        return DATA_FORMAT.format(new Date(momento));
+    }
+
+    /** Horário (HH:mm:ss) deste momento, no fuso de São Paulo. */
+    public static String horarioDe(long momento) {
+        SimpleDateFormat horario = new SimpleDateFormat("HH:mm:ss", Locale.US);
+        horario.setTimeZone(TZ);
+        return horario.format(new Date(momento));
     }
 
     /** Data (yyyy-MM-dd) de tantos meses atrás, no fuso de São Paulo. */
@@ -43,24 +55,4 @@ public class DiarioParser {
             return null;
         }
     }
-
-    public static boolean isToday(String data) {
-        try {
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
-            sdf.setTimeZone(TimeZone.getTimeZone("America/Sao_Paulo"));
-
-            // Data recebida do backend
-            Date dataLembrete = sdf.parse(data);
-
-            // Data atual no fuso correto
-            String hojeStr = sdf.format(new Date());
-            String dataStr = sdf.format(dataLembrete);
-
-            return hojeStr.equals(dataStr);
-
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
 }

@@ -25,6 +25,16 @@ public class HistoricoDiario {
         completo = ultima || registros.size() == antes;
     }
 
+    /** O registro com este id, ou null. */
+    public DiarioResponse buscar(Long id) {
+        return registros.get(id);
+    }
+
+    /** Troca um registro já baixado, sem mudar a posição dele. */
+    public void atualizar(DiarioResponse novo) {
+        registros.replace(novo.getId(), novo);
+    }
+
     public void remover(Long id) {
         registros.remove(id);
     }

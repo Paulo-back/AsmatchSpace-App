@@ -1,86 +1,61 @@
 package br.fmu.projetoasthmaspace.Presentation.Fragment;
 
 import android.content.ActivityNotFoundException;
-import android.content.ContentResolver;
-import android.content.ContentValues;
-import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
-import android.os.Environment;
-import android.provider.MediaStore;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
-import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.facebook.shimmer.ShimmerFrameLayout;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.OutputStream;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.LinkedHashMap;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import java.util.TimeZone;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.Set;
 
 import br.fmu.projetoasthmaspace.Core.Domain.Diario.DiarioParser;
-import br.fmu.projetoasthmaspace.Core.Domain.Diario.DiarioRequest;
 import br.fmu.projetoasthmaspace.Core.Domain.Diario.DiarioResponse;
-import br.fmu.projetoasthmaspace.Core.Domain.Diario.HistoricoDiario;
-import br.fmu.projetoasthmaspace.Core.Util.PaginaResponse;
+import br.fmu.projetoasthmaspace.Data.Repository.ArquivosPdf;
+import br.fmu.projetoasthmaspace.Presentation.ViewModel.DiarioViewModel;
+import br.fmu.projetoasthmaspace.Presentation.ViewModel.EdicaoDeAnotacao;
+import br.fmu.projetoasthmaspace.Presentation.ViewModel.EstadoDiario;
 import br.fmu.projetoasthmaspace.R;
-import br.fmu.projetoasthmaspace.Data.Service.Client.ApiClient;
-import br.fmu.projetoasthmaspace.Data.Service.Client.ApiService;
 import br.fmu.projetoasthmaspace.databinding.FragmentDiarioSintomasBinding;
-import okhttp3.ResponseBody;
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
 
+/** Só desenha o estado do {@link DiarioViewModel} e repassa os toques para ele. */
 public class DiarioSintomasFragment extends Fragment {
 
+    private static final String[] PERIODOS = {
+            "Último mês", "Últimos 2 meses", "Últimos 3 meses",
+            "Últimos 6 meses", "Últimos 9 meses", "Último ano"
+    };
+    private static final int[] MESES = {1, 2, 3, 6, 9, 12};
+
     private FragmentDiarioSintomasBinding binding;
-    private HistoricoDiario diario = new HistoricoDiario();
-    private List<DiarioResponse> hoje;
-    private String token;
-    private ApiService api;
-    private boolean isEditMode = false;
+    private DiarioViewModel viewModel;
+    private NovoSintomaDialog novoSintoma;
+    /** Se os campos de edição já estão na tela: redesenhar apagaria o que a pessoa digitou. */
+    private boolean camposNaTela = false;
 
-    private Spinner spinnerPeriodo;
-    private Button btnBaixarPdf;
-    private int periodoSelecionado = 1;
-    private boolean isDownloadingPdf = false;
-
-    private Call<PaginaResponse<DiarioResponse>> carregamento;
-
-    // ── Skeleton ──────────────────────────────────────────────────────────────
     private ShimmerFrameLayout shimmerLayout;
     private boolean skeletonInflado = false;
-    // ─────────────────────────────────────────────────────────────────────────
 
     @Nullable
     @Override
@@ -94,60 +69,51 @@ public class DiarioSintomasFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        viewModel = new ViewModelProvider(this, new DiarioViewModel.Fabrica(requireContext()))
+                .get(DiarioViewModel.class);
 
-        SharedPreferences prefs = requireActivity()
-                .getSharedPreferences("APP", Context.MODE_PRIVATE);
-        token = prefs.getString("TOKEN", null);
-        api = ApiClient.getApiService(requireContext());
+        configurarPeriodo();
+        binding.btnBaixarPdf.setOnClickListener(v -> viewModel.baixarPdf());
+        binding.fabAdicionarSintoma.setOnClickListener(v -> abrirNovoSintoma());
+        binding.fabEditarSintoma.setOnClickListener(v -> {
+            if (camposNaTela) salvarEdicao();
+            else viewModel.editar();
+        });
 
-        inicializarControles();
-
-        binding.fabAdicionarSintoma.setOnClickListener(v -> showNovoSintomaDialog());
-        binding.fabEditarSintoma.setOnClickListener(v -> toggleEditMode());
-
-        mostrarSkeleton();
-        recarregarDiario();
+        viewModel.estado().observe(getViewLifecycleOwner(), this::desenhar);
+        viewModel.mensagem().observe(getViewLifecycleOwner(), texto -> {
+            if (texto == null) return;
+            avisar(texto);
+            viewModel.mensagemMostrada();
+        });
+        viewModel.registrado().observe(getViewLifecycleOwner(), sim -> {
+            if (sim == null) return;
+            if (novoSintoma != null && novoSintoma.enviou()) fecharNovoSintoma();
+            binding.scrollDiario.scrollTo(0, 0);
+            viewModel.registroVisto();
+        });
+        viewModel.pdf().observe(getViewLifecycleOwner(), salvo -> {
+            if (salvo == null) return;
+            viewModel.pdfAberto();
+            abrirPdf(salvo);
+        });
     }
 
-    // ── Skeleton helpers ──────────────────────────────────────────────────────
-
-    private void mostrarSkeleton() {
-        if (binding == null) return;
-        if (!skeletonInflado) {
-            shimmerLayout = (ShimmerFrameLayout) binding.skeletonStub.inflate();
-            skeletonInflado = true;
-        }
-        shimmerLayout.setVisibility(View.VISIBLE);
-        shimmerLayout.startShimmer();
-        binding.scrollDiario.setVisibility(View.GONE);
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (!isHidden()) viewModel.carregar();
     }
 
-    private void esconderSkeleton() {
-        if (binding == null) return;
-        if (shimmerLayout != null) {
-            shimmerLayout.stopShimmer();
-            shimmerLayout.setVisibility(View.GONE);
-        }
-        binding.scrollDiario.setVisibility(View.VISIBLE);
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (!hidden && viewModel != null) viewModel.carregar();
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-
-    private void inicializarControles() {
-        spinnerPeriodo = binding.getRoot().findViewById(R.id.spinner_periodo);
-        btnBaixarPdf   = binding.getRoot().findViewById(R.id.btn_baixar_pdf);
-        configurarSpinnerPeriodo();
-        configurarBotaoPdf();
-    }
-
-    private void configurarSpinnerPeriodo() {
-        String[] periodos = {
-                "Último mês", "Últimos 2 meses", "Últimos 3 meses",
-                "Últimos 6 meses", "Últimos 9 meses", "Último ano"
-        };
-
+    private void configurarPeriodo() {
         ArrayAdapter<String> adapter = new ArrayAdapter<String>(
-                requireContext(), android.R.layout.simple_spinner_item, periodos) {
+                requireContext(), android.R.layout.simple_spinner_item, PERIODOS) {
             @Override
             public View getView(int position, View convertView, ViewGroup parent) {
                 View v = super.getView(position, convertView, parent);
@@ -167,250 +133,68 @@ public class DiarioSintomasFragment extends Fragment {
         };
 
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spinnerPeriodo.setAdapter(adapter);
-        spinnerPeriodo.setSelection(0);
-
-        final boolean[] primeiraSelecao = {true};
-        spinnerPeriodo.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+        binding.spinnerPeriodo.setAdapter(adapter);
+        // Quem lembra o período é o ViewModel: o Spinner restaurado sozinho podia mostrar outro
+        binding.spinnerPeriodo.setSaveEnabled(false);
+        int periodo = viewModel.estado().getValue().periodo;
+        for (int i = 0; i < MESES.length; i++) {
+            if (MESES[i] == periodo) binding.spinnerPeriodo.setSelection(i);
+        }
+        binding.spinnerPeriodo.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                if (view instanceof TextView)
-                    ((TextView) view).setTextColor(getResources().getColor(R.color.white, null));
-                if (primeiraSelecao[0]) { primeiraSelecao[0] = false; return; }
-                switch (position) {
-                    case 0: periodoSelecionado = 1;  break;
-                    case 1: periodoSelecionado = 2;  break;
-                    case 2: periodoSelecionado = 3;  break;
-                    case 3: periodoSelecionado = 6;  break;
-                    case 4: periodoSelecionado = 9;  break;
-                    case 5: periodoSelecionado = 12; break;
-                }
-                filtrarDiarioPorPeriodo();
-                carregarDiario();
+                viewModel.trocarPeriodo(MESES[position]);
             }
-            @Override public void onNothingSelected(AdapterView<?> parent) {}
-        });
-    }
 
-    private void configurarBotaoPdf() {
-        btnBaixarPdf.setOnClickListener(v -> {
-            if (!isDownloadingPdf) baixarPdfDaApi();
-        });
-    }
-
-    private void filtrarDiarioPorPeriodo() {
-        atualizarTelaComDados(diario.desde(inicioDoPeriodo()));
-    }
-
-    private String inicioDoPeriodo() {
-        return DiarioParser.mesesAtras(periodoSelecionado, System.currentTimeMillis());
-    }
-
-    private void baixarPdfDaApi() {
-        isDownloadingPdf = true;
-        btnBaixarPdf.setEnabled(false);
-        btnBaixarPdf.setText("Baixando...");
-
-        api.gerarPdfDiario(periodoSelecionado).enqueue(new Callback<ResponseBody>() {
             @Override
-            public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
-                if (!isAdded()) return;
-                if (response.isSuccessful() && response.body() != null) {
-                    salvarPdf(response.body());
-                    return;
-                }
-                // 204: o servidor não tem registros no período
-                mostrarErro(response.code() == 204
-                        ? "Não há registros neste período."
-                        : "Não foi possível baixar o PDF. Tente de novo.");
-                restaurarBotaoPdf();
-            }
-            @Override
-            public void onFailure(Call<ResponseBody> call, Throwable t) {
-                if (!isAdded()) return;
-                mostrarErro("Falha na conexão. Tente de novo.");
-                restaurarBotaoPdf();
+            public void onNothingSelected(AdapterView<?> parent) {
             }
         });
     }
 
-    private void salvarPdf(ResponseBody body) {
-        try {
-            String nomeArquivo = String.format("diario_sintomas_%dmeses_%d.pdf",
-                    periodoSelecionado, System.currentTimeMillis());
-            Uri uriArquivo;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                ContentValues values = new ContentValues();
-                values.put(MediaStore.Downloads.DISPLAY_NAME, nomeArquivo);
-                values.put(MediaStore.Downloads.MIME_TYPE, "application/pdf");
-                values.put(MediaStore.Downloads.IS_PENDING, 1);
-                ContentResolver resolver = requireContext().getContentResolver();
-                uriArquivo = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
-                if (uriArquivo == null) throw new Exception("Falha ao criar arquivo no MediaStore");
-                try (OutputStream os = resolver.openOutputStream(uriArquivo)) {
-                    os.write(body.bytes());
-                }
-                values.clear();
-                values.put(MediaStore.Downloads.IS_PENDING, 0);
-                resolver.update(uriArquivo, values, null, null);
-            } else {
-                File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-                File arquivo = new File(dir, nomeArquivo);
-                try (FileOutputStream os = new FileOutputStream(arquivo)) {
-                    os.write(body.bytes());
-                }
-                uriArquivo = Uri.fromFile(arquivo);
-            }
-            Toast.makeText(getContext(), "PDF salvo em Downloads", Toast.LENGTH_LONG).show();
-            abrirPdf(uriArquivo);
-        } catch (Exception e) {
-            e.printStackTrace();
-            mostrarErro("Erro ao salvar PDF: " + e.getMessage());
-        } finally {
-            restaurarBotaoPdf();
+    // ── Desenho ───────────────────────────────────────────────────────────────
+
+    private void desenhar(EstadoDiario estado) {
+        binding.textDataAtual.setText(DiarioParser.exibirData(estado.dia, "dd 'de' MMMM"));
+        desenharHoje(estado);
+        exibirDatasAnteriores(estado.anteriores);
+
+        binding.fabEditarSintoma.setImageResource(estado.editando ? R.drawable.ic_save : R.drawable.ic_edit);
+        binding.fabEditarSintoma.setEnabled(!estado.salvandoEdicao);
+        binding.fabAdicionarSintoma.setVisibility(estado.editando ? View.GONE : View.VISIBLE);
+        binding.btnBaixarPdf.setEnabled(!estado.baixandoPdf);
+        binding.btnBaixarPdf.setText(estado.baixandoPdf ? "Baixando..." : "PDF");
+        if (novoSintoma != null) novoSintoma.mostrarEnvio(estado.registrando);
+
+        if (estado.carregando) mostrarSkeleton();
+        else esconderSkeleton();
+    }
+
+    private void desenharHoje(EstadoDiario estado) {
+        if (estado.editando && camposNaTela) {
+            tirarExcluidas(estado.hoje);
+            return;
         }
+        exibirAnotacoes(binding.containerAnotacoesHoje, estado.hoje, estado.editando);
+        // As anotações de hoje ficam no topo
+        if (estado.editando) binding.scrollDiario.scrollTo(0, 0);
+        camposNaTela = estado.editando;
     }
 
-    private void abrirPdf(Uri uri) {
-        try {
-            Intent intent = new Intent(Intent.ACTION_VIEW);
-            intent.setDataAndType(uri, "application/pdf");
-            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(intent);
-        } catch (ActivityNotFoundException e) {
-            Toast.makeText(getContext(),
-                    "Nenhum aplicativo para abrir PDF. Arquivo salvo em Downloads.",
-                    Toast.LENGTH_LONG).show();
-        } catch (Exception e) {
-            e.printStackTrace();
-            mostrarErro("Erro ao abrir PDF: " + e.getMessage());
+    /** Tira só as excluídas, para não perder a edição das outras. */
+    private void tirarExcluidas(List<DiarioResponse> hoje) {
+        Set<Long> ids = new HashSet<>();
+        for (DiarioResponse r : hoje) ids.add(r.getId());
+        LinearLayout campos = binding.containerAnotacoesHoje;
+        for (int i = campos.getChildCount() - 1; i >= 0; i--) {
+            if (!ids.contains((Long) campos.getChildAt(i).getTag())) campos.removeViewAt(i);
         }
-    }
-
-    private void abrirPdf(File arquivo) {
-        try {
-            Uri uri = FileProvider.getUriForFile(requireContext(),
-                    requireContext().getPackageName() + ".fileprovider", arquivo);
-            Intent intent = new Intent(Intent.ACTION_VIEW);
-            intent.setDataAndType(uri, "application/pdf");
-            intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-            if (intent.resolveActivity(requireContext().getPackageManager()) != null)
-                startActivity(intent);
-            else
-                Toast.makeText(getContext(), "Nenhum aplicativo disponível para abrir PDF",
-                        Toast.LENGTH_LONG).show();
-        } catch (Exception e) {
-            e.printStackTrace();
-            mostrarErro("Erro ao abrir PDF: " + e.getMessage());
-        }
-    }
-
-    private void restaurarBotaoPdf() {
-        if (!isAdded()) return;
-        isDownloadingPdf = false;
-        btnBaixarPdf.setEnabled(true);
-        btnBaixarPdf.setText("PDF");
-    }
-
-    private void mostrarErro(String mensagem) {
-        if (!isAdded()) return;
-        Toast.makeText(getContext(), mensagem, Toast.LENGTH_LONG).show();
-    }
-
-    private void toggleEditMode() {
-        if (isEditMode) {
-            salvarAlteracoes();
-        } else {
-            isEditMode = true;
-            binding.fabEditarSintoma.setImageResource(R.drawable.ic_save);
-            binding.fabAdicionarSintoma.setVisibility(View.GONE);
-            exibirAnotacoes(binding.containerAnotacoesHoje, hoje, true);
-            binding.scrollDiario.scrollTo(0, 0); // as anotações de hoje ficam no topo
-        }
-    }
-
-    /** Baixa página por página até cobrir o período escolhido. */
-    private void carregarDiario() {
-        if (carregamento != null || !diario.faltaCarregar(inicioDoPeriodo())) return;
-
-        carregamento = api.listarDiario(diario.proximaPagina(), HistoricoDiario.TAMANHO_PAGINA);
-        carregamento.enqueue(new Callback<PaginaResponse<DiarioResponse>>() {
-            @Override
-            public void onResponse(Call<PaginaResponse<DiarioResponse>> call,
-                                   Response<PaginaResponse<DiarioResponse>> response) {
-                if (call != carregamento || !isAdded() || binding == null) return;
-                carregamento = null;
-
-                if (response.isSuccessful() && response.body() != null) {
-                    diario.adicionar(response.body().getContent(), response.body().isLast());
-                    filtrarDiarioPorPeriodo();
-                    esconderSkeleton(); // ← só após renderizar
-                    carregarDiario();
-                } else {
-                    Toast.makeText(getContext(), "Erro ao carregar diário", Toast.LENGTH_SHORT).show();
-                    esconderSkeleton(); // ← evita tela travada
-                }
-            }
-
-            @Override
-            public void onFailure(Call<PaginaResponse<DiarioResponse>> call, Throwable t) {
-                if (call != carregamento || !isAdded() || binding == null) return;
-                carregamento = null;
-                Toast.makeText(getContext(), "Falha na conexão", Toast.LENGTH_SHORT).show();
-                esconderSkeleton(); // ← evita tela travada
-            }
-        });
-    }
-
-    private void cancelarCarregamento() {
-        if (carregamento != null) carregamento.cancel();
-        carregamento = null;
-    }
-
-    private void recarregarDiario() {
-        cancelarCarregamento();
-        diario = new HistoricoDiario();
-        // Mostra skeleton apenas se vier de um recarregamento com tela já visível
-        // (onViewCreated já chama mostrarSkeleton() antes de recarregarDiario())
-        carregarDiario();
-    }
-
-    private void atualizarTelaComDados(List<DiarioResponse> dados) {
-        if (dados == null || binding == null) return;
-
-        SimpleDateFormat dfHoje = new SimpleDateFormat("dd 'de' MMMM", new Locale("pt", "BR"));
-        dfHoje.setTimeZone(TimeZone.getTimeZone("America/Sao_Paulo"));
-
-        Date agora = Calendar.getInstance(TimeZone.getTimeZone("America/Sao_Paulo")).getTime();
-        binding.textDataAtual.setText(dfHoje.format(agora));
-
-        List<DiarioResponse> deHoje = new ArrayList<>();
-        // Mantém a ordem do servidor: do dia mais recente para o mais antigo
-        Map<String, List<DiarioResponse>> anteriores = new LinkedHashMap<>();
-
-        for (DiarioResponse d : dados) {
-            if (DiarioParser.isToday(d.getData())) {
-                deHoje.add(d);
-            } else {
-                if (!anteriores.containsKey(d.getData()))
-                    anteriores.put(d.getData(), new ArrayList<>());
-                anteriores.get(d.getData()).add(d);
-            }
-        }
-
-        // Durante a edição, redesenhar apagaria o que a pessoa está digitando
-        if (!isEditMode) {
-            hoje = deHoje;
-            exibirAnotacoes(binding.containerAnotacoesHoje, hoje, false);
-        }
-        exibirDatasAnteriores(anteriores);
     }
 
     private void exibirAnotacoes(LinearLayout container,
                                  List<DiarioResponse> lista,
                                  boolean editMode) {
         container.removeAllViews();
-        if (getContext() == null || lista == null) return;
         LayoutInflater inflater = LayoutInflater.from(getContext());
 
         for (final DiarioResponse resp : lista) {
@@ -424,7 +208,7 @@ public class DiarioSintomasFragment extends Fragment {
                 marcarIntensidade(itemView, resp.getIntensidade());
                 editDescricao.setText(resp.getDescricao());
                 itemView.findViewById(R.id.btn_excluir_anotacao)
-                        .setOnClickListener(v -> excluirAnotacao(resp.getId(), container, itemView));
+                        .setOnClickListener(v -> confirmarExclusao(resp.getId()));
             } else {
                 TextView itemHorario     = itemView.findViewById(R.id.item_horario);
                 TextView itemTitulo      = itemView.findViewById(R.id.item_titulo);
@@ -449,13 +233,12 @@ public class DiarioSintomasFragment extends Fragment {
                             .show();
                 });
             }
-            itemView.setTag(resp);
+            itemView.setTag(resp.getId());
             container.addView(itemView);
         }
     }
 
     private void exibirDatasAnteriores(Map<String, List<DiarioResponse>> map) {
-        if (binding == null) return;
         binding.containerAnotacoesAnteriores.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(getContext());
 
@@ -490,43 +273,6 @@ public class DiarioSintomasFragment extends Fragment {
         alertDialog.show();
     }
 
-    private void showNovoSintomaDialog() {
-        View tela = getLayoutInflater().inflate(R.layout.dialog_novo_sintoma, null);
-        EditText titulo    = tela.findViewById(R.id.edit_text_titulo_sintoma);
-        EditText descricao = tela.findViewById(R.id.edit_text_descricao_sintoma);
-
-        AlertDialog dialog = new AlertDialog.Builder(requireContext())
-                .setView(tela)
-                .setPositiveButton("Salvar", null)
-                .setNegativeButton("Cancelar", null)
-                .create();
-        // Um toque fora da janela não descarta o que foi digitado
-        dialog.setCanceledOnTouchOutside(false);
-        dialog.show();
-
-        // Horário da primeira tentativa: ao repetir, o servidor reconhece o mesmo registro
-        final Date[] momento = {null};
-        // Definido aqui, e não no Builder, para a janela só fechar quando o servidor confirmar
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            String textoTitulo    = titulo.getText().toString().trim();
-            String textoDescricao = descricao.getText().toString().trim();
-            String intensidade    = intensidadeEscolhida(tela);
-            if (textoTitulo.isEmpty() || textoDescricao.isEmpty() || intensidade == null) {
-                Toast.makeText(getContext(), "Preencha todos os campos e escolha a intensidade",
-                        Toast.LENGTH_SHORT).show();
-                return;
-            }
-            if (momento[0] == null) momento[0] = new Date();
-            registrarSintoma(dialog, momento[0], textoTitulo, intensidade, textoDescricao);
-        });
-    }
-
-    private static String intensidadeEscolhida(View tela) {
-        RadioGroup grupo = tela.findViewById(R.id.radio_group_intensidade);
-        RadioButton escolhido = grupo.findViewById(grupo.getCheckedRadioButtonId());
-        return escolhido != null ? escolhido.getText().toString() : null;
-    }
-
     private static void marcarIntensidade(View tela, String intensidade) {
         RadioGroup grupo = tela.findViewById(R.id.radio_group_intensidade);
         for (int i = 0; i < grupo.getChildCount(); i++) {
@@ -535,163 +281,89 @@ public class DiarioSintomasFragment extends Fragment {
         }
     }
 
-    private void registrarSintoma(AlertDialog dialog, Date momento, String titulo,
-                                  String intensidade, String descricao) {
-        SimpleDateFormat dfData = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-        SimpleDateFormat dfHora = new SimpleDateFormat("HH:mm:ss",   Locale.US);
-        dfData.setTimeZone(TimeZone.getTimeZone("America/Sao_Paulo"));
-        dfHora.setTimeZone(TimeZone.getTimeZone("America/Sao_Paulo"));
-
-        Button salvar = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
-        salvar.setEnabled(false);
-        salvar.setText("Salvando...");
-
-        api.registrarSintoma(new DiarioRequest(dfData.format(momento), dfHora.format(momento),
-                titulo, intensidade, descricao)).enqueue(new Callback<Void>() {
-            @Override
-            public void onResponse(Call<Void> call, Response<Void> r) {
-                if (!isAdded() || binding == null) return;
-                if (!r.isSuccessful()) {
-                    falhou("Não foi possível salvar o sintoma. Tente de novo.");
-                    return;
-                }
-                dialog.dismiss();
-                Toast.makeText(getContext(), "Sintoma registrado!", Toast.LENGTH_SHORT).show();
-                binding.scrollDiario.scrollTo(0, 0);
-                mostrarSkeleton();
-                recarregarDiario();
-            }
-            @Override
-            public void onFailure(Call<Void> call, Throwable t) {
-                if (!isAdded() || binding == null) return;
-                falhou("Falha na conexão. O sintoma não foi confirmado, tente de novo.");
-            }
-
-            private void falhou(String mensagem) {
-                salvar.setEnabled(true);
-                salvar.setText("Salvar");
-                mostrarErro(mensagem);
-            }
-        });
-    }
-
-    private void salvarAlteracoes() {
-        final List<View> alterados = new ArrayList<>();
-        final List<DiarioRequest> requests = new ArrayList<>();
-        int count = binding.containerAnotacoesHoje.getChildCount();
-
-        for (int i = 0; i < count; i++) {
-            View itemView = binding.containerAnotacoesHoje.getChildAt(i);
-            DiarioResponse original = (DiarioResponse) itemView.getTag();
-            if (original == null) continue;
-
-            EditText editTitulo    = itemView.findViewById(R.id.edit_titulo_sintoma);
-            EditText editDescricao = itemView.findViewById(R.id.edit_descricao_sintoma);
-            String titulo      = editTitulo.getText().toString().trim();
-            String descricao   = editDescricao.getText().toString().trim();
-            String intensidade = intensidadeEscolhida(itemView);
-
-            boolean mudou = !titulo.equals(original.getTitulo())
-                    || !descricao.equals(original.getDescricao())
-                    || (intensidade != null && !intensidade.equals(original.getIntensidade()));
-            if (!mudou) continue;
-            if (titulo.isEmpty() || descricao.isEmpty()) {
-                (titulo.isEmpty() ? editTitulo : editDescricao).setError("Preencha este campo");
-                return;
-            }
-
-            if (intensidade == null) intensidade = original.getIntensidade();
-            alterados.add(itemView);
-            requests.add(intensidade != null
-                    ? new DiarioRequest(original.getData(), original.getHorario(), titulo, intensidade, descricao)
-                    // Registro antigo sem intensidade escolhida: continua no formato antigo
-                    : new DiarioRequest(original.getData(), original.getHorario(), null, titulo, descricao));
+    private void mostrarSkeleton() {
+        if (!skeletonInflado) {
+            shimmerLayout = (ShimmerFrameLayout) binding.skeletonStub.inflate();
+            skeletonInflado = true;
         }
+        shimmerLayout.setVisibility(View.VISIBLE);
+        shimmerLayout.startShimmer();
+        binding.scrollDiario.setVisibility(View.GONE);
+    }
 
-        if (alterados.isEmpty()) { sairDaEdicao(); return; }
-
-        binding.fabEditarSintoma.setEnabled(false);
-        AtomicInteger pendentes = new AtomicInteger(alterados.size());
-        AtomicInteger falhas    = new AtomicInteger();
-
-        for (int i = 0; i < alterados.size(); i++) {
-            View itemView = alterados.get(i);
-            Long id = ((DiarioResponse) itemView.getTag()).getId();
-
-            api.atualizarDiario(id, requests.get(i)).enqueue(new Callback<DiarioResponse>() {
-                @Override
-                public void onResponse(Call<DiarioResponse> call, Response<DiarioResponse> response) {
-                    // Atualiza o original, para uma nova tentativa enviar só o que faltou
-                    if (response.isSuccessful() && response.body() != null) itemView.setTag(response.body());
-                    else falhas.incrementAndGet();
-                    if (pendentes.decrementAndGet() == 0) concluirEdicao(falhas.get());
-                }
-                @Override
-                public void onFailure(Call<DiarioResponse> call, Throwable t) {
-                    falhas.incrementAndGet();
-                    if (pendentes.decrementAndGet() == 0) concluirEdicao(falhas.get());
-                }
-            });
+    private void esconderSkeleton() {
+        if (shimmerLayout != null) {
+            shimmerLayout.stopShimmer();
+            shimmerLayout.setVisibility(View.GONE);
         }
+        binding.scrollDiario.setVisibility(View.VISIBLE);
     }
 
-    /** Com falha, continua na edição para não perder o texto. */
-    private void concluirEdicao(int falhas) {
-        if (!isAdded() || binding == null) return;
-        binding.fabEditarSintoma.setEnabled(true);
-        if (falhas > 0) {
-            mostrarErro("Não foi possível salvar " + falhas
-                    + (falhas == 1 ? " anotação" : " anotações") + ". Tente de novo.");
-            return;
+    // ── Ações ─────────────────────────────────────────────────────────────────
+
+    private void abrirNovoSintoma() {
+        novoSintoma = new NovoSintomaDialog(requireContext(), viewModel::registrar);
+        novoSintoma.mostrarEnvio(viewModel.estado().getValue().registrando);
+    }
+
+    private void fecharNovoSintoma() {
+        if (novoSintoma != null) novoSintoma.fechar();
+        novoSintoma = null;
+    }
+
+    private void salvarEdicao() {
+        List<EdicaoDeAnotacao> anotacoes = new ArrayList<>();
+        for (int i = 0; i < binding.containerAnotacoesHoje.getChildCount(); i++) {
+            View item = binding.containerAnotacoesHoje.getChildAt(i);
+            anotacoes.add(new EdicaoDeAnotacao((Long) item.getTag(),
+                    texto(item, R.id.edit_titulo_sintoma),
+                    NovoSintomaDialog.intensidadeEscolhida(item),
+                    texto(item, R.id.edit_descricao_sintoma)));
         }
-        Toast.makeText(getContext(), "Alterações salvas com sucesso!", Toast.LENGTH_SHORT).show();
-        sairDaEdicao();
+        Long incompleta = viewModel.salvarEdicao(anotacoes);
+        if (incompleta == null) return;
+
+        View item = binding.containerAnotacoesHoje.findViewWithTag(incompleta);
+        EditText vazio = item.findViewById(texto(item, R.id.edit_titulo_sintoma).isEmpty()
+                ? R.id.edit_titulo_sintoma : R.id.edit_descricao_sintoma);
+        vazio.setError("Preencha este campo");
     }
 
-    private void sairDaEdicao() {
-        isEditMode = false;
-        binding.fabEditarSintoma.setImageResource(R.drawable.ic_edit);
-        binding.fabAdicionarSintoma.setVisibility(View.VISIBLE);
-        mostrarSkeleton();
-        recarregarDiario();
+    private static String texto(View item, int campo) {
+        return ((EditText) item.findViewById(campo)).getText().toString().trim();
     }
 
-    private void excluirAnotacao(Long id, LinearLayout container, View itemView) {
-        new AlertDialog.Builder(getContext())
+    private void confirmarExclusao(long id) {
+        new AlertDialog.Builder(requireContext())
                 .setTitle("Excluir Anotação")
                 .setMessage("Tem certeza que deseja excluir esta anotação?")
-                .setPositiveButton("Excluir", (dialog, which) ->
-                        api.deletarDiario(id).enqueue(new Callback<Void>() {
-                            @Override
-                            public void onResponse(Call<Void> call, Response<Void> response) {
-                                if (!isAdded() || binding == null) return;
-                                if (response.isSuccessful()) {
-                                    Toast.makeText(getContext(), "Anotação excluída",
-                                            Toast.LENGTH_SHORT).show();
-                                    // Tira só este item, para não perder a edição dos outros
-                                    diario.remover(id);
-                                    container.removeView(itemView);
-                                } else {
-                                    Toast.makeText(getContext(), "Falha ao excluir anotação",
-                                            Toast.LENGTH_SHORT).show();
-                                }
-                            }
-                            @Override
-                            public void onFailure(Call<Void> call, Throwable t) {
-                                if (!isAdded()) return;
-                                Toast.makeText(getContext(), "Falha ao excluir anotação",
-                                        Toast.LENGTH_SHORT).show();
-                            }
-                        }))
+                .setPositiveButton("Excluir", (dialog, which) -> viewModel.excluir(id))
                 .setNegativeButton("Cancelar", null)
                 .show();
+    }
+
+    private void abrirPdf(ArquivosPdf.Salvo salvo) {
+        Intent intent = new Intent(Intent.ACTION_VIEW)
+                .setDataAndType(Uri.parse(salvo.uri), "application/pdf")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            startActivity(intent);
+            avisar(salvo.aviso);
+        } catch (ActivityNotFoundException e) {
+            avisar(salvo.aviso + ". Nenhum aplicativo para abrir PDF.");
+        }
+    }
+
+    private void avisar(String texto) {
+        Toast.makeText(getContext(), texto, Toast.LENGTH_LONG).show();
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        cancelarCarregamento();
-        isEditMode = false;
+        fecharNovoSintoma();
+        viewModel.abandonarEdicao();
+        camposNaTela = false;
         skeletonInflado = false; // a próxima view tem outro skeleton
         shimmerLayout = null;
         binding = null;

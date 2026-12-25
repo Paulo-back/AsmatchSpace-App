@@ -155,7 +155,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
-                        android:text="24 de Julho"
+                        tools:text="24 de Julho"
                         android:textColor="@color/white"
                         android:textSize="16sp" />
                 </RelativeLayout>

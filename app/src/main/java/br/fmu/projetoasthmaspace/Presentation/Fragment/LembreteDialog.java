@@ -1,4 +1,4 @@
-package br.fmu.projetoasthmaspace.Presentation.ActivityView;
+package br.fmu.projetoasthmaspace.Presentation.Fragment;
 
 import android.app.DatePickerDialog;
 import android.app.Dialog;

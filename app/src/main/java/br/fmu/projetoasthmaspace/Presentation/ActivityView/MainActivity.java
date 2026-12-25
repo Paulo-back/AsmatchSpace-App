@@ -45,6 +45,10 @@ import br.fmu.projetoasthmaspace.Core.Session.UserSessionManager;
 import br.fmu.projetoasthmaspace.Core.Util.PermissoesLembrete;
 import br.fmu.projetoasthmaspace.Presentation.Fragment.DiarioSintomasFragment;
 import br.fmu.projetoasthmaspace.Presentation.Fragment.EducativoFragment;
+import br.fmu.projetoasthmaspace.Presentation.Fragment.LembretesFragment;
+import br.fmu.projetoasthmaspace.Presentation.Fragment.PerfilFragment;
+import br.fmu.projetoasthmaspace.Presentation.Fragment.TarefasFragment;
+import br.fmu.projetoasthmaspace.Presentation.Fragment.TelaInicialFragment;
 import br.fmu.projetoasthmaspace.R;
 import br.fmu.projetoasthmaspace.Data.Service.Client.ApiClient;
 import br.fmu.projetoasthmaspace.databinding.ActivityMainBinding;
@@ -54,7 +58,7 @@ import retrofit2.Response;
 
 public class MainActivity extends AppCompatActivity implements NavegacaoCallback {
 
-    ActivityMainBinding binding;
+    private ActivityMainBinding binding;
 
     // Fragments mantidos vivos — nunca recriados ao trocar de aba
     private Fragment fragHome;
@@ -161,8 +165,8 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
         FragmentManager fm = getSupportFragmentManager();
         FragmentTransaction ft = fm.beginTransaction();
         fragHome      = restaurarOuAdicionar(ft, "HOME",      new TelaInicialFragment());
-        fragLembretes = restaurarOuAdicionar(ft, "LEMBRETES", new LembretesActivity());
-        fragTarefas   = restaurarOuAdicionar(ft, "TAREFAS",   new TarefasActivity());
+        fragLembretes = restaurarOuAdicionar(ft, "LEMBRETES", new LembretesFragment());
+        fragTarefas   = restaurarOuAdicionar(ft, "TAREFAS",   new TarefasFragment());
         fragDiario    = restaurarOuAdicionar(ft, "DIARIO",    new DiarioSintomasFragment());
         fragEducativo = restaurarOuAdicionar(ft, "EDUCATIVO", new EducativoFragment());
         if (!ft.isEmpty()) ft.commit();
@@ -179,7 +183,7 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
         // Perfil — ainda usa replace pois é uma tela separada
         binding.toolbarPerfilContainer.setOnClickListener(v -> {
             Log.d("MainActivity", "perfil clicado");
-            mostrarFragmentAvulso(new PerfilActivity());
+            mostrarFragmentAvulso(new PerfilFragment());
             binding.bottomNavigationView.getMenu().setGroupCheckable(0, true, false);
             for (int i = 0; i < binding.bottomNavigationView.getMenu().size(); i++) {
                 binding.bottomNavigationView.getMenu().getItem(i).setChecked(false);
@@ -425,9 +429,14 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
         super.onDestroy();
     }
 
-        @Override
-        public void navegarParaEducativo () {
-            mostrarFragment(fragEducativo);
-            binding.bottomNavigationView.setSelectedItemId(R.id.navigation_educativo);
-        }
+    @Override
+    public void navegarParaEducativo() {
+        mostrarFragment(fragEducativo);
+        binding.bottomNavigationView.setSelectedItemId(R.id.navigation_educativo);
     }
+
+    @Override
+    public void navegarParaDiario() {
+        binding.bottomNavigationView.setSelectedItemId(R.id.navigation_diario);
+    }
+}

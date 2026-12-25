@@ -1,4 +1,4 @@
-package br.fmu.projetoasthmaspace.Presentation.ActivityView;
+package br.fmu.projetoasthmaspace.Presentation.Fragment;
 
 import android.content.Context;
 import android.graphics.Color;
@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import br.fmu.projetoasthmaspace.Presentation.ActivityView.MainActivity;
 import br.fmu.projetoasthmaspace.Core.Domain.Lembretes.LembreteInstancia;
 import br.fmu.projetoasthmaspace.Core.Util.DataLembrete;
 import br.fmu.projetoasthmaspace.Core.Util.PermissoesLembrete;
@@ -32,13 +33,13 @@ import br.fmu.projetoasthmaspace.Presentation.ViewModel.EstadoLembretes;
 import br.fmu.projetoasthmaspace.Presentation.ViewModel.EstadoLembretes.Filtro;
 import br.fmu.projetoasthmaspace.Presentation.ViewModel.LembretesViewModel;
 import br.fmu.projetoasthmaspace.R;
-import br.fmu.projetoasthmaspace.databinding.ActivityLembretesBinding;
+import br.fmu.projetoasthmaspace.databinding.FragmentLembretesBinding;
 import br.fmu.projetoasthmaspace.databinding.CardLembreteStatBinding;
 
 /** Só desenha o estado do {@link LembretesViewModel} e repassa os toques para ele. */
-public class LembretesActivity extends Fragment {
+public class LembretesFragment extends Fragment {
 
-    private ActivityLembretesBinding binding;
+    private FragmentLembretesBinding binding;
     private LembretesViewModel viewModel;
 
     private LembreteDialog janela;
@@ -51,7 +52,7 @@ public class LembretesActivity extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater,
                              @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        binding = ActivityLembretesBinding.inflate(inflater, container, false);
+        binding = FragmentLembretesBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
 

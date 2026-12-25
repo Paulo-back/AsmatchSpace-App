@@ -1,4 +1,4 @@
-package br.fmu.projetoasthmaspace.Presentation.ActivityView;
+package br.fmu.projetoasthmaspace.Presentation.Fragment;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -19,12 +19,12 @@ import br.fmu.projetoasthmaspace.Core.Domain.Lembretes.LembreteInstancia;
 import br.fmu.projetoasthmaspace.Presentation.ViewModel.EstadoTarefas;
 import br.fmu.projetoasthmaspace.Presentation.ViewModel.TarefasViewModel;
 import br.fmu.projetoasthmaspace.R;
-import br.fmu.projetoasthmaspace.databinding.ActivityTarefasBinding;
+import br.fmu.projetoasthmaspace.databinding.FragmentTarefasBinding;
 
 /** Só desenha o estado do {@link TarefasViewModel} e repassa os toques para ele. */
-public class TarefasActivity extends Fragment {
+public class TarefasFragment extends Fragment {
 
-    private ActivityTarefasBinding binding;
+    private FragmentTarefasBinding binding;
     private TarefasViewModel viewModel;
     private TarefasAdapter adapter;
 
@@ -36,7 +36,7 @@ public class TarefasActivity extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater,
                              @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        binding = ActivityTarefasBinding.inflate(inflater, container, false);
+        binding = FragmentTarefasBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
 

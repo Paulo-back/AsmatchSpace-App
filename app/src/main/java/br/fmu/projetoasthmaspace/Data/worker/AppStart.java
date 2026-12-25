@@ -6,7 +6,7 @@ import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
 
 import br.fmu.projetoasthmaspace.Presentation.ActivityView.LoginActivity;
-import br.fmu.projetoasthmaspace.Presentation.ActivityView.TelaInicialFragment;
+import br.fmu.projetoasthmaspace.Presentation.Fragment.TelaInicialFragment;
 
 public class AppStart extends AppCompatActivity {
     @Override

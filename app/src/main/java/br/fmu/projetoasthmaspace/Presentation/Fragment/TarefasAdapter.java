@@ -1,4 +1,4 @@
-package br.fmu.projetoasthmaspace.Presentation.ActivityView;
+package br.fmu.projetoasthmaspace.Presentation.Fragment;
 
 import android.view.LayoutInflater;
 import android.view.View;

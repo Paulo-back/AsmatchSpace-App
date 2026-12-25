@@ -1,4 +1,4 @@
-package br.fmu.projetoasthmaspace.Presentation.ActivityView;
+package br.fmu.projetoasthmaspace.Presentation.Fragment;
 
 import android.Manifest;
 import android.content.Context;
@@ -29,16 +29,17 @@ import com.google.android.gms.tasks.OnSuccessListener;
 import java.util.ArrayList;
 import java.util.List;
 
+import br.fmu.projetoasthmaspace.Presentation.ActivityView.MainActivity;
+import br.fmu.projetoasthmaspace.Presentation.ActivityView.Poluente;
 import br.fmu.projetoasthmaspace.Core.Navegation.NavegacaoCallback;
 import br.fmu.projetoasthmaspace.Core.Util.AirQualityUtils;
 import br.fmu.projetoasthmaspace.Core.Util.UltimaLocalizacao;
 import br.fmu.projetoasthmaspace.Presentation.Adapter.PoluenteAdapter;
-import br.fmu.projetoasthmaspace.Presentation.Fragment.EducativoFragment;
 import br.fmu.projetoasthmaspace.R;
 import br.fmu.projetoasthmaspace.Data.Service.QualityAir.AirResponse;
 import br.fmu.projetoasthmaspace.Data.Service.QualityAir.ApiOpenWeather;
 import br.fmu.projetoasthmaspace.Data.Service.QualityAir.ApiServiceOpenWeather;
-import br.fmu.projetoasthmaspace.databinding.ActivityTelaInicialBinding;
+import br.fmu.projetoasthmaspace.databinding.FragmentTelaInicialBinding;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -48,7 +49,7 @@ public class TelaInicialFragment extends Fragment {
     private static final String TAG = "TelaInicial";
     private static final int LOCATION_PERMISSION_REQUEST_CODE = 1001;
 
-    private ActivityTelaInicialBinding binding;
+    private FragmentTelaInicialBinding binding;
     private PoluenteAdapter adapter;
     private List<Poluente> poluentes = new ArrayList<>();
 
@@ -64,7 +65,7 @@ public class TelaInicialFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater,
                              @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        binding = ActivityTelaInicialBinding.inflate(inflater, container, false);
+        binding = FragmentTelaInicialBinding.inflate(inflater, container, false);
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(requireActivity());
         return binding.getRoot();
     }

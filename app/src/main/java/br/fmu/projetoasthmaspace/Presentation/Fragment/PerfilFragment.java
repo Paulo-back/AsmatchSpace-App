@@ -1,4 +1,4 @@
-package br.fmu.projetoasthmaspace.Presentation.ActivityView;
+package br.fmu.projetoasthmaspace.Presentation.Fragment;
 
 import android.content.Intent;
 import android.media.ExifInterface;
@@ -21,11 +21,16 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 
+import br.fmu.projetoasthmaspace.Core.Navegation.NavegacaoCallback;
+import br.fmu.projetoasthmaspace.Presentation.ActivityView.InformacoesPessoaisActivity;
+import br.fmu.projetoasthmaspace.Presentation.ActivityView.ConfiguracoesActivity;
+import br.fmu.projetoasthmaspace.Presentation.ActivityView.AjudaActivity;
+import br.fmu.projetoasthmaspace.Presentation.ActivityView.NotificacoesActivity;
+import br.fmu.projetoasthmaspace.Presentation.ActivityView.LoginActivity;
 import br.fmu.projetoasthmaspace.Core.Session.UserServiceHelper;
 import br.fmu.projetoasthmaspace.Core.Session.UserSessionManager;
-import br.fmu.projetoasthmaspace.Presentation.Fragment.DiarioSintomasFragment;
 import br.fmu.projetoasthmaspace.R;
-import br.fmu.projetoasthmaspace.databinding.ActivityPerfilBinding;
+import br.fmu.projetoasthmaspace.databinding.FragmentPerfilBinding;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -35,9 +40,9 @@ import android.graphics.Paint;
 import android.graphics.Shader;
 import android.graphics.drawable.BitmapDrawable;
 
-public class PerfilActivity extends Fragment {
+public class PerfilFragment extends Fragment {
 
-    private ActivityPerfilBinding binding;
+    private FragmentPerfilBinding binding;
 
     private final ActivityResultLauncher<String> getContentLauncher =
             registerForActivityResult(
@@ -129,7 +134,7 @@ public class PerfilActivity extends Fragment {
                              @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
 
-        binding = ActivityPerfilBinding.inflate(inflater, container, false);
+        binding = FragmentPerfilBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
 
@@ -161,8 +166,7 @@ public class PerfilActivity extends Fragment {
         });
 
         binding.btnDiarioSintomas.setOnClickListener(v -> {
-            ((MainActivity) requireActivity()).binding.bottomNavigationView
-                    .setSelectedItemId(R.id.navigation_diario);
+            ((NavegacaoCallback) requireActivity()).navegarParaDiario();
         });
 
         binding.btnNotificacoes.setOnClickListener(v -> {

@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".Presentation.ActivityView.TarefasActivity">
+    tools:context=".Presentation.Fragment.TarefasFragment">
 
     <ImageView
         android:id="@+id/corFundo"

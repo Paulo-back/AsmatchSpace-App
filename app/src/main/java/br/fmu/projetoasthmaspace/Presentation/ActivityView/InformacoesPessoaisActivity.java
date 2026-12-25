@@ -13,72 +13,180 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
 import android.view.View;
+import android.widget.AdapterView;
+import android.widget.EditText;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.facebook.shimmer.ShimmerFrameLayout;
 
 import java.io.File;
 import java.io.InputStream;
-import java.util.Objects;
+import java.util.EnumMap;
+import java.util.Map;
 
 import br.fmu.projetoasthmaspace.Core.Session.UserSessionManager;
-import br.fmu.projetoasthmaspace.Core.Util.ValidadorDataNascimento;
-import br.fmu.projetoasthmaspace.Data.Service.ViaCep.ApiViaCep;
-import br.fmu.projetoasthmaspace.Core.Util.AtualizarRequest;
-import br.fmu.projetoasthmaspace.Core.Domain.Cliente.DadosDetalhamentoCliente;
-import br.fmu.projetoasthmaspace.Core.Domain.Endereco.Endereco;
+import br.fmu.projetoasthmaspace.Presentation.ViewModel.AvisoDeCampo;
+import br.fmu.projetoasthmaspace.Presentation.ViewModel.CampoPerfil;
+import br.fmu.projetoasthmaspace.Presentation.ViewModel.EstadoInformacoesPessoais;
+import br.fmu.projetoasthmaspace.Presentation.ViewModel.InformacoesPessoaisViewModel;
 import br.fmu.projetoasthmaspace.R;
-import br.fmu.projetoasthmaspace.Data.Service.Client.ApiClient;
-import br.fmu.projetoasthmaspace.Data.Service.Client.ApiService;
-import br.fmu.projetoasthmaspace.Data.Service.ViaCep.ViaCepResponse;
 import br.fmu.projetoasthmaspace.databinding.ActivityInformacoesPessoaisBinding;
-import br.fmu.projetoasthmaspace.exception.ErroPadrao;
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
 
+/** Mostra os dados da pessoa e repassa o que ela digita. As regras ficam no ViewModel. */
 public class InformacoesPessoaisActivity extends BaseActivity {
 
     private ActivityInformacoesPessoaisBinding binding;
-    private ApiService api;
-    private DadosDetalhamentoCliente dadosAtuais;
-    private boolean carregandoDados = false;
-
-    private String snapNome, snapTelefone, snapCpf, snapDataNascimento, snapSexo;
-    private String snapMedicamentos, snapProblemaResp, snapEmergencia;
-    private String snapCep, snapLogradouro, snapNumero, snapComplemento, snapBairro, snapCidade, snapUf;
-
-    // ── Skeleton ──────────────────────────────────────────────────────────────
+    private InformacoesPessoaisViewModel viewModel;
     private ShimmerFrameLayout shimmerLayout;
-    private boolean skeletonInflado = false;
-    // ─────────────────────────────────────────────────────────────────────────
+
+    /** Todos os campos de texto; o sexo é uma lista e fica à parte. */
+    private final Map<CampoPerfil, EditText> textos = new EnumMap<>(CampoPerfil.class);
+    private String[] opcoesSexo;
+    private int sexoMostrado = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = ActivityInformacoesPessoaisBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        shimmerLayout = (ShimmerFrameLayout) binding.skeletonStub.inflate();
 
-        api = ApiClient.getApiService(getApplicationContext());
+        viewModel = new ViewModelProvider(this, new InformacoesPessoaisViewModel.Fabrica(this))
+                .get(InformacoesPessoaisViewModel.class);
 
-        // Mostra skeleton antes de qualquer chamada
-        mostrarSkeleton();
         carregarFotoPerfil();
-        carregarDadosBackend();
         configurarMascaraData();
-
-        binding.edtCEP.setOnFocusChangeListener((v, hasFocus) -> {
-            if (!hasFocus && !carregandoDados) {
-                String cep = binding.edtCEP.getText().toString().trim();
-                if (cep.matches("\\d{8}")) buscarCep(cep);
-            }
-        });
+        configurarTextos();
+        configurarSexo();
 
         binding.btnVoltar.setOnClickListener(v -> finish());
-        binding.btnSalvar.setOnClickListener(v -> salvarAlteracoes());
+        binding.btnSalvar.setOnClickListener(v -> viewModel.salvar());
+        binding.btnTentarDeNovo.setOnClickListener(v -> viewModel.carregar());
 
+        viewModel.estado().observe(this, this::desenhar);
+        viewModel.aviso().observe(this, aviso -> {
+            if (aviso == null) return;
+            viewModel.avisoMostrado();
+            mostrarAviso(aviso);
+        });
+        viewModel.mensagem().observe(this, mensagem -> {
+            if (mensagem == null) return;
+            viewModel.mensagemMostrada();
+            Toast.makeText(this, mensagem, Toast.LENGTH_LONG).show();
+        });
+        viewModel.carregar();
+    }
+
+    private void configurarTextos() {
+        textos.put(CampoPerfil.NOME, binding.edtNome);
+        textos.put(CampoPerfil.CPF, binding.edtCPF);
+        textos.put(CampoPerfil.TELEFONE, binding.edtTelefone);
+        textos.put(CampoPerfil.DATA_NASCIMENTO, binding.edtDataNascimento);
+        textos.put(CampoPerfil.MEDICAMENTOS, binding.edtMedicamentos);
+        textos.put(CampoPerfil.PROBLEMA_RESPIRATORIO, binding.edtProblemaResp);
+        textos.put(CampoPerfil.CONTATO_EMERGENCIA, binding.edtEmergencia);
+        textos.put(CampoPerfil.CEP, binding.edtCEP);
+        textos.put(CampoPerfil.LOGRADOURO, binding.edtLogradouro);
+        textos.put(CampoPerfil.NUMERO, binding.edtNumero);
+        textos.put(CampoPerfil.COMPLEMENTO, binding.edtComplemento);
+        textos.put(CampoPerfil.BAIRRO, binding.edtBairro);
+        textos.put(CampoPerfil.CIDADE, binding.edtCidade);
+        textos.put(CampoPerfil.UF, binding.edtUF);
+
+        textos.forEach((campo, texto) -> {
+            // Quem lembra o que foi digitado é o ViewModel; restaurado à parte, o texto podia ser antigo
+            texto.setSaveEnabled(false);
+            texto.addTextChangedListener(new TextWatcher() {
+                @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
+                @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
+                @Override
+                public void afterTextChanged(Editable s) {
+                    // A máscara da data pode ter trocado o texto depois deste aviso
+                    viewModel.digitar(campo, texto.getText().toString());
+                }
+            });
+        });
+    }
+
+    private void configurarSexo() {
+        opcoesSexo = getResources().getStringArray(R.array.spinner_sexo);
+        binding.spinnerSexo.setSaveEnabled(false);
+        binding.spinnerSexo.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int posicao, long id) {
+                if (posicao == sexoMostrado) return; // o próprio desenho da tela, não uma escolha
+                sexoMostrado = posicao;
+                // A posição 0 é "Selecione"
+                viewModel.digitar(CampoPerfil.SEXO, posicao == 0 ? "" : opcoesSexo[posicao]);
+            }
+
+            @Override public void onNothingSelected(AdapterView<?> parent) {}
+        });
+    }
+
+    private void desenhar(EstadoInformacoesPessoais estado) {
+        boolean pronto = !estado.carregando && !estado.falhou;
+        binding.scrollSkeleton.setVisibility(estado.carregando ? View.VISIBLE : View.GONE);
+        if (estado.carregando) shimmerLayout.startShimmer();
+        else shimmerLayout.stopShimmer();
+        binding.layoutFalha.setVisibility(estado.falhou ? View.VISIBLE : View.GONE);
+        binding.scrollFormulario.setVisibility(pronto ? View.VISIBLE : View.GONE);
+
+        binding.btnSalvar.setEnabled(pronto && !estado.salvando);
+        binding.btnSalvar.setAlpha(binding.btnSalvar.isEnabled() ? 1f : 0.4f); // a cor do botão não muda sozinha
+        binding.btnSalvar.setText(estado.salvando ? "Salvando..." : "Salvar Alterações");
+        if (!pronto) return;
+
+        binding.txtEmail.setText(estado.email);
+        textos.forEach((campo, texto) -> {
+            String valor = estado.campos.get(campo);
+            if (!texto.getText().toString().equals(valor)) texto.setText(valor);
+        });
+        sexoMostrado = posicaoDoSexo(estado.campos.get(CampoPerfil.SEXO));
+        binding.spinnerSexo.setSelection(sexoMostrado);
+
+        binding.edtCPF.setEnabled(!estado.cpfTravado);
+        binding.edtCPF.setTextColor(estado.cpfTravado ? 0xFF8EADD4 : getColor(android.R.color.white));
+    }
+
+    private int posicaoDoSexo(String sexo) {
+        for (int i = 1; i < opcoesSexo.length; i++) {
+            if (opcoesSexo[i].equalsIgnoreCase(sexo)) return i;
+        }
+        return 0;
+    }
+
+    private void mostrarAviso(AvisoDeCampo aviso) {
+        EditText texto = textos.get(aviso.campo);
+        if (texto != null) {
+            texto.requestFocus();
+            if (aviso.erro != null) texto.setError(aviso.erro);
+        }
+        if (aviso.erro != null) Toast.makeText(this, aviso.erro, Toast.LENGTH_LONG).show();
+    }
+
+    private void configurarMascaraData() {
+        binding.edtDataNascimento.addTextChangedListener(new TextWatcher() {
+            private boolean isUpdating = false;
+            @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
+            @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (isUpdating) return;
+                String digits = s.toString().replaceAll("[^0-9]", "");
+                StringBuilder formatted = new StringBuilder();
+                for (int i = 0; i < digits.length() && i < 8; i++) {
+                    if (i == 2 || i == 4) formatted.append("/");
+                    formatted.append(digits.charAt(i));
+                }
+                isUpdating = true;
+                binding.edtDataNascimento.setText(formatted.toString());
+                binding.edtDataNascimento.setSelection(formatted.length());
+                isUpdating = false;
+            }
+        });
     }
 
     private void carregarFotoPerfil() {
@@ -110,340 +218,5 @@ public class InformacoesPessoaisActivity extends BaseActivity {
         ));
         canvas.drawCircle(tamanho / 2f, tamanho / 2f, tamanho / 2f, paint);
         return saida;
-    }
-
-
-    // ── Skeleton helpers ──────────────────────────────────────────────────────
-
-    private void mostrarSkeleton() {
-        if (!skeletonInflado) {
-            shimmerLayout = (ShimmerFrameLayout) binding.skeletonStub.inflate();
-            skeletonInflado = true;
-        }
-        shimmerLayout.setVisibility(View.VISIBLE);
-        shimmerLayout.startShimmer();
-        binding.scrollFormulario.setVisibility(View.GONE);
-    }
-
-    private void esconderSkeleton() {
-        if (shimmerLayout != null) {
-            shimmerLayout.stopShimmer();
-            shimmerLayout.setVisibility(View.GONE);
-        }
-        // Esconde também o ScrollView container do skeleton
-        binding.scrollSkeleton.setVisibility(View.GONE);
-        binding.scrollFormulario.setVisibility(View.VISIBLE);
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-
-    private void configurarMascaraData() {
-        binding.edtDataNascimento.addTextChangedListener(new TextWatcher() {
-            private boolean isUpdating = false;
-            @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
-            @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
-            @Override
-            public void afterTextChanged(Editable s) {
-                if (isUpdating) return;
-                String digits = s.toString().replaceAll("[^0-9]", "");
-                StringBuilder formatted = new StringBuilder();
-                for (int i = 0; i < digits.length() && i < 8; i++) {
-                    if (i == 2 || i == 4) formatted.append("/");
-                    formatted.append(digits.charAt(i));
-                }
-                isUpdating = true;
-                binding.edtDataNascimento.setText(formatted.toString());
-                binding.edtDataNascimento.setSelection(formatted.length());
-                isUpdating = false;
-            }
-        });
-    }
-
-    private void carregarDadosBackend() {
-        api.getMeuPerfil().enqueue(new Callback<DadosDetalhamentoCliente>() {
-            @Override
-            public void onResponse(Call<DadosDetalhamentoCliente> call,
-                                   Response<DadosDetalhamentoCliente> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    dadosAtuais = response.body();
-                    atualizarUI(dadosAtuais);
-                    tirarSnapshot();
-                    esconderSkeleton(); // ← só após preencher o formulário
-                } else {
-                    Toast.makeText(InformacoesPessoaisActivity.this,
-                            "Erro ao buscar dados", Toast.LENGTH_SHORT).show();
-                    esconderSkeleton(); // ← evita tela travada
-                }
-            }
-
-            @Override
-            public void onFailure(Call<DadosDetalhamentoCliente> call, Throwable t) {
-                Log.e("INFO_PESSOAIS", "Falha: " + t.getMessage());
-                Toast.makeText(InformacoesPessoaisActivity.this,
-                        "Falha na comunicação", Toast.LENGTH_SHORT).show();
-                esconderSkeleton(); // ← evita tela travada
-            }
-        });
-    }
-
-    private void tirarSnapshot() {
-        snapNome           = binding.edtNome.getText().toString().trim();
-        snapTelefone       = binding.edtTelefone.getText().toString().trim();
-        snapCpf            = binding.edtCPF.getText().toString().trim();
-        snapDataNascimento = binding.edtDataNascimento.getText().toString().trim();
-        snapSexo           = binding.spinnerSexo.getSelectedItem().toString();
-        snapMedicamentos   = binding.edtMedicamentos.getText().toString().trim();
-        snapProblemaResp   = binding.edtProblemaResp.getText().toString().trim();
-        snapEmergencia     = binding.edtEmergencia.getText().toString().trim();
-        snapCep            = binding.edtCEP.getText().toString().trim();
-        snapLogradouro     = binding.edtLogradouro.getText().toString().trim();
-        snapNumero         = binding.edtNumero.getText().toString().trim();
-        snapComplemento    = binding.edtComplemento.getText().toString().trim();
-        snapBairro         = binding.edtBairro.getText().toString().trim();
-        snapCidade         = binding.edtCidade.getText().toString().trim();
-        snapUf             = binding.edtUF.getText().toString().trim();
-    }
-
-    private boolean houveAlteracao() {
-        return !eq(binding.edtNome.getText().toString().trim(),           snapNome)
-                || !eq(binding.edtTelefone.getText().toString().trim(),       snapTelefone)
-                || !eq(binding.edtCPF.getText().toString().trim(),            snapCpf)
-                || !eq(binding.edtDataNascimento.getText().toString().trim(), snapDataNascimento)
-                || !eq(binding.spinnerSexo.getSelectedItem().toString(),      snapSexo)
-                || !eq(binding.edtMedicamentos.getText().toString().trim(),   snapMedicamentos)
-                || !eq(binding.edtProblemaResp.getText().toString().trim(),   snapProblemaResp)
-                || !eq(binding.edtEmergencia.getText().toString().trim(),     snapEmergencia)
-                || !eq(binding.edtCEP.getText().toString().trim(),            snapCep)
-                || !eq(binding.edtLogradouro.getText().toString().trim(),     snapLogradouro)
-                || !eq(binding.edtNumero.getText().toString().trim(),         snapNumero)
-                || !eq(binding.edtComplemento.getText().toString().trim(),    snapComplemento)
-                || !eq(binding.edtBairro.getText().toString().trim(),         snapBairro)
-                || !eq(binding.edtCidade.getText().toString().trim(),         snapCidade)
-                || !eq(binding.edtUF.getText().toString().trim(),             snapUf);
-    }
-
-    private boolean eq(String a, String b) { return Objects.equals(a, b); }
-
-    private void atualizarUI(DadosDetalhamentoCliente d) {
-        carregandoDados = true;
-
-        binding.edtNome.setText(safe(d.getNome()));
-        binding.txtEmail.setText(safe(d.getEmail()));
-        binding.edtTelefone.setText(safe(d.getTelefone()));
-
-        String cpfAtual = safe(d.getCpf());
-        binding.edtCPF.setText(cpfAtual);
-        if (!cpfAtual.isEmpty()) {
-            binding.edtCPF.setEnabled(false);
-            binding.edtCPF.setTextColor(0xFF8EADD4);
-        } else {
-            binding.edtCPF.setEnabled(true);
-            binding.edtCPF.setTextColor(getColor(android.R.color.white));
-        }
-
-        String dataBanco = safe(d.getDataNascimento());
-        if (dataBanco.contains("-")) {
-            try {
-                String[] p = dataBanco.split("-");
-                dataBanco = p[2] + "/" + p[1] + "/" + p[0];
-            } catch (Exception ignored) {}
-        }
-        binding.edtDataNascimento.setText(dataBanco);
-
-        binding.edtMedicamentos.setText(safe(d.getMedicamentos()));
-        binding.edtProblemaResp.setText(safe(d.getProblema_respiratorio()));
-        binding.edtEmergencia.setText(safe(d.getContatoEmergencia()));
-
-        String sexo = safe(d.getSexo());
-        String[] opcoesSexo = getResources().getStringArray(R.array.spinner_sexo);
-        for (int i = 0; i < opcoesSexo.length; i++) {
-            if (opcoesSexo[i].equalsIgnoreCase(sexo)) {
-                binding.spinnerSexo.setSelection(i);
-                break;
-            }
-        }
-
-        if (d.getEndereco() != null) {
-            binding.edtCEP.setText(safe(d.getEndereco().getCep()));
-            binding.edtLogradouro.setText(safe(d.getEndereco().getLogradouro()));
-            binding.edtNumero.setText(safe(d.getEndereco().getNumero()));
-            binding.edtComplemento.setText(safe(d.getEndereco().getComplemento()));
-            binding.edtBairro.setText(safe(d.getEndereco().getBairro()));
-            binding.edtCidade.setText(safe(d.getEndereco().getCidade()));
-            binding.edtUF.setText(safe(d.getEndereco().getUf()));
-        }
-
-        carregandoDados = false;
-    }
-
-    private void salvarAlteracoes() {
-        if (dadosAtuais == null) return;
-
-        if (!houveAlteracao()) {
-            Toast.makeText(this, "Nenhuma alteração detectada.", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        String cep         = nullIfEmpty(binding.edtCEP.getText().toString());
-        String logradouro  = nullIfEmpty(binding.edtLogradouro.getText().toString());
-        String bairro      = nullIfEmpty(binding.edtBairro.getText().toString());
-        String cidade      = nullIfEmpty(binding.edtCidade.getText().toString());
-        String uf          = nullIfEmpty(binding.edtUF.getText().toString());
-        String numero      = nullIfEmpty(binding.edtNumero.getText().toString());
-        String complemento = nullIfEmpty(binding.edtComplemento.getText().toString());
-
-        boolean algumPreenchido = cep != null || logradouro != null || bairro != null
-                || cidade != null || uf != null;
-        boolean todosObrigatoriosPreenchidos = cep != null && logradouro != null
-                && bairro != null && cidade != null && uf != null;
-
-        if (algumPreenchido && !todosObrigatoriosPreenchidos) {
-            Toast.makeText(this, "Preencha todos os campos obrigatórios do endereço",
-                    Toast.LENGTH_LONG).show();
-            return;
-        }
-
-        if (cep != null && !cep.matches("\\d{8}")) {
-            Toast.makeText(this, "CEP deve ter 8 dígitos sem traço", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        String dataExibida  = binding.edtDataNascimento.getText().toString().trim();
-        String dataFormatada = null;
-        if (!dataExibida.isEmpty()) {
-            String erroData = ValidadorDataNascimento.validar(dataExibida);
-            if (erroData != null) {
-                binding.edtDataNascimento.setError(erroData);
-                binding.edtDataNascimento.requestFocus();
-                Toast.makeText(this, erroData, Toast.LENGTH_SHORT).show();
-                return;
-            }
-            String[] p = dataExibida.split("/");
-            dataFormatada = p[2] + "-" + p[1] + "-" + p[0];
-        }
-
-        binding.btnSalvar.setEnabled(false);
-        binding.btnSalvar.setText("Salvando...");
-
-        String sexoSelecionado = binding.spinnerSexo.getSelectedItem().toString();
-
-        AtualizarRequest request = new AtualizarRequest();
-        request.nome                  = nullIfEmpty(binding.edtNome.getText().toString());
-        request.telefone              = nullIfEmpty(binding.edtTelefone.getText().toString());
-        request.sexo                  = nullIfEmpty(sexoSelecionado);
-        request.dataNascimento        = dataFormatada;
-        request.medicamentos          = nullIfEmpty(binding.edtMedicamentos.getText().toString());
-        request.contatoEmergencia     = nullIfEmpty(binding.edtEmergencia.getText().toString());
-        request.problema_respiratorio = nullIfEmpty(binding.edtProblemaResp.getText().toString());
-
-        String cpfAtual = safe(dadosAtuais.getCpf());
-        request.cpf = cpfAtual.isEmpty()
-                ? nullIfEmpty(binding.edtCPF.getText().toString())
-                : null;
-
-        if (algumPreenchido) {
-            Endereco end = new Endereco();
-            end.setCep(cep);
-            end.setLogradouro(logradouro);
-            end.setNumero(numero);
-            end.setComplemento(complemento);
-            end.setBairro(bairro);
-            end.setCidade(cidade);
-            end.setUf(uf);
-            request.endereco = end;
-        } else {
-            request.endereco = null;
-        }
-
-        api.atualizarPerfil(request).enqueue(new Callback<DadosDetalhamentoCliente>() {
-            @Override
-            public void onResponse(Call<DadosDetalhamentoCliente> call,
-                                   Response<DadosDetalhamentoCliente> response) {
-                binding.btnSalvar.setEnabled(true);
-                binding.btnSalvar.setText("Salvar Alterações");
-
-                if (response.isSuccessful() && response.body() != null) {
-                    dadosAtuais = response.body();
-                    atualizarUI(dadosAtuais);
-                    tirarSnapshot();
-                    Toast.makeText(InformacoesPessoaisActivity.this,
-                            "✓ Alterações salvas!", Toast.LENGTH_SHORT).show();
-                } else {
-                    Log.e("INFO_PESSOAIS", "Erro HTTP: " + response.code());
-                    Toast.makeText(InformacoesPessoaisActivity.this,
-                            ErroPadrao.mensagem(response, "Erro ao salvar alterações"), Toast.LENGTH_LONG).show();
-                }
-            }
-
-            @Override
-            public void onFailure(Call<DadosDetalhamentoCliente> call, Throwable t) {
-                binding.btnSalvar.setEnabled(true);
-                binding.btnSalvar.setText("Salvar Alterações");
-                Log.e("INFO_PESSOAIS", "Falha: " + t.getMessage());
-                Toast.makeText(InformacoesPessoaisActivity.this,
-                        "Falha na comunicação", Toast.LENGTH_SHORT).show();
-            }
-        });
-    }
-
-    private void buscarCep(String cep) {
-        ApiViaCep.getService().buscarCep(cep).enqueue(new Callback<ViaCepResponse>() {
-            @Override
-            public void onResponse(Call<ViaCepResponse> call, Response<ViaCepResponse> response) {
-                if (!response.isSuccessful() || response.body() == null) {
-                    Toast.makeText(InformacoesPessoaisActivity.this,
-                            "CEP inválido ou não encontrado", Toast.LENGTH_SHORT).show();
-                    limparCamposCep();
-                    return;
-                }
-                ViaCepResponse dados = response.body();
-                if (Boolean.TRUE.equals(dados.erro)) {
-                    Toast.makeText(InformacoesPessoaisActivity.this,
-                            "CEP não encontrado", Toast.LENGTH_SHORT).show();
-                    limparCamposCep();
-                    return;
-                }
-                binding.edtLogradouro.setText(dados.logradouro);
-                binding.edtBairro.setText(dados.bairro);
-                binding.edtCidade.setText(dados.localidade);
-                binding.edtUF.setText(dados.uf);
-                if (dados.complemento != null && !dados.complemento.isEmpty())
-                    binding.edtComplemento.setText(dados.complemento);
-                binding.edtNumero.requestFocus();
-            }
-
-            @Override
-            public void onFailure(Call<ViaCepResponse> call, Throwable t) {
-                Toast.makeText(InformacoesPessoaisActivity.this,
-                        "Erro ao buscar CEP.", Toast.LENGTH_SHORT).show();
-            }
-        });
-    }
-
-    private void limparCamposCep() {
-        binding.edtLogradouro.setText("");
-        binding.edtBairro.setText("");
-        binding.edtCidade.setText("");
-        binding.edtUF.setText("");
-        binding.edtNumero.setText("");
-        binding.edtComplemento.setText("");
-    }
-
-    private String nullIfEmpty(String s) {
-        if (s == null) return null;
-        String t = s.trim();
-        return t.isEmpty() ? null : t;
-    }
-
-    private String safe(String s) {
-        return (s == null || s.trim().isEmpty()) ? "" : s;
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        dadosAtuais = null;
-        binding = null;
-        api = null;
     }
 }

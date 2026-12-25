@@ -139,7 +139,6 @@ public class PerfilActivity extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         carregarFotoPerfil();
-        carregarDadosDoPerfil();
 
         binding.imgPerfil.setOnClickListener(v -> {
             getContentLauncher.launch("image/*");
@@ -188,6 +187,12 @@ public class PerfilActivity extends Fragment {
                     .show();
         });
 
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        carregarDadosDoPerfil(); // o nome pode ter mudado em Informações Pessoais
     }
 
     private void carregarDadosDoPerfil() {

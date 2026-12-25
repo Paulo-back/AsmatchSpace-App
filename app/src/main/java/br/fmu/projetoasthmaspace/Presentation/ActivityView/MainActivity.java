@@ -198,13 +198,12 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
             else if (id == R.id.navigation_educativo) mostrarFragment(fragEducativo);
             return true;
         });
-
-        carregarNomeUsuario();
     }
     @Override
     protected void onResume() {
         super.onResume();
         carregarFotoPerfilToolbar();
+        carregarNomeUsuario(); // pode ter mudado em Informações Pessoais
     }
 
 

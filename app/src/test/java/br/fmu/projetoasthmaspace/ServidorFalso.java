@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import br.fmu.projetoasthmaspace.Data.Service.Client.ApiService;
+import br.fmu.projetoasthmaspace.Data.Service.ViaCep.ApiServiceViaCep;
 import okhttp3.MediaType;
 import okhttp3.ResponseBody;
 import retrofit2.Call;
@@ -28,6 +29,9 @@ class ServidorFalso {
 
     final ApiService api = (ApiService) Proxy.newProxyInstance(ApiService.class.getClassLoader(),
             new Class<?>[]{ApiService.class}, (p, metodo, dados) -> chamada(metodo.getName(), dados));
+
+    final ApiServiceViaCep viaCep = (ApiServiceViaCep) Proxy.newProxyInstance(ApiServiceViaCep.class.getClassLoader(),
+            new Class<?>[]{ApiServiceViaCep.class}, (p, metodo, dados) -> chamada(metodo.getName(), dados));
 
     @SuppressWarnings("unchecked")
     private Object chamada(String nome, Object[] dados) {

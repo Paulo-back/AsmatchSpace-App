@@ -20,4 +20,7 @@
     <string name="aviso_notificacao_bloqueada">As notificações estão bloqueadas. Seus lembretes não vão aparecer.</string>
     <string name="aviso_alarme_impreciso">Seus lembretes podem atrasar neste aparelho.</string>
     <string name="aviso_ar_local_padrao">📍 Dados de São Paulo. Abra o app com a localização ativada para receber os da sua região.</string>
+    <!-- Informações Pessoais -->
+    <string name="perfil_falha_ao_carregar">Não foi possível carregar seus dados.</string>
+    <string name="tentar_de_novo">Tentar de novo</string>
 </resources>

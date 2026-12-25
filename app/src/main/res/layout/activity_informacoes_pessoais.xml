@@ -66,6 +66,37 @@
 
     </ScrollView>
 
+    <!-- Sem dados para mostrar -->
+    <LinearLayout
+        android:id="@+id/layoutFalha"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="260dp"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="20dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/perfil_falha_ao_carregar"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/btnTentarDeNovo"
+            android:layout_width="wrap_content"
+            android:layout_height="52dp"
+            android:layout_marginTop="16dp"
+            android:backgroundTint="#162040"
+            android:text="@string/tentar_de_novo"
+            android:textColor="#4FC3F7"
+            android:textStyle="bold" />
+
+    </LinearLayout>
+
     <!-- Formulário real — começa GONE -->
     <ScrollView
         android:id="@+id/scroll_formulario"

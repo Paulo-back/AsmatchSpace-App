@@ -29,7 +29,6 @@ import br.fmu.projetoasthmaspace.Presentation.ActivityView.NotificacoesActivity;
 import br.fmu.projetoasthmaspace.Presentation.ActivityView.LoginActivity;
 import br.fmu.projetoasthmaspace.Core.Session.UserServiceHelper;
 import br.fmu.projetoasthmaspace.Core.Session.UserSessionManager;
-import br.fmu.projetoasthmaspace.R;
 import br.fmu.projetoasthmaspace.databinding.FragmentPerfilBinding;
 
 import android.graphics.Bitmap;

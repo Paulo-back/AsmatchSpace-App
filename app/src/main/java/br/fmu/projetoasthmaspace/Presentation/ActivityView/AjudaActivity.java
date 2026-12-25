@@ -1,7 +1,6 @@
 package br.fmu.projetoasthmaspace.Presentation.ActivityView;
 
 import android.os.Bundle;
-import androidx.appcompat.app.AppCompatActivity;
 import br.fmu.projetoasthmaspace.databinding.ActivityAjudaBinding;
 
 public class AjudaActivity extends BaseActivity  {

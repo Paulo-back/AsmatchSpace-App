@@ -15,7 +15,6 @@ import br.fmu.projetoasthmaspace.Core.Session.UserSessionManager;
 import br.fmu.projetoasthmaspace.Core.Util.AlterarSenhaRequest;
 import br.fmu.projetoasthmaspace.Core.Util.RegraDeSenha;
 import br.fmu.projetoasthmaspace.Data.Service.Client.ApiClient;
-import br.fmu.projetoasthmaspace.Data.Service.Client.ApiService;
 import br.fmu.projetoasthmaspace.R;
 import br.fmu.projetoasthmaspace.exception.ErroPadrao;
 import retrofit2.Call;

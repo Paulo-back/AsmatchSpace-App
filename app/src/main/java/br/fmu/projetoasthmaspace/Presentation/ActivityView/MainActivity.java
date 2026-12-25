@@ -17,7 +17,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -33,10 +32,6 @@ import androidx.fragment.app.FragmentTransaction;
 
 import java.io.File;
 import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.List;
 
 import br.fmu.projetoasthmaspace.Core.Navegation.NavegacaoCallback;
 import br.fmu.projetoasthmaspace.Core.Session.UserServiceHelper;
@@ -79,25 +74,6 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
     private final ActivityResultLauncher<String> pedidoDeNotificacao = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(),
             liberada -> { if (liberada) pedirAlarmeExato(); });
-
-    // -------------------------------------------------------------------------
-    // Legado — lista estática usada em outras partes do app
-    // -------------------------------------------------------------------------
-    public static class Lembrete {
-        public String titulo;
-        public String horario;
-        public Date data;
-        public boolean concluida;
-
-        public Lembrete(String titulo, String horario, Date data) {
-            this.titulo   = titulo;
-            this.horario  = horario;
-            this.data     = data;
-            this.concluida = false;
-        }
-    }
-
-    public static List<Lembrete> listaDeLembretes = new ArrayList<>();
 
     // -------------------------------------------------------------------------
     // onCreate
@@ -158,8 +134,6 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
                 Log.w("MainActivity", "Sem conexão para validar token: " + t.getMessage());
             }
         });
-
-        if (listaDeLembretes.isEmpty()) preencherLembretesExemplo();
 
         // Adiciona todos os fragments de uma vez, escondendo os que não são o inicial
         FragmentManager fm = getSupportFragmentManager();
@@ -335,23 +309,6 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
                 }
             });
         }
-    }
-
-    private void preencherLembretesExemplo() {
-        Date hoje = new Date();
-        listaDeLembretes.add(new Lembrete("Usar Inalador Preventivo", "08:00", hoje));
-        listaDeLembretes.add(new Lembrete("Medir pico de fluxo",      "08:15", hoje));
-        listaDeLembretes.add(new Lembrete("Tomar antialérgico",        "12:00", hoje));
-        listaDeLembretes.add(new Lembrete("Usar Inalador Preventivo",  "20:00", hoje));
-
-        Calendar cal = Calendar.getInstance();
-        cal.add(Calendar.DAY_OF_YEAR, -1);
-        Date ontem = cal.getTime();
-
-        Lembrete l1 = new Lembrete("Tomar Comprimido",         "22:00", ontem); l1.concluida = true;
-        Lembrete l2 = new Lembrete("Usar Inalador de Alívio",  "15:30", ontem); l2.concluida = true;
-        listaDeLembretes.add(l1);
-        listaDeLembretes.add(l2);
     }
 
     private void redirecionarParaLogin() {

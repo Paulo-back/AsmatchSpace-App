@@ -4,15 +4,7 @@ import android.Manifest;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.graphics.BitmapShader;
-import android.graphics.Canvas;
-import android.graphics.Paint;
 import android.graphics.Rect;
-import android.graphics.Shader;
-import android.graphics.drawable.BitmapDrawable;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
@@ -30,9 +22,8 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
-import java.io.File;
-import java.io.InputStream;
 
+import br.fmu.projetoasthmaspace.Presentation.FotoDePerfil;
 import br.fmu.projetoasthmaspace.Core.Navegation.NavegacaoCallback;
 import br.fmu.projetoasthmaspace.Core.Session.UserServiceHelper;
 import br.fmu.projetoasthmaspace.Core.Domain.Cliente.DadosDetalhamentoCliente;
@@ -146,7 +137,7 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
         if (!ft.isEmpty()) ft.commit();
         getSupportFragmentManager().addOnBackStackChangedListener(() -> {
             if (getSupportFragmentManager().getBackStackEntryCount() == 0) {
-                carregarFotoPerfilToolbar();
+                FotoDePerfil.mostrar(binding.toolbarPerfilIcon);
             }
         });
 
@@ -180,34 +171,10 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
     @Override
     protected void onResume() {
         super.onResume();
-        carregarFotoPerfilToolbar();
+        FotoDePerfil.mostrar(binding.toolbarPerfilIcon);
         carregarNomeUsuario(); // pode ter mudado em Informações Pessoais
     }
 
-
-    private void carregarFotoPerfilToolbar() {
-        String path = new UserSessionManager(this).getFotoPath();
-        if (path == null) return;
-
-        File arquivo = new File(path);
-        if (!arquivo.exists()) return;
-
-        try {
-            InputStream is = getContentResolver().openInputStream(Uri.fromFile(arquivo));
-            Bitmap original = BitmapFactory.decodeStream(is);
-
-            // Remove o tint corretamente (ImageViewCompat em vez de setColorFilter)
-            androidx.core.widget.ImageViewCompat.setImageTintList(
-                    binding.toolbarPerfilIcon, null
-            );
-
-            binding.toolbarPerfilIcon.setImageDrawable(
-                    new BitmapDrawable(getResources(), recortarCirculo(original))
-            );
-        } catch (Exception e) {
-            Log.e("MainActivity", "Erro ao carregar foto toolbar: " + e.getMessage());
-        }
-    }
 
     // Chamado quando o app já está aberto e chega uma nova notificação
     @Override
@@ -224,20 +191,6 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
             startActivity(new Intent(this, NotificacoesActivity.class));
         }
     }
-
-    private Bitmap recortarCirculo(Bitmap bitmap) {
-        int tamanho = Math.min(bitmap.getWidth(), bitmap.getHeight());
-        Bitmap saida = Bitmap.createBitmap(tamanho, tamanho, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(saida);
-        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        paint.setShader(new BitmapShader(
-                Bitmap.createScaledBitmap(bitmap, tamanho, tamanho, true),
-                Shader.TileMode.CLAMP, Shader.TileMode.CLAMP
-        ));
-        canvas.drawCircle(tamanho / 2f, tamanho / 2f, tamanho / 2f, paint);
-        return saida;
-    }
-
 
     // -------------------------------------------------------------------------
     // Navegação

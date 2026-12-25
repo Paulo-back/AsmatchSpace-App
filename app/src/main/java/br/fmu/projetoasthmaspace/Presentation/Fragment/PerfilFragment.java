@@ -21,6 +21,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 
+import br.fmu.projetoasthmaspace.Presentation.FotoDePerfil;
 import br.fmu.projetoasthmaspace.Core.Navegation.NavegacaoCallback;
 import br.fmu.projetoasthmaspace.Presentation.ActivityView.InformacoesPessoaisActivity;
 import br.fmu.projetoasthmaspace.Presentation.ActivityView.ConfiguracoesActivity;
@@ -33,11 +34,6 @@ import br.fmu.projetoasthmaspace.databinding.FragmentPerfilBinding;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.BitmapShader;
-import android.graphics.Canvas;
-import android.graphics.Paint;
-import android.graphics.Shader;
-import android.graphics.drawable.BitmapDrawable;
 
 public class PerfilFragment extends Fragment {
 
@@ -77,7 +73,7 @@ public class PerfilFragment extends Fragment {
             fos.close();
 
             new UserSessionManager(requireContext()).saveFotoPath(arquivoFoto.getAbsolutePath());
-            exibirFotoCircular(Uri.fromFile(arquivoFoto));
+            FotoDePerfil.mostrar(binding.imgPerfil);
 
         } catch (Exception e) {
             Log.e("PERFIL", "Erro ao salvar foto: " + e.getMessage());
@@ -117,16 +113,6 @@ public class PerfilFragment extends Fragment {
         return Bitmap.createBitmap(bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), matrix, true);
     }
 
-    private void carregarFotoPerfil() {
-        String path = new UserSessionManager(requireContext()).getFotoPath();
-        if (path != null) {
-            File arquivo = new File(path);
-            if (arquivo.exists()) {
-                binding.imgPerfil.setImageURI(Uri.fromFile(arquivo));
-            }
-        }
-    }
-
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -142,7 +128,7 @@ public class PerfilFragment extends Fragment {
                               @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        carregarFotoPerfil();
+        FotoDePerfil.mostrar(binding.imgPerfil);
 
         binding.imgPerfil.setOnClickListener(v -> {
             getContentLauncher.launch("image/*");
@@ -227,29 +213,6 @@ public class PerfilFragment extends Fragment {
                     });
 
         }
-    }
-
-    private void exibirFotoCircular(Uri uri) {
-        try {
-            InputStream is = requireContext().getContentResolver().openInputStream(uri);
-            Bitmap original = BitmapFactory.decodeStream(is);
-            binding.imgPerfil.setImageDrawable(new BitmapDrawable(getResources(), recortarCirculo(original)));
-        } catch (Exception e) {
-            Log.e("PERFIL", "Erro ao exibir foto circular: " + e.getMessage());
-        }
-    }
-
-    private Bitmap recortarCirculo(Bitmap bitmap) {
-        int tamanho = Math.min(bitmap.getWidth(), bitmap.getHeight());
-        Bitmap saida = Bitmap.createBitmap(tamanho, tamanho, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(saida);
-        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        paint.setShader(new BitmapShader(
-                Bitmap.createScaledBitmap(bitmap, tamanho, tamanho, true),
-                Shader.TileMode.CLAMP, Shader.TileMode.CLAMP
-        ));
-        canvas.drawCircle(tamanho / 2f, tamanho / 2f, tamanho / 2f, paint);
-        return saida;
     }
 
     @Override

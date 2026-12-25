@@ -1,17 +1,8 @@
 package br.fmu.projetoasthmaspace.Presentation.ActivityView;
 
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.graphics.BitmapShader;
-import android.graphics.Canvas;
-import android.graphics.Paint;
-import android.graphics.Shader;
-import android.graphics.drawable.BitmapDrawable;
-import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.util.Log;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.EditText;
@@ -21,12 +12,10 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.facebook.shimmer.ShimmerFrameLayout;
 
-import java.io.File;
-import java.io.InputStream;
 import java.util.EnumMap;
 import java.util.Map;
 
-import br.fmu.projetoasthmaspace.Core.Session.UserSessionManager;
+import br.fmu.projetoasthmaspace.Presentation.FotoDePerfil;
 import br.fmu.projetoasthmaspace.Presentation.AoMudarTexto;
 import br.fmu.projetoasthmaspace.Presentation.ViewModel.AvisoDeCampo;
 import br.fmu.projetoasthmaspace.Presentation.ViewModel.CampoPerfil;
@@ -57,7 +46,7 @@ public class InformacoesPessoaisActivity extends BaseActivity {
         viewModel = new ViewModelProvider(this, new InformacoesPessoaisViewModel.Fabrica(this))
                 .get(InformacoesPessoaisViewModel.class);
 
-        carregarFotoPerfil();
+        FotoDePerfil.mostrar(binding.imgPerfil);
         configurarMascaraData();
         configurarTextos();
         configurarSexo();
@@ -180,36 +169,5 @@ public class InformacoesPessoaisActivity extends BaseActivity {
                 isUpdating = false;
             }
         });
-    }
-
-    private void carregarFotoPerfil() {
-        String path = new UserSessionManager(this).getFotoPath();
-        if (path == null) return;
-
-        File arquivo = new File(path);
-        if (!arquivo.exists()) return;
-
-        try {
-            InputStream is = getContentResolver().openInputStream(Uri.fromFile(arquivo));
-            Bitmap original = BitmapFactory.decodeStream(is);
-            binding.imgPerfil.setImageDrawable(
-                    new BitmapDrawable(getResources(), recortarCirculo(original))
-            );
-        } catch (Exception e) {
-            Log.e("INFO_PESSOAIS", "Erro ao carregar foto: " + e.getMessage());
-        }
-    }
-
-    private Bitmap recortarCirculo(Bitmap bitmap) {
-        int tamanho = Math.min(bitmap.getWidth(), bitmap.getHeight());
-        Bitmap saida = Bitmap.createBitmap(tamanho, tamanho, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(saida);
-        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        paint.setShader(new BitmapShader(
-                Bitmap.createScaledBitmap(bitmap, tamanho, tamanho, true),
-                Shader.TileMode.CLAMP, Shader.TileMode.CLAMP
-        ));
-        canvas.drawCircle(tamanho / 2f, tamanho / 2f, tamanho / 2f, paint);
-        return saida;
     }
 }

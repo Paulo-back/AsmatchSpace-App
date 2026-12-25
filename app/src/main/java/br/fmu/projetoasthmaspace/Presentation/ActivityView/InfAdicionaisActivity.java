@@ -126,10 +126,6 @@ public class InfAdicionaisActivity extends BaseActivity  {
                 binding.editTextCidade.setText(dados.localidade);
                 binding.editTextEstado.setText(dados.uf);
 
-                if (dados.complemento != null && !dados.complemento.isEmpty()) {
-                    binding.editTextComplemento.setText(dados.complemento);
-                }
-
                 binding.editTextNumero.requestFocus();
             }
 

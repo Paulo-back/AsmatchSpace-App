@@ -258,7 +258,7 @@ public class InformacoesPessoaisViewModelTest {
         assertEquals(0, servidor.abertos(SALVAR));
 
         servidor.responder(CEP, endereco("{'logradouro':'Avenida Paulista','bairro':'Bela Vista',"
-                + "'localidade':'São Paulo','uf':'SP','complemento':''}"));
+                + "'localidade':'São Paulo','uf':'SP','complemento':'de 612 a 1510 - lado par'}"));
         assertEquals("Avenida Paulista", campo(CampoPerfil.LOGRADOURO));
         assertEquals("apto 1", campo(CampoPerfil.COMPLEMENTO));
         assertEquals(CampoPerfil.NUMERO, vm.aviso().getValue().campo);

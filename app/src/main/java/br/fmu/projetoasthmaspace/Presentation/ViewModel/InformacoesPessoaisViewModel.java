@@ -126,9 +126,6 @@ public class InformacoesPessoaisViewModel extends ViewModel {
                 atual.put(CampoPerfil.BAIRRO, texto(endereco.bairro));
                 atual.put(CampoPerfil.CIDADE, texto(endereco.localidade));
                 atual.put(CampoPerfil.UF, texto(endereco.uf));
-                if (!texto(endereco.complemento).isEmpty()) {
-                    atual.put(CampoPerfil.COMPLEMENTO, endereco.complemento);
-                }
                 publicar();
                 aviso.setValue(new AvisoDeCampo(CampoPerfil.NUMERO, null));
             }

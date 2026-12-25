@@ -41,6 +41,8 @@ public class LembretesActivity extends Fragment {
     private ActivityLembretesBinding binding;
     private LembretesViewModel viewModel;
 
+    private LembreteDialog janela;
+
     private ShimmerFrameLayout shimmerLayout;
     private boolean skeletonInflado = false;
 
@@ -61,8 +63,7 @@ public class LembretesActivity extends Fragment {
 
         binding.btnAtivarPermissao.setOnClickListener(v ->
                 ((MainActivity) requireActivity()).ativarPermissoesDeLembrete());
-        binding.fabNovoLembrete.setOnClickListener(v ->
-                LembreteDialog.abrir(requireContext(), null, viewModel::criar));
+        binding.fabNovoLembrete.setOnClickListener(v -> viewModel.abrirNovo());
         binding.fabEditarLembrete.setOnClickListener(v -> viewModel.alternarEdicao());
 
         binding.statHoje.getRoot().setOnClickListener(v -> viewModel.filtrar(Filtro.HOJE));
@@ -80,12 +81,6 @@ public class LembretesActivity extends Fragment {
             if (texto == null) return;
             Toast.makeText(getContext(), texto, Toast.LENGTH_LONG).show();
             viewModel.mensagemMostrada();
-        });
-        viewModel.edicao().observe(getViewLifecycleOwner(), template -> {
-            if (template == null) return;
-            viewModel.edicaoAberta();
-            LembreteDialog.abrir(requireContext(), template,
-                    dados -> viewModel.atualizar(template.id, dados));
         });
     }
 
@@ -128,6 +123,21 @@ public class LembretesActivity extends Fragment {
         }
         if (estado.carregando) mostrarSkeleton();
         else esconderSkeleton();
+        desenharJanela(estado);
+    }
+
+    private void desenharJanela(EstadoLembretes estado) {
+        if (!estado.janelaAberta) {
+            fecharJanela();
+            return;
+        }
+        if (janela == null) janela = new LembreteDialog(requireContext(), viewModel);
+        janela.mostrarEnvio(estado.salvando);
+    }
+
+    private void fecharJanela() {
+        if (janela != null) janela.fechar();
+        janela = null;
     }
 
     private void desenharResumo(EstadoLembretes estado) {
@@ -348,6 +358,7 @@ public class LembretesActivity extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        fecharJanela(); // o que foi digitado continua no ViewModel
         skeletonInflado = false; // a próxima view tem outro skeleton
         shimmerLayout = null;
         binding = null;

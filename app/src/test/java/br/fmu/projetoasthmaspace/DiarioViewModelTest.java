@@ -108,6 +108,18 @@ public class DiarioViewModelTest {
         return new EdicaoDeAnotacao(id, titulo, intensidade, "texto");
     }
 
+    private void preencherNova(String titulo, String intensidade, String descricao) {
+        vm.abrirNova();
+        vm.novaAnotacao().titulo = titulo;
+        vm.novaAnotacao().intensidade = intensidade;
+        vm.novaAnotacao().descricao = descricao;
+    }
+
+    private Long digitarESalvar(EdicaoDeAnotacao... anotacoes) {
+        for (EdicaoDeAnotacao a : anotacoes) vm.digitar(a);
+        return vm.salvarEdicao();
+    }
+
     // ── Lista ──
 
     @Test
@@ -169,8 +181,9 @@ public class DiarioViewModelTest {
     @Test
     public void registrarEnviaADataDeSaoPauloERecarrega() {
         abrir();
-        vm.registrar(NOITE, "Tosse", "Forte", "seca");
-        vm.registrar(NOITE, "Tosse", "Forte", "seca");
+        preencherNova("Tosse", "Forte", "seca");
+        vm.registrar();
+        vm.registrar();
         assertEquals(1, servidor.abertos(REGISTRAR));
         assertTrue(estado().registrando);
         DiarioRequest enviado = (DiarioRequest) servidor.dado(REGISTRAR);
@@ -181,19 +194,63 @@ public class DiarioViewModelTest {
         assertEquals("Sintoma registrado!", mensagem());
         assertTrue(estado().carregando);
         assertFalse(estado().registrando);
+        assertFalse(estado().novaAberta);
         assertEquals(1, servidor.abertos(LISTAR));
+    }
+
+    /** Ao girar, a tela nova desenha de novo o estado e lê o rascunho. */
+    @Test
+    public void novaAnotacaoContinuaAbertaComOQueFoiDigitado() {
+        abrir();
+        preencherNova("Tosse", "Forte", "seca");
+        vm.abrirNova(); // não começa outra por cima
+        assertTrue(estado().novaAberta);
+        assertEquals("Tosse", vm.novaAnotacao().titulo);
+
+        vm.descartarNova();
+        assertFalse(estado().novaAberta);
+        vm.abrirNova();
+        assertEquals("", vm.novaAnotacao().titulo);
+        assertNull(vm.novaAnotacao().intensidade);
+    }
+
+    @Test
+    public void novaAnotacaoIncompletaNaoEEnviada() {
+        abrir();
+        for (String[] c : new String[][]{{" ", "Forte", "seca"}, {"Tosse", null, "seca"}, {"Tosse", "Forte", ""}}) {
+            preencherNova(c[0], c[1], c[2]);
+            vm.registrar();
+            assertEquals("Preencha todos os campos e escolha a intensidade", mensagem());
+        }
+        assertEquals(0, servidor.abertos(REGISTRAR));
+    }
+
+    @Test
+    public void confirmacaoDaAnteriorNaoFechaAJanelaAbertaDepois() {
+        abrir();
+        preencherNova("Tosse", "Forte", "seca");
+        vm.registrar();
+        vm.descartarNova();
+        preencherNova("Chiado", "Leve", "noite");
+        servidor.responder(REGISTRAR, null);
+        assertTrue(estado().novaAberta);
+        assertEquals("Chiado", vm.novaAnotacao().titulo);
     }
 
     @Test
     public void registrarComFalhaNaoFechaAJanelaEPermiteRepetir() {
         abrir();
-        vm.registrar(NOITE, "Tosse", "Forte", "seca");
+        preencherNova("Tosse", "Forte", "seca");
+        vm.registrar();
         servidor.semRede(REGISTRAR);
         assertNull(vm.registrado().getValue());
+        assertTrue(estado().novaAberta);
         assertFalse(estado().registrando);
         assertEquals("Falha na conexão. O sintoma não foi confirmado, tente de novo.", mensagem());
 
-        vm.registrar(NOITE, "Tosse", "Forte", "seca");
+        agora += UMA_HORA; // a nova tentativa repete o horário, para o servidor não duplicar
+        vm.registrar();
+        assertEquals("23:30:00", ((DiarioRequest) servidor.dado(REGISTRAR)).horario);
         servidor.recusar(REGISTRAR, 400, "{\"mensagem\":\"Título longo demais\"}");
         assertEquals("Título longo demais", mensagem());
     }
@@ -202,7 +259,8 @@ public class DiarioViewModelTest {
     @Test
     public void falhaAoRecarregarMantemAListaAnterior() {
         abrir();
-        vm.registrar(NOITE, "Tosse", "Forte", "seca");
+        preencherNova("Tosse", "Forte", "seca");
+        vm.registrar();
         servidor.responder(REGISTRAR, null);
         servidor.semRede(LISTAR);
         assertEquals("54", hoje());
@@ -217,7 +275,7 @@ public class DiarioViewModelTest {
     public void edicaoEnviaSoOQueMudou() {
         abrir();
         vm.editar();
-        assertNull(vm.salvarEdicao(Arrays.asList(campos(5, "Tosse", "Leve"), campos(4, "Chiado", "Forte"))));
+        assertNull(digitarESalvar(campos(5, "Tosse", "Leve"), campos(4, "Chiado", "Forte")));
         assertEquals(1, servidor.abertos(ATUALIZAR));
         assertEquals(4L, servidor.dado(ATUALIZAR));
         assertTrue(estado().salvandoEdicao);
@@ -231,15 +289,14 @@ public class DiarioViewModelTest {
     public void falhaParcialContinuaEditandoERepeteSoOQueFaltou() {
         abrir();
         vm.editar();
-        List<EdicaoDeAnotacao> campos = Arrays.asList(campos(5, "A", "Leve"), campos(4, "B", "Leve"));
-        vm.salvarEdicao(campos);
+        digitarESalvar(campos(5, "A", "Leve"), campos(4, "B", "Leve"));
         servidor.responder(ATUALIZAR, registro(5, "2026-03-10", "A"));
         servidor.recusar(ATUALIZAR, 500, "");
         assertTrue(estado().editando);
         assertFalse(estado().salvandoEdicao);
         assertEquals("Não foi possível salvar a anotação (500)", mensagem());
 
-        vm.salvarEdicao(campos);
+        vm.salvarEdicao();
         assertEquals(1, servidor.abertos(ATUALIZAR));
         assertEquals(4L, servidor.dado(ATUALIZAR));
     }
@@ -248,7 +305,7 @@ public class DiarioViewModelTest {
     public void duasFalhasDizemQuantas() {
         abrir();
         vm.editar();
-        vm.salvarEdicao(Arrays.asList(campos(5, "A", "Leve"), campos(4, "B", "Leve")));
+        digitarESalvar(campos(5, "A", "Leve"), campos(4, "B", "Leve"));
         servidor.semRede(ATUALIZAR);
         servidor.semRede(ATUALIZAR);
         assertEquals("Não foi possível salvar 2 anotações. Tente de novo.", mensagem());
@@ -259,7 +316,7 @@ public class DiarioViewModelTest {
         abrir();
         vm.editar();
         assertEquals(Long.valueOf(4),
-                vm.salvarEdicao(Arrays.asList(campos(5, "A", "Leve"), campos(4, "", "Leve"))));
+                digitarESalvar(campos(5, "A", "Leve"), campos(4, "", "Leve")));
         assertEquals(0, servidor.abertos(ATUALIZAR));
         assertTrue(estado().editando);
     }
@@ -271,7 +328,7 @@ public class DiarioViewModelTest {
         vm.carregar();
         servidor.responder(LISTAR, pagina(true, antigo));
         vm.editar();
-        vm.salvarEdicao(Arrays.asList(campos(5, "Tosse seca", null)));
+        digitarESalvar(campos(5, "Tosse seca", null));
         assertEquals(1, servidor.abertos(ATUALIZAR));
         DiarioRequest enviado = (DiarioRequest) servidor.todos(ATUALIZAR)[1];
         assertNull(enviado.titulo);
@@ -285,9 +342,27 @@ public class DiarioViewModelTest {
         agora += UMA_HORA;
         vm.carregar();
         assertEquals("54", hoje());
-        vm.abandonarEdicao();
+        vm.salvarEdicao(); // sem mudanças, só sai da edição
         assertFalse(estado().editando);
         assertEquals("", hoje());
+    }
+
+    @Test
+    public void edicaoGuardaOQueFoiDigitadoAteSalvar() {
+        abrir();
+        DiarioResponse chiado = estado().hoje.get(1);
+        vm.editar();
+        vm.digitar(campos(4, " Chiado forte ", "Forte"));
+        assertTrue(estado().editando);
+        assertEquals(" Chiado forte ", vm.edicaoDe(chiado).titulo);
+        assertEquals("Forte", vm.edicaoDe(chiado).intensidade);
+        assertEquals("Tosse", vm.edicaoDe(estado().hoje.get(0)).titulo);
+
+        vm.salvarEdicao();
+        assertEquals("Chiado forte", ((DiarioRequest) servidor.todos(ATUALIZAR)[1]).titulo);
+        servidor.responder(ATUALIZAR, registro(4, "2026-03-10", "Chiado forte"));
+        vm.editar();
+        assertEquals("Chiado", vm.edicaoDe(chiado).titulo); // nada sobra da edição anterior
     }
 
     @Test

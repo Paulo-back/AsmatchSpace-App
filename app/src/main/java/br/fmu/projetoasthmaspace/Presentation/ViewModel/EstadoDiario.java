@@ -14,6 +14,8 @@ public final class EstadoDiario {
     public final boolean carregando;
     public final boolean editando;
     public final boolean salvandoEdicao;
+    /** Se a janela de nova anotação deve estar na tela. */
+    public final boolean novaAberta;
     public final boolean registrando;
     public final boolean baixandoPdf;
     /** Em meses. */
@@ -24,11 +26,12 @@ public final class EstadoDiario {
     /** Por data, na ordem do servidor: do dia mais recente para o mais antigo. */
     public final Map<String, List<DiarioResponse>> anteriores = new LinkedHashMap<>();
 
-    EstadoDiario(boolean carregando, boolean editando, boolean salvandoEdicao, boolean registrando,
+    EstadoDiario(boolean carregando, boolean editando, boolean salvandoEdicao, boolean novaAberta, boolean registrando,
                  boolean baixandoPdf, int periodo, String dia, List<DiarioResponse> registros) {
         this.carregando = carregando;
         this.editando = editando;
         this.salvandoEdicao = salvandoEdicao;
+        this.novaAberta = novaAberta;
         this.registrando = registrando;
         this.baixandoPdf = baixandoPdf;
         this.periodo = periodo;

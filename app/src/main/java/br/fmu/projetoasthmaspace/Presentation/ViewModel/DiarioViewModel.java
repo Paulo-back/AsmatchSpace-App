@@ -9,7 +9,6 @@ import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.function.LongSupplier;
 
@@ -47,10 +46,14 @@ public class DiarioViewModel extends ViewModel {
 
     /** O dia em edição, ou null fora dela: a virada do dia não pode apagar o que está sendo digitado. */
     private String diaEmEdicao;
+    /** O que já foi digitado em cada anotação, pelo id. */
+    private final Map<Long, EdicaoDeAnotacao> edicoes = new LinkedHashMap<>();
     private int salvando = 0;
     private int falhas = 0;
     private String motivoDaFalha;
 
+    /** A janela de nova anotação, ou null se estiver fechada. */
+    private RascunhoDeAnotacao nova;
     private boolean registrando = false;
     private boolean baixandoPdf = false;
 
@@ -72,7 +75,7 @@ public class DiarioViewModel extends ViewModel {
         return mensagem;
     }
 
-    /** O servidor confirmou a anotação nova; depois de fechar a janela, chamar {@link #registroVisto()}. */
+    /** O servidor confirmou a anotação nova; depois de mostrar a lista, chamar {@link #registroVisto()}. */
     public LiveData<Boolean> registrado() {
         return registrado;
     }
@@ -153,16 +156,39 @@ public class DiarioViewModel extends ViewModel {
 
     // ── Nova anotação ──
 
-    /** @param momento o da primeira tentativa: ao repetir, o servidor reconhece o mesmo registro */
-    public void registrar(long momento, String titulo, String intensidade, String descricao) {
-        if (registrando) return;
+    public void abrirNova() {
+        if (nova != null) return;
+        nova = new RascunhoDeAnotacao();
+        publicar();
+    }
+
+    /** O que está na janela de nova anotação, ou null se ela estiver fechada. */
+    public RascunhoDeAnotacao novaAnotacao() {
+        return nova;
+    }
+
+    public void descartarNova() {
+        nova = null;
+        publicar();
+    }
+
+    public void registrar() {
+        if (nova == null || registrando) return;
+        if (!nova.completo()) {
+            mensagem.setValue("Preencha todos os campos e escolha a intensidade");
+            return;
+        }
+        if (nova.momento == null) nova.momento = relogio.getAsLong();
+        RascunhoDeAnotacao enviada = nova;
         registrando = true;
         publicar();
-        repository.registrar(new DiarioRequest(DiarioParser.dataDe(momento), DiarioParser.horarioDe(momento),
-                titulo, intensidade, descricao), new Resultado<Void>() {
+        repository.registrar(new DiarioRequest(DiarioParser.dataDe(enviada.momento),
+                DiarioParser.horarioDe(enviada.momento), enviada.titulo.trim(), enviada.intensidade,
+                enviada.descricao.trim()), new Resultado<Void>() {
             @Override
             public void sucesso(Void nada) {
                 registrando = false;
+                if (nova == enviada) nova = null; // a pessoa pode ter cancelado e aberto outra
                 registrado.setValue(true);
                 mensagem.setValue("Sintoma registrado!");
                 recarregar();
@@ -185,11 +211,15 @@ public class DiarioViewModel extends ViewModel {
         publicar();
     }
 
-    /** A tela foi desfeita e, com ela, o que estava nos campos. */
-    public void abandonarEdicao() {
-        if (diaEmEdicao == null || salvando > 0) return;
-        diaEmEdicao = null;
-        publicar();
+    /** O que a pessoa já digitou nesta anotação, ou o que está gravado. */
+    public EdicaoDeAnotacao edicaoDe(DiarioResponse r) {
+        EdicaoDeAnotacao digitada = edicoes.get(r.getId());
+        return digitada != null ? digitada
+                : new EdicaoDeAnotacao(r.getId(), r.getTitulo(), r.getIntensidade(), r.getDescricao());
+    }
+
+    public void digitar(EdicaoDeAnotacao anotacao) {
+        if (diaEmEdicao != null) edicoes.put(anotacao.id, anotacao);
     }
 
     /**
@@ -197,11 +227,12 @@ public class DiarioViewModel extends ViewModel {
      *
      * @return o id da primeira anotação com campo vazio, e nesse caso nada é enviado, ou null
      */
-    public Long salvarEdicao(List<EdicaoDeAnotacao> anotacoes) {
+    public Long salvarEdicao() {
         if (diaEmEdicao == null || salvando > 0) return null;
 
         Map<Long, DiarioRequest> envios = new LinkedHashMap<>();
-        for (EdicaoDeAnotacao a : anotacoes) {
+        for (EdicaoDeAnotacao digitada : edicoes.values()) {
+            EdicaoDeAnotacao a = digitada.semSobras();
             DiarioResponse original = diario.buscar(a.id);
             if (original == null || !mudou(a, original)) continue;
             if (a.titulo.isEmpty() || a.descricao.isEmpty()) return a.id;
@@ -260,6 +291,7 @@ public class DiarioViewModel extends ViewModel {
 
     private void sairDaEdicao() {
         diaEmEdicao = null;
+        edicoes.clear();
         recarregar();
     }
 
@@ -319,7 +351,7 @@ public class DiarioViewModel extends ViewModel {
     }
 
     private void publicar() {
-        estado.setValue(new EstadoDiario(carregando(), diaEmEdicao != null, salvando > 0, registrando,
+        estado.setValue(new EstadoDiario(carregando(), diaEmEdicao != null, salvando > 0, nova != null, registrando,
                 baixandoPdf, periodo, diaEmEdicao != null ? diaEmEdicao : hoje(),
                 diario.desde(inicioDoPeriodo())));
     }

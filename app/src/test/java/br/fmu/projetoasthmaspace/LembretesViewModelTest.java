@@ -215,11 +215,28 @@ public class LembretesViewModelTest {
 
     @Test
     public void criarAgendaAvisaERecarrega() {
-        vm.criar(new LembreteTemplateRequest("Bombinha", "08:30:00", "2026-03-10"));
+        preencherNovo();
+        vm.salvar();
         servidor.responder("criarTemplate", template(7));
         conferirAlarmeDo7();
         assertEquals("Lembrete salvo!", vm.mensagem().getValue());
         assertEquals(1, servidor.abertos(LISTAR));
+    }
+
+    private void preencherNovo() {
+        vm.abrirNovo();
+        vm.rascunho().titulo = " Bombinha ";
+        vm.rascunho().horario = "08:30";
+    }
+
+    private LembreteTemplateRequest enviado() {
+        return (LembreteTemplateRequest) servidor.dado("criarTemplate");
+    }
+
+    private void recusa(String motivo) {
+        vm.salvar();
+        assertEquals(motivo, vm.mensagem().getValue());
+        assertEquals(0, servidor.abertos("criarTemplate"));
     }
 
     private void conferirAlarmeDo7() {
@@ -230,7 +247,8 @@ public class LembretesViewModelTest {
 
     @Test
     public void mostraOMotivoDoServidorENaoAgenda() {
-        vm.criar(new LembreteTemplateRequest("Bombinha", "08:30:00", "2026-03-10"));
+        preencherNovo();
+        vm.salvar();
         servidor.recusar("criarTemplate", 400, "{\"mensagem\":\"Escolha outra data.\"}");
         assertEquals("Escolha outra data.", vm.mensagem().getValue());
         assertTrue(alarmes.agendados.isEmpty());
@@ -244,22 +262,133 @@ public class LembretesViewModelTest {
         vm.abrirEdicao(7);
         assertEquals(1, servidor.abertos(TEMPLATES));
         servidor.responder(TEMPLATES, Arrays.asList(template(6), template(7)));
-        assertEquals(Long.valueOf(7), vm.edicao().getValue().id);
-        vm.edicaoAberta();
-        assertNull(vm.edicao().getValue());
+        assertTrue(estado().janelaAberta && vm.rascunho().editando());
+        assertEquals("08:30", vm.rascunho().horario);
 
         LembreteTemplate confirmado = template(7);
         confirmado.dataInicio = "2026-03-20";
-        vm.atualizar(7, new LembreteTemplateRequest("X", "08:30:00", "2026-03-10"));
+        vm.rascunho().titulo = "X";
+        vm.salvar();
+        assertEquals(7L, servidor.dado("atualizarTemplate"));
         servidor.responder("atualizarTemplate", confirmado);
         assertEquals("2026-03-20", alarmes.agendados.get(7L).data);
+        assertFalse(estado().janelaAberta);
+        assertEquals("Lembrete atualizado!", vm.mensagem().getValue());
+    }
+
+    // ── Janela ──
+
+    /** Ao girar, a tela nova desenha de novo o estado e lê o rascunho. */
+    @Test
+    public void janelaContinuaAbertaComOQueFoiEscolhido() {
+        preencherNovo();
+        vm.abrirNovo(); // não começa outro por cima
+        assertTrue(estado().janelaAberta);
+        assertEquals("08:30", vm.rascunho().horario);
+
+        vm.abrirEdicao(7);
+        servidor.responder(TEMPLATES, Arrays.asList(template(7)));
+        assertFalse(vm.rascunho().editando());
+
+        vm.descartar();
+        assertFalse(estado().janelaAberta);
+        vm.abrirNovo();
+        assertNull(vm.rascunho().horario);
+    }
+
+    @Test
+    public void falhaMantemAJanelaEToqueDuploEnviaUmaVez() {
+        preencherNovo();
+        vm.salvar();
+        vm.salvar();
+        assertEquals(1, servidor.abertos("criarTemplate"));
+        assertTrue(estado().salvando);
+        servidor.semRede("criarTemplate");
+        assertTrue(estado().janelaAberta);
+        assertFalse(estado().salvando);
+        assertTrue(vm.mensagem().getValue().contains("confira a lista"));
+
+        vm.salvar();
+        servidor.responder("criarTemplate", template(7));
+        assertFalse(estado().janelaAberta);
+    }
+
+    @Test
+    public void confirmacaoDoAnteriorNaoFechaAJanelaAbertaDepois() {
+        preencherNovo();
+        vm.salvar();
+        vm.descartar();
+        vm.abrirNovo();
+        vm.rascunho().titulo = "Outro";
+        servidor.responder("criarTemplate", template(7));
+        assertEquals("Outro", vm.rascunho().titulo);
+    }
+
+    @Test
+    public void confereOsCamposAntesDeEnviar() {
+        vm.abrirNovo();
+        recusa("Informe o título.");
+        vm.rascunho().titulo = "Bombinha";
+        recusa("Selecione o horário.");
+        vm.rascunho().horario = "08:30";
+        vm.rascunho().recorrencia = "SEMANAL";
+        recusa("Selecione ao menos um dia.");
+        vm.rascunho().dias.addAll(Arrays.asList(5, 1, 3));
+        vm.rascunho().dataFim = "2026-03-09";
+        recusa("A data final não pode ser antes do início.");
+        vm.rascunho().dataFim = "2026-03-10";
+        vm.salvar();
+        assertEquals("1,3,5", enviado().diasSemana);
+        assertEquals("2026-03-10", enviado().dataFim);
+    }
+
+    @Test
+    public void semRepeticaoNaoEnviaDiasNemDataFinal() {
+        preencherNovo();
+        vm.rascunho().dias.add(2);
+        vm.rascunho().dataFim = "2026-03-01";
+        vm.salvar();
+        assertEquals("Bombinha", enviado().titulo);
+        assertEquals("08:30:00", enviado().horario);
+        assertEquals("2026-03-10", enviado().dataInicio); // não escolhida: começa hoje
+        assertEquals("NENHUMA", enviado().tipoRecorrencia);
+        assertNull(enviado().dataFim);
+        assertNull(enviado().diasSemana);
+        assertNull(enviado().removerDataFim);
+    }
+
+    private LembreteTemplateRequest editar(LembreteTemplate t, String novaDataFim) {
+        vm.abrirEdicao(t.id);
+        servidor.responder(TEMPLATES, Arrays.asList(t));
+        vm.rascunho().titulo = "X";
+        vm.rascunho().dataFim = novaDataFim;
+        vm.salvar();
+        return (LembreteTemplateRequest) servidor.todos("atualizarTemplate")[1];
+    }
+
+    @Test
+    public void apagarADataFinalEPedidoAoServidor() {
+        LembreteTemplate t = template(7);
+        t.tipoRecorrencia = "SEMANAL";
+        t.diasSemana = "2,7";
+        t.dataFim = "2026-04-01";
+        LembreteTemplateRequest pedido = editar(t, null);
+        assertEquals(Boolean.TRUE, pedido.removerDataFim);
+        assertEquals("2,7", pedido.diasSemana);
+    }
+
+    @Test
+    public void lembreteAntigoComDatasErradasAindaPodeSerEditado() {
+        LembreteTemplate t = template(7);
+        t.dataFim = "2026-03-01";
+        assertEquals("X", editar(t, "2026-03-01").titulo);
     }
 
     @Test
     public void editarLembreteQueNaoExisteMaisAvisa() {
         vm.abrirEdicao(7);
         servidor.responder(TEMPLATES, Arrays.asList(template(6)));
-        assertNull(vm.edicao().getValue());
+        assertNull(vm.rascunho());
         assertEquals("Não foi possível abrir o lembrete.", vm.mensagem().getValue());
     }
 
@@ -330,7 +459,8 @@ public class LembretesViewModelTest {
 
     @Test
     public void respostaDepoisDeSairDaContaNaoCriaAlarme() {
-        vm.criar(new LembreteTemplateRequest("Bombinha", "08:30:00", "2026-03-10"));
+        preencherNovo();
+        vm.salvar();
         abrirCom(tresDias());
         for (String depois : new String[]{null, "bia"}) {
             token = depois;

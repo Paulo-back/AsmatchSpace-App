@@ -16,7 +16,6 @@ import java.util.function.Supplier;
 
 import br.fmu.projetoasthmaspace.Core.Domain.Lembretes.LembreteInstancia;
 import br.fmu.projetoasthmaspace.Core.Domain.Lembretes.LembreteTemplate;
-import br.fmu.projetoasthmaspace.Core.Domain.Lembretes.LembreteTemplateRequest;
 import br.fmu.projetoasthmaspace.Core.Util.DataLembrete;
 import br.fmu.projetoasthmaspace.Data.Repository.LembreteRepository;
 import br.fmu.projetoasthmaspace.Data.Repository.Resultado;
@@ -30,13 +29,15 @@ public class LembretesViewModel extends ViewModel {
 
     private final MutableLiveData<EstadoLembretes> estado = new MutableLiveData<>();
     private final MutableLiveData<String> mensagem = new MutableLiveData<>();
-    private final MutableLiveData<LembreteTemplate> edicao = new MutableLiveData<>();
 
     private List<LembreteInstancia> lembretes = new ArrayList<>();
     private final Set<String> diasAbertos = new HashSet<>();
     private Filtro filtro = Filtro.TODOS;
     private boolean editando = false;
     private boolean abrindoEdicao = false;
+    /** A janela de lembrete, ou null se estiver fechada. */
+    private RascunhoDeLembrete rascunho;
+    private boolean salvando = false;
 
     private boolean carregando = false;
     private boolean carregado = false;
@@ -62,17 +63,8 @@ public class LembretesViewModel extends ViewModel {
         return mensagem;
     }
 
-    /** Lembrete a abrir para edição; depois de abrir, chamar {@link #edicaoAberta()}. */
-    public LiveData<LembreteTemplate> edicao() {
-        return edicao;
-    }
-
     public void mensagemMostrada() {
         mensagem.setValue(null);
-    }
-
-    public void edicaoAberta() {
-        edicao.setValue(null);
     }
 
     // ── Lista ──
@@ -138,7 +130,16 @@ public class LembretesViewModel extends ViewModel {
         return true;
     }
 
-    // ── Ações ──
+    // ── Janela de lembrete ──
+
+    /** O que está na janela, ou null se ela estiver fechada. */
+    public RascunhoDeLembrete rascunho() {
+        return rascunho;
+    }
+
+    public void abrirNovo() {
+        abrir(new RascunhoDeLembrete());
+    }
 
     public void abrirEdicao(long templateId) {
         if (abrindoEdicao) return;
@@ -147,7 +148,7 @@ public class LembretesViewModel extends ViewModel {
             @Override
             public void sucesso(LembreteTemplate template) {
                 abrindoEdicao = false;
-                edicao.setValue(template);
+                abrir(new RascunhoDeLembrete(template));
             }
 
             @Override
@@ -158,13 +159,51 @@ public class LembretesViewModel extends ViewModel {
         });
     }
 
-    public void criar(LembreteTemplateRequest dados) {
-        repository.criar(dados, avisarERecarregar("Lembrete salvo!"));
+    /** Uma janela já aberta não perde o que foi digitado. */
+    private void abrir(RascunhoDeLembrete novo) {
+        if (rascunho != null) return;
+        rascunho = novo;
+        publicar();
     }
 
-    public void atualizar(long templateId, LembreteTemplateRequest dados) {
-        repository.atualizar(templateId, dados, avisarERecarregar("Lembrete atualizado!"));
+    public void descartar() {
+        rascunho = null;
+        publicar();
     }
+
+    /** A janela só fecha quando o servidor confirmar. */
+    public void salvar() {
+        if (rascunho == null || salvando) return;
+        String erro = rascunho.erro(hoje.get());
+        if (erro != null) {
+            mensagem.setValue(erro);
+            return;
+        }
+        RascunhoDeLembrete enviado = rascunho;
+        salvando = true;
+        publicar();
+
+        Resultado<LembreteTemplate> resultado = new Resultado<LembreteTemplate>() {
+            @Override
+            public void sucesso(LembreteTemplate salvo) {
+                salvando = false;
+                if (rascunho == enviado) rascunho = null; // a pessoa pode ter cancelado e aberto outra
+                mensagem.setValue(enviado.editando() ? "Lembrete atualizado!" : "Lembrete salvo!");
+                recarregar();
+            }
+
+            @Override
+            public void erro(String texto) {
+                salvando = false;
+                publicar();
+                mensagem.setValue(texto);
+            }
+        };
+        if (enviado.editando()) repository.atualizar(enviado.id(), enviado.pedido(hoje.get()), resultado);
+        else repository.criar(enviado.pedido(hoje.get()), resultado);
+    }
+
+    // ── Ações ──
 
     public void excluir(long templateId) {
         repository.excluir(templateId, avisarERecarregar("Lembrete excluído!"));
@@ -222,7 +261,7 @@ public class LembretesViewModel extends ViewModel {
     }
 
     private void publicar() {
-        estado.setValue(new EstadoLembretes(carregando, carregado, editando, filtro, periodo,
+        estado.setValue(new EstadoLembretes(carregando, carregado, editando, rascunho != null, salvando, filtro, periodo,
                 lembretes, hoje.get()));
     }
 

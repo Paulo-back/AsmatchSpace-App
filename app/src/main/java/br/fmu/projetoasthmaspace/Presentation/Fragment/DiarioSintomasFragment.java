@@ -11,7 +11,6 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -24,7 +23,6 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.facebook.shimmer.ShimmerFrameLayout;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -33,6 +31,7 @@ import java.util.Set;
 import br.fmu.projetoasthmaspace.Core.Domain.Diario.DiarioParser;
 import br.fmu.projetoasthmaspace.Core.Domain.Diario.DiarioResponse;
 import br.fmu.projetoasthmaspace.Data.Repository.ArquivosPdf;
+import br.fmu.projetoasthmaspace.Presentation.AoMudarTexto;
 import br.fmu.projetoasthmaspace.Presentation.ViewModel.DiarioViewModel;
 import br.fmu.projetoasthmaspace.Presentation.ViewModel.EdicaoDeAnotacao;
 import br.fmu.projetoasthmaspace.Presentation.ViewModel.EstadoDiario;
@@ -74,7 +73,7 @@ public class DiarioSintomasFragment extends Fragment {
 
         configurarPeriodo();
         binding.btnBaixarPdf.setOnClickListener(v -> viewModel.baixarPdf());
-        binding.fabAdicionarSintoma.setOnClickListener(v -> abrirNovoSintoma());
+        binding.fabAdicionarSintoma.setOnClickListener(v -> viewModel.abrirNova());
         binding.fabEditarSintoma.setOnClickListener(v -> {
             if (camposNaTela) salvarEdicao();
             else viewModel.editar();
@@ -88,7 +87,6 @@ public class DiarioSintomasFragment extends Fragment {
         });
         viewModel.registrado().observe(getViewLifecycleOwner(), sim -> {
             if (sim == null) return;
-            if (novoSintoma != null && novoSintoma.enviou()) fecharNovoSintoma();
             binding.scrollDiario.scrollTo(0, 0);
             viewModel.registroVisto();
         });
@@ -164,7 +162,7 @@ public class DiarioSintomasFragment extends Fragment {
         binding.fabAdicionarSintoma.setVisibility(estado.editando ? View.GONE : View.VISIBLE);
         binding.btnBaixarPdf.setEnabled(!estado.baixandoPdf);
         binding.btnBaixarPdf.setText(estado.baixandoPdf ? "Baixando..." : "PDF");
-        if (novoSintoma != null) novoSintoma.mostrarEnvio(estado.registrando);
+        desenharNovaAnotacao(estado);
 
         if (estado.carregando) mostrarSkeleton();
         else esconderSkeleton();
@@ -204,9 +202,18 @@ public class DiarioSintomasFragment extends Fragment {
             if (editMode) {
                 EditText editTitulo    = itemView.findViewById(R.id.edit_titulo_sintoma);
                 EditText editDescricao = itemView.findViewById(R.id.edit_descricao_sintoma);
-                editTitulo.setText(resp.getTitulo());
-                marcarIntensidade(itemView, resp.getIntensidade());
-                editDescricao.setText(resp.getDescricao());
+                EdicaoDeAnotacao edicao = viewModel.edicaoDe(resp);
+                editTitulo.setText(edicao.titulo);
+                NovoSintomaDialog.marcarIntensidade(itemView, edicao.intensidade);
+                editDescricao.setText(edicao.descricao);
+
+                Runnable guardar = () -> viewModel.digitar(new EdicaoDeAnotacao(resp.getId(),
+                        editTitulo.getText().toString(), NovoSintomaDialog.intensidadeEscolhida(itemView),
+                        editDescricao.getText().toString()));
+                AoMudarTexto.em(editTitulo, texto -> guardar.run());
+                AoMudarTexto.em(editDescricao, texto -> guardar.run());
+                ((RadioGroup) itemView.findViewById(R.id.radio_group_intensidade))
+                        .setOnCheckedChangeListener((grupo, id) -> guardar.run());
                 itemView.findViewById(R.id.btn_excluir_anotacao)
                         .setOnClickListener(v -> confirmarExclusao(resp.getId()));
             } else {
@@ -273,14 +280,6 @@ public class DiarioSintomasFragment extends Fragment {
         alertDialog.show();
     }
 
-    private static void marcarIntensidade(View tela, String intensidade) {
-        RadioGroup grupo = tela.findViewById(R.id.radio_group_intensidade);
-        for (int i = 0; i < grupo.getChildCount(); i++) {
-            RadioButton opcao = (RadioButton) grupo.getChildAt(i);
-            if (opcao.getText().toString().equals(intensidade)) grupo.check(opcao.getId());
-        }
-    }
-
     private void mostrarSkeleton() {
         if (!skeletonInflado) {
             shimmerLayout = (ShimmerFrameLayout) binding.skeletonStub.inflate();
@@ -301,9 +300,13 @@ public class DiarioSintomasFragment extends Fragment {
 
     // ── Ações ─────────────────────────────────────────────────────────────────
 
-    private void abrirNovoSintoma() {
-        novoSintoma = new NovoSintomaDialog(requireContext(), viewModel::registrar);
-        novoSintoma.mostrarEnvio(viewModel.estado().getValue().registrando);
+    private void desenharNovaAnotacao(EstadoDiario estado) {
+        if (!estado.novaAberta) {
+            fecharNovoSintoma();
+            return;
+        }
+        if (novoSintoma == null) novoSintoma = new NovoSintomaDialog(requireContext(), viewModel);
+        novoSintoma.mostrarEnvio(estado.registrando);
     }
 
     private void fecharNovoSintoma() {
@@ -312,25 +315,14 @@ public class DiarioSintomasFragment extends Fragment {
     }
 
     private void salvarEdicao() {
-        List<EdicaoDeAnotacao> anotacoes = new ArrayList<>();
-        for (int i = 0; i < binding.containerAnotacoesHoje.getChildCount(); i++) {
-            View item = binding.containerAnotacoesHoje.getChildAt(i);
-            anotacoes.add(new EdicaoDeAnotacao((Long) item.getTag(),
-                    texto(item, R.id.edit_titulo_sintoma),
-                    NovoSintomaDialog.intensidadeEscolhida(item),
-                    texto(item, R.id.edit_descricao_sintoma)));
-        }
-        Long incompleta = viewModel.salvarEdicao(anotacoes);
+        Long incompleta = viewModel.salvarEdicao();
         if (incompleta == null) return;
 
         View item = binding.containerAnotacoesHoje.findViewWithTag(incompleta);
-        EditText vazio = item.findViewById(texto(item, R.id.edit_titulo_sintoma).isEmpty()
-                ? R.id.edit_titulo_sintoma : R.id.edit_descricao_sintoma);
+        EditText titulo = item.findViewById(R.id.edit_titulo_sintoma);
+        EditText vazio = titulo.getText().toString().trim().isEmpty()
+                ? titulo : item.findViewById(R.id.edit_descricao_sintoma);
         vazio.setError("Preencha este campo");
-    }
-
-    private static String texto(View item, int campo) {
-        return ((EditText) item.findViewById(campo)).getText().toString().trim();
     }
 
     private void confirmarExclusao(long id) {
@@ -362,7 +354,6 @@ public class DiarioSintomasFragment extends Fragment {
     public void onDestroyView() {
         super.onDestroyView();
         fecharNovoSintoma();
-        viewModel.abandonarEdicao();
         camposNaTela = false;
         skeletonInflado = false; // a próxima view tem outro skeleton
         shimmerLayout = null;

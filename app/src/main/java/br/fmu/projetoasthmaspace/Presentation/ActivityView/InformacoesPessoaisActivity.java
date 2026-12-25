@@ -27,6 +27,7 @@ import java.util.EnumMap;
 import java.util.Map;
 
 import br.fmu.projetoasthmaspace.Core.Session.UserSessionManager;
+import br.fmu.projetoasthmaspace.Presentation.AoMudarTexto;
 import br.fmu.projetoasthmaspace.Presentation.ViewModel.AvisoDeCampo;
 import br.fmu.projetoasthmaspace.Presentation.ViewModel.CampoPerfil;
 import br.fmu.projetoasthmaspace.Presentation.ViewModel.EstadoInformacoesPessoais;
@@ -98,15 +99,7 @@ public class InformacoesPessoaisActivity extends BaseActivity {
         textos.forEach((campo, texto) -> {
             // Quem lembra o que foi digitado é o ViewModel; restaurado à parte, o texto podia ser antigo
             texto.setSaveEnabled(false);
-            texto.addTextChangedListener(new TextWatcher() {
-                @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
-                @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
-                @Override
-                public void afterTextChanged(Editable s) {
-                    // A máscara da data pode ter trocado o texto depois deste aviso
-                    viewModel.digitar(campo, texto.getText().toString());
-                }
-            });
+            AoMudarTexto.em(texto, novo -> viewModel.digitar(campo, novo));
         });
     }
 

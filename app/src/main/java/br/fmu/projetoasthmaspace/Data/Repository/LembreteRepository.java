@@ -82,14 +82,17 @@ public class LembreteRepository {
     }
 
     public void criar(LembreteTemplateRequest dados, Resultado<LembreteTemplate> resultado) {
-        chamadas.fazer(api.criarTemplate(dados), true, "Erro ao salvar", criado -> {
+        // O servidor não reconhece um lembrete repetido: sem resposta, repetir às cegas pode duplicar
+        chamadas.fazer(api.criarTemplate(dados), true, "Erro ao salvar",
+                "Falha na conexão. O lembrete pode ter sido salvo: confira a lista antes de repetir.", criado -> {
             mudancas++;
             alarmes.agendar(criado);
         }, resultado);
     }
 
     public void atualizar(long templateId, LembreteTemplateRequest dados, Resultado<LembreteTemplate> resultado) {
-        chamadas.fazer(api.atualizarTemplate(templateId, dados), true, "Erro ao atualizar", salvo -> {
+        chamadas.fazer(api.atualizarTemplate(templateId, dados), true, "Erro ao atualizar",
+                "Falha na conexão. As alterações não foram confirmadas, tente de novo.", salvo -> {
             mudancas++;
             alarmes.cancelar(templateId);
             // O servidor pode ajustar a data inicial: o alarme segue o que ele confirmou

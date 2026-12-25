@@ -18,6 +18,9 @@ public final class EstadoLembretes {
     /** Falso até a primeira resposta do servidor: a lista vazia ainda não quer dizer "nenhum lembrete". */
     public final boolean carregado;
     public final boolean editando;
+    /** Se a janela de criar ou editar lembrete deve estar na tela. */
+    public final boolean janelaAberta;
+    public final boolean salvando;
     public final Filtro filtro;
     public final int periodo;
 
@@ -29,11 +32,13 @@ public final class EstadoLembretes {
     /** Lembretes do filtro atual por data (yyyy-MM-dd), da mais nova para a mais antiga. */
     public final SortedMap<String, List<LembreteInstancia>> dias;
 
-    EstadoLembretes(boolean carregando, boolean carregado, boolean editando, Filtro filtro, int periodo,
-                    List<LembreteInstancia> lembretes, String dataDeHoje) {
+    EstadoLembretes(boolean carregando, boolean carregado, boolean editando, boolean janelaAberta,
+                    boolean salvando, Filtro filtro, int periodo, List<LembreteInstancia> lembretes, String dataDeHoje) {
         this.carregando = carregando;
         this.carregado = carregado;
         this.editando = editando;
+        this.janelaAberta = janelaAberta;
+        this.salvando = salvando;
         this.filtro = filtro;
         this.periodo = periodo;
 

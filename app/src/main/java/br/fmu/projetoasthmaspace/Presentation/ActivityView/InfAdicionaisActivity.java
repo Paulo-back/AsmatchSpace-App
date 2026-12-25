@@ -6,7 +6,6 @@ import android.util.Log;
 import android.view.View;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 
 
 import java.util.ArrayList;
@@ -46,7 +45,7 @@ public class InfAdicionaisActivity extends BaseActivity  {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
+        ocuparTelaInteira();
         binding = ActivityInfAdicionaisBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 

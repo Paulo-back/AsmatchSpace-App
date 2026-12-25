@@ -18,4 +18,5 @@
     <color name="green_dark">#39D04B</color>
     <color name="label_color">#8EADD4</color>
     <color name="amarelo_aviso">#FFFFB74D</color>
+    <color name="destaque_menu_inferior">#FFE8DEF8</color>
 </resources>

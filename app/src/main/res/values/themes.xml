@@ -1,8 +1,13 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="Base.Theme.ProjetoAsthmaSpace" parent="Theme.Material3.DayNight.NoActionBar">
-    </style>
+    <!-- Sempre escuro: as telas têm fundo azul-escuro fixo, seja qual for o tema do celular -->
+    <style name="Base.Theme.ProjetoAsthmaSpace" parent="Theme.Material3.Dark.NoActionBar" />
 
     <style name="Theme.ProjetoAsthmaSpace" parent="Base.Theme.ProjetoAsthmaSpace" />
+
+    <!-- O menu inferior é branco; o destaque do tema escuro esconderia o ícone selecionado -->
+    <style name="DestaqueDoMenuInferior" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/destaque_menu_inferior</item>
+    </style>
 
     <!-- ADICIONAR ESTE ESTILO -->
     <style name="Theme.ProjetoAsthmaSpace.SplashScreen" parent="Theme.SplashScreen">

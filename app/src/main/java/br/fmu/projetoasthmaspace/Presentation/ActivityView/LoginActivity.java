@@ -7,7 +7,6 @@ import android.text.method.HideReturnsTransformationMethod;
 import android.text.method.PasswordTransformationMethod;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 
 import androidx.core.graphics.Insets;
 import androidx.core.splashscreen.SplashScreen;
@@ -48,7 +47,7 @@ public class LoginActivity extends BaseActivity {
             return;
         }
 
-        EdgeToEdge.enable(this);
+        ocuparTelaInteira();
         binding = ActivityLoginBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 

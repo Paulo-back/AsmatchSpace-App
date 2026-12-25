@@ -80,9 +80,11 @@
             android:paddingEnd="16dp"
             android:text="@string/pdf"
             android:textAllCaps="false"
-            android:textColor="@color/white"
+            android:textColor="@color/blue_navy"
             android:textSize="14sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            app:backgroundTint="@color/turquoise_light"
+            app:drawableTint="@color/blue_navy" />
     </LinearLayout>
 
     <TextView
@@ -215,7 +217,8 @@
         android:src="@drawable/ic_edit"
         app:backgroundTint="@color/turquoise_light"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:tint="@color/blue_navy" />
 
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fab_adicionar_sintoma"

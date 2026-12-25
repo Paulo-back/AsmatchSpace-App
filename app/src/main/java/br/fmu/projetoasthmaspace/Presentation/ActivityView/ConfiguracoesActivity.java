@@ -27,14 +27,12 @@ public class ConfiguracoesActivity extends BaseActivity  {
     private static final String PREFS_CONFIG      = "CONFIG";
     private static final String KEY_NOTIFICACOES  = "notificacoes_ativas";
     private static final String KEY_LEMBRETES     = "lembretes_ativos";
-    private static final String KEY_TEMA          = "tema_escuro";
 
     private SharedPreferences prefs;
     private UserSessionManager session;
 
     private TextView txtStatusNotif;
     private TextView txtStatusLembretes;
-    private TextView txtStatusTema;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,7 +49,6 @@ public class ConfiguracoesActivity extends BaseActivity  {
 
         setupNotificacoes();
         setupLembretes();
-//        setupTema();
         setupAlterarSenha();
         setupExcluirConta();
         setupSobreApp();
@@ -247,10 +244,5 @@ public class ConfiguracoesActivity extends BaseActivity  {
         boolean ativo = prefs.getBoolean(chave, true);
         txt.setText(ativo ? "Ativado" : "Desativado");
         txt.setTextColor(ativo ? 0xFF4FC3F7 : 0xFF5A7A9F);
-    }
-
-    private void atualizarStatusTema(boolean escuro) {
-        txtStatusTema.setText(escuro ? "Escuro" : "Claro");
-        txtStatusTema.setTextColor(escuro ? 0xFF4FC3F7 : 0xFF5A7A9F);
     }
 }

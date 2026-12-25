@@ -29,7 +29,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@android:color/transparent"
-            android:hint="@string/titulo_do_sintoma_dica"
+            android:hint="@string/titulo_do_sintoma_dica" android:textColorHint="@color/label_color"
             android:maxLength="255"
             android:textColor="@color/white"
             android:textSize="16sp"
@@ -45,7 +45,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:background="@android:color/transparent"
-            android:hint="@string/descricao"
+            android:hint="@string/descricao" android:textColorHint="@color/label_color"
             android:textColor="@color/white"
             android:textSize="14sp"
             android:inputType="textMultiLine" />

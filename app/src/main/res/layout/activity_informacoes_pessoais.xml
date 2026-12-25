@@ -141,7 +141,7 @@
                     android:padding="20dp">
 
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nome_completo" android:textColor="#8EADD4" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.08" />
-                    <EditText android:id="@+id/edtNome" android:layout_width="match_parent" android:layout_height="48dp" android:textColor="#FFFFFF" android:textSize="16sp" android:background="@null" android:paddingTop="8dp" android:paddingBottom="8dp" android:hint="@string/seu_nome" android:inputType="textPersonName" />
+                    <EditText android:id="@+id/edtNome" android:layout_width="match_parent" android:layout_height="48dp" android:textColor="#FFFFFF" android:textSize="16sp" android:background="@null" android:paddingTop="8dp" android:paddingBottom="8dp" android:hint="@string/seu_nome" android:textColorHint="@color/label_color" android:inputType="textPersonName" />
                     <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#1E3A5F" android:layout_marginBottom="16dp"/>
 
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/e_mail" android:textColor="#8EADD4" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.08" />
@@ -153,12 +153,12 @@
 
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/cpf" android:textColor="#8EADD4" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.08" />
                     <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:orientation="horizontal" android:gravity="center_vertical">
-                        <EditText android:id="@+id/edtCPF" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textColor="#FFFFFF" android:textSize="15sp" android:hint="@string/cpf_opcional" android:inputType="number" android:background="@android:color/transparent" />
+                        <EditText android:id="@+id/edtCPF" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textColor="#FFFFFF" android:textSize="15sp" android:hint="@string/cpf_opcional" android:textColorHint="@color/label_color" android:inputType="number" android:background="@android:color/transparent" />
                     </LinearLayout>
                     <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#1E3A5F" android:layout_marginBottom="16dp"/>
 
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/telefone" android:textColor="#8EADD4" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.08" />
-                    <EditText android:id="@+id/edtTelefone" android:layout_width="match_parent" android:layout_height="48dp" android:textColor="#FFFFFF" android:textSize="16sp" android:background="@null" android:paddingTop="8dp" android:paddingBottom="8dp" android:hint="@string/exemplo_telefone" android:inputType="phone" />
+                    <EditText android:id="@+id/edtTelefone" android:layout_width="match_parent" android:layout_height="48dp" android:textColor="#FFFFFF" android:textSize="16sp" android:background="@null" android:paddingTop="8dp" android:paddingBottom="8dp" android:hint="@string/exemplo_telefone" android:textColorHint="@color/label_color" android:inputType="phone" />
                     <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#1E3A5F" android:layout_marginBottom="16dp"/>
 
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:weightSum="2">
@@ -169,7 +169,7 @@
                         </LinearLayout>
                         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingLeft="10dp">
                             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/data_de_nascimento" android:textColor="#8EADD4" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.08" />
-                            <EditText android:id="@+id/edtDataNascimento" android:layout_width="match_parent" android:layout_height="48dp" android:textColor="#FFFFFF" android:textSize="16sp" android:background="@null" android:paddingTop="8dp" android:paddingBottom="8dp" android:hint="@string/exemplo_data" android:inputType="number" android:maxLength="10" />
+                            <EditText android:id="@+id/edtDataNascimento" android:layout_width="match_parent" android:layout_height="48dp" android:textColor="#FFFFFF" android:textSize="16sp" android:background="@null" android:paddingTop="8dp" android:paddingBottom="8dp" android:hint="@string/exemplo_data" android:textColorHint="@color/label_color" android:inputType="number" android:maxLength="10" />
                             <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#1E3A5F"/>
                         </LinearLayout>
                     </LinearLayout>
@@ -189,12 +189,12 @@
 
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/medicamentos" android:textColor="#8EADD4" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.08" />
-                    <EditText android:id="@+id/edtMedicamentos" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:textColor="#FFFFFF" android:textSize="15sp" android:background="@null" android:paddingTop="8dp" android:paddingBottom="8dp" android:hint="@string/exemplo_medicamentos" android:inputType="textMultiLine" android:maxLines="3" />
+                    <EditText android:id="@+id/edtMedicamentos" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:textColor="#FFFFFF" android:textSize="15sp" android:background="@null" android:paddingTop="8dp" android:paddingBottom="8dp" android:hint="@string/exemplo_medicamentos" android:textColorHint="@color/label_color" android:inputType="textMultiLine" android:maxLines="3" />
                     <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#1E3A5F" android:layout_marginBottom="16dp"/>
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/problema_respiratorio" android:textColor="#8EADD4" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.08" />
-                    <EditText android:id="@+id/edtProblemaResp" android:layout_width="match_parent" android:layout_height="48dp" android:textColor="#FFFFFF" android:textSize="16sp" android:background="@null" android:paddingTop="8dp" android:paddingBottom="8dp" android:hint="@string/exemplo_problema_respiratorio" android:inputType="textMultiLine" />
+                    <EditText android:id="@+id/edtProblemaResp" android:layout_width="match_parent" android:layout_height="48dp" android:textColor="#FFFFFF" android:textSize="16sp" android:background="@null" android:paddingTop="8dp" android:paddingBottom="8dp" android:hint="@string/exemplo_problema_respiratorio" android:textColorHint="@color/label_color" android:inputType="textMultiLine" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/contato_de_emergencia" android:textColor="#8EADD4" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.08" />
-                    <EditText android:id="@+id/edtEmergencia" android:layout_width="match_parent" android:layout_height="48dp" android:textColor="#FFFFFF" android:textSize="16sp" android:background="@null" android:paddingTop="8dp" android:paddingBottom="8dp" android:hint="@string/exemplo_telefone" android:inputType="phone" />
+                    <EditText android:id="@+id/edtEmergencia" android:layout_width="match_parent" android:layout_height="48dp" android:textColor="#FFFFFF" android:textSize="16sp" android:background="@null" android:paddingTop="8dp" android:paddingBottom="8dp" android:hint="@string/exemplo_telefone" android:textColorHint="@color/label_color" android:inputType="phone" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
@@ -210,36 +210,36 @@
 
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/cep_obrigatorio" android:textColor="#8EADD4" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.08" />
-                    <EditText android:id="@+id/edtCEP" android:layout_width="match_parent" android:layout_height="48dp" android:textColor="#FFFFFF" android:textSize="16sp" android:background="@null" android:paddingTop="8dp" android:paddingBottom="8dp" android:hint="@string/exemplo_cep" android:inputType="number" />
+                    <EditText android:id="@+id/edtCEP" android:layout_width="match_parent" android:layout_height="48dp" android:textColor="#FFFFFF" android:textSize="16sp" android:background="@null" android:paddingTop="8dp" android:paddingBottom="8dp" android:hint="@string/exemplo_cep" android:textColorHint="@color/label_color" android:inputType="number" />
                     <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#1E3A5F" android:layout_marginBottom="16dp"/>
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:weightSum="3">
                         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="2" android:orientation="vertical" android:paddingRight="8dp">
                             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/logradouro_obrigatorio" android:textColor="#8EADD4" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.08" />
-                            <EditText android:id="@+id/edtLogradouro" android:layout_width="match_parent" android:layout_height="48dp" android:textColor="#FFFFFF" android:textSize="15sp" android:background="@null" android:paddingTop="8dp" android:paddingBottom="8dp" android:hint="@string/exemplo_logradouro" />
+                            <EditText android:id="@+id/edtLogradouro" android:layout_width="match_parent" android:layout_height="48dp" android:textColor="#FFFFFF" android:textSize="15sp" android:background="@null" android:paddingTop="8dp" android:paddingBottom="8dp" android:hint="@string/exemplo_logradouro" android:textColorHint="@color/label_color" />
                             <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#1E3A5F"/>
                         </LinearLayout>
                         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingLeft="8dp">
                             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/numero" android:textColor="#8EADD4" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.08" />
-                            <EditText android:id="@+id/edtNumero" android:layout_width="match_parent" android:layout_height="48dp" android:textColor="#FFFFFF" android:textSize="15sp" android:background="@null" android:paddingTop="8dp" android:paddingBottom="8dp" android:hint="@string/exemplo_numero" android:inputType="number" />
+                            <EditText android:id="@+id/edtNumero" android:layout_width="match_parent" android:layout_height="48dp" android:textColor="#FFFFFF" android:textSize="15sp" android:background="@null" android:paddingTop="8dp" android:paddingBottom="8dp" android:hint="@string/exemplo_numero" android:textColorHint="@color/label_color" android:inputType="number" />
                             <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#1E3A5F"/>
                         </LinearLayout>
                     </LinearLayout>
                     <View android:layout_width="match_parent" android:layout_height="8dp"/>
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/complemento" android:textColor="#8EADD4" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.08" />
-                    <EditText android:id="@+id/edtComplemento" android:layout_width="match_parent" android:layout_height="48dp" android:textColor="#FFFFFF" android:textSize="16sp" android:background="@null" android:paddingTop="8dp" android:paddingBottom="8dp" android:hint="@string/exemplo_complemento" />
+                    <EditText android:id="@+id/edtComplemento" android:layout_width="match_parent" android:layout_height="48dp" android:textColor="#FFFFFF" android:textSize="16sp" android:background="@null" android:paddingTop="8dp" android:paddingBottom="8dp" android:hint="@string/exemplo_complemento" android:textColorHint="@color/label_color" />
                     <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#1E3A5F" android:layout_marginBottom="16dp"/>
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/bairro_obrigatorio" android:textColor="#8EADD4" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.08" />
-                    <EditText android:id="@+id/edtBairro" android:layout_width="match_parent" android:layout_height="48dp" android:textColor="#FFFFFF" android:textSize="16sp" android:background="@null" android:paddingTop="8dp" android:paddingBottom="8dp" android:hint="@string/bairro" />
+                    <EditText android:id="@+id/edtBairro" android:layout_width="match_parent" android:layout_height="48dp" android:textColor="#FFFFFF" android:textSize="16sp" android:background="@null" android:paddingTop="8dp" android:paddingBottom="8dp" android:hint="@string/bairro" android:textColorHint="@color/label_color" />
                     <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#1E3A5F" android:layout_marginBottom="16dp"/>
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:weightSum="3">
                         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="2" android:orientation="vertical" android:paddingRight="8dp">
                             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/cidade_obrigatorio" android:textColor="#8EADD4" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.08" />
-                            <EditText android:id="@+id/edtCidade" android:layout_width="match_parent" android:layout_height="48dp" android:textColor="#FFFFFF" android:textSize="15sp" android:background="@null" android:paddingTop="8dp" android:paddingBottom="8dp" android:hint="@string/cidade" />
+                            <EditText android:id="@+id/edtCidade" android:layout_width="match_parent" android:layout_height="48dp" android:textColor="#FFFFFF" android:textSize="15sp" android:background="@null" android:paddingTop="8dp" android:paddingBottom="8dp" android:hint="@string/cidade" android:textColorHint="@color/label_color" />
                             <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#1E3A5F"/>
                         </LinearLayout>
                         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingLeft="8dp">
                             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/uf_obrigatorio" android:textColor="#8EADD4" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.08" />
-                            <EditText android:id="@+id/edtUF" android:layout_width="match_parent" android:layout_height="48dp" android:textColor="#FFFFFF" android:textSize="15sp" android:background="@null" android:paddingTop="8dp" android:paddingBottom="8dp" android:hint="@string/exemplo_uf" android:inputType="textCapCharacters" android:maxLength="2" />
+                            <EditText android:id="@+id/edtUF" android:layout_width="match_parent" android:layout_height="48dp" android:textColor="#FFFFFF" android:textSize="15sp" android:background="@null" android:paddingTop="8dp" android:paddingBottom="8dp" android:hint="@string/exemplo_uf" android:textColorHint="@color/label_color" android:inputType="textCapCharacters" android:maxLength="2" />
                             <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#1E3A5F"/>
                         </LinearLayout>
                     </LinearLayout>

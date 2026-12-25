@@ -107,7 +107,6 @@
     <string name="recuperar_senha">Recuperar senha</string>
     <string name="recuperar_senha_orientacao">Informe o e-mail cadastrado para continuar.</string>
     <string name="e_mail">E-mail</string>
-    <string name="exemplo_email_login">yourname@email.com</string>
     <string name="voltar_ao_login">Voltar ao login</string>
     <string name="verifique_seu_e_mail">Verifique seu e-mail</string>
     <string name="recuperar_senha_codigo_enviado">Enviamos um código de 6 dígitos para o seu e-mail. Ele expira em 15 minutos.</string>
@@ -177,7 +176,7 @@
     <string name="login_apresentacao">O Asthma Space une tecnologia e empatia para prevenir crises e melhorar a vida de quem convive com doenças respiratórias.</string>
     <string name="email">Email</string>
     <string name="senha">Senha</string>
-    <string name="digite_sua_senha">Enter your password</string>
+    <string name="digite_sua_senha">Digite sua senha</string>
     <string name="esqueceu_a_senha">Esqueceu a senha?</string>
     <string name="entrar_botao">ENTRAR</string>
     <string name="login_termos">Ao clicar em qualquer um dos botões de inscrição, você concorda com os termos de serviço.</string>

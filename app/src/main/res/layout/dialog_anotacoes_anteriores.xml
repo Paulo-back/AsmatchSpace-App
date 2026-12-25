@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -17,7 +18,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Anotações de 23 de Julho"
+            tools:text="Anotações de 23 de Julho"
             android:textColor="@color/white"
             android:textSize="18sp"
             android:textStyle="bold"
@@ -27,7 +28,7 @@
             android:id="@+id/dialog_btn_fechar_anterior"
             android:layout_width="wrap_content"
             android:layout_height="40dp"
-            android:text="Fechar"
+            android:text="@string/fechar"
             android:backgroundTint="@color/turquoise_light"
             android:textColor="@color/blue_navy"/>
 

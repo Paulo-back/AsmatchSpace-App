@@ -26,14 +26,14 @@
             android:src="@drawable/ic_arrow_back"
             app:tint="#4FC3F7"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Voltar"
+            android:contentDescription="@string/voltar"
             android:padding="8dp" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Notificações"
+            android:text="@string/notificacoes"
             android:textColor="#FFFFFF"
             android:textSize="22sp"
             android:textStyle="bold"
@@ -45,7 +45,7 @@
             android:layout_height="36dp"
             android:src="@drawable/ic_check_all"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Marcar todas como lidas"
+            android:contentDescription="@string/marcar_todas_como_lidas"
             android:scaleType="fitCenter"
             android:padding="6dp" />
 
@@ -57,7 +57,7 @@
             android:src="@android:drawable/ic_menu_delete"
             android:backgroundTint="#162040"
             app:tint="#EF5350"
-            android:contentDescription="Excluir todas"
+            android:contentDescription="@string/excluir_todas"
             android:scaleType="fitCenter"
             android:padding="6dp" />
 
@@ -83,7 +83,7 @@
                 android:id="@+id/txtVazio"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Nenhuma notificação por enquanto."
+                android:text="@string/nenhuma_notificacao_por_enquanto"
                 android:textColor="#8EADD4"
                 android:textSize="15sp"
                 android:gravity="center"

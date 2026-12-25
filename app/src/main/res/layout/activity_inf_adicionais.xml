@@ -62,7 +62,7 @@
                 android:layout_marginStart="-15dp"
                 android:layout_marginTop="20dp"
                 android:background="@drawable/btn_voltar_background"
-                android:contentDescription="Voltar"
+                android:contentDescription="@string/voltar"
                 android:padding="12dp"
                 android:src="@drawable/ic_arrow_back"
                 app:layout_constraintStart_toStartOf="parent"
@@ -74,7 +74,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="30dp"
-                android:text="Informações Adicionais"
+                android:text="@string/informacoes_adicionais"
                 android:textAlignment="center"
                 android:textColor="@color/white"
                 android:textSize="27dp"
@@ -91,7 +91,7 @@
                 android:layout_marginTop="15dp"
                 android:paddingLeft="22dp"
                 android:paddingRight="22dp"
-                android:text="Medicamentos"
+                android:text="@string/medicamentos"
                 android:textColor="@color/white"
                 android:textSize="13dp"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -121,7 +121,7 @@
                 android:layout_marginTop="10dp"
                 android:paddingLeft="22dp"
                 android:paddingRight="22dp"
-                android:text="Problemas Respiratórios"
+                android:text="@string/problemas_respiratorios"
                 android:textColor="@color/white"
                 android:textSize="13dp"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -147,7 +147,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:buttonTint="@color/white"
-                    android:text="Asma"
+                    android:text="@string/asma"
                     android:textColor="@color/white"
                     android:textSize="12dp" />
 
@@ -156,7 +156,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:buttonTint="@color/white"
-                    android:text="Rinite"
+                    android:text="@string/rinite"
                     android:textColor="@color/white"
                     android:textSize="12dp" />
 
@@ -165,7 +165,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:buttonTint="@color/white"
-                    android:text="Bronquite"
+                    android:text="@string/bronquite"
                     android:textColor="@color/white"
                     android:textSize="12dp" />
 
@@ -174,7 +174,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:buttonTint="@color/white"
-                    android:text="DPOC"
+                    android:text="@string/dpoc"
                     android:textColor="@color/white"
                     android:textSize="12dp" />
 
@@ -183,7 +183,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:buttonTint="@color/white"
-                    android:text="Outros"
+                    android:text="@string/outros"
                     android:textColor="@color/white"
                     android:textSize="12dp" />
 
@@ -193,7 +193,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:background="@drawable/text_box"
-                    android:hint="Descreva o problema"
+                    android:hint="@string/descreva_o_problema"
                     android:inputType="text"
                     android:padding="6dp"
                     android:textColor="@color/white"
@@ -211,7 +211,7 @@
                 android:layout_marginTop="10dp"
                 android:paddingLeft="22dp"
                 android:paddingRight="22dp"
-                android:text="Contato de Emergência"
+                android:text="@string/contato_de_emergencia"
                 android:textColor="@color/white"
                 android:textSize="13dp"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -226,7 +226,7 @@
                 android:layout_marginTop="5dp"
                 android:background="@drawable/text_box"
                 android:ems="10"
-                android:hint="(00) 00000-0000"
+                android:hint="@string/exemplo_telefone"
                 android:inputType="phone"
                 android:padding="10dp"
                 android:textColorHint="@color/white"
@@ -243,7 +243,7 @@
                 android:layout_marginTop="15dp"
                 android:paddingLeft="35dp"
                 android:paddingRight="35dp"
-                android:text="Endereço"
+                android:text="@string/endereco"
                 android:textColor="@color/white"
                 android:textSize="26dp"
                 android:textStyle="bold"
@@ -274,7 +274,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:layout_marginRight="5dp"
-                        android:text="Logradouro"
+                        android:text="@string/logradouro"
                         android:textColor="@color/white"
                         android:textSize="13dp" />
 
@@ -301,7 +301,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="Número"
+                        android:text="@string/numero"
                         android:textColor="@color/white"
                         android:textSize="13dp" />
 
@@ -325,7 +325,7 @@
                 android:layout_marginTop="10dp"
                 android:paddingLeft="22dp"
                 android:paddingRight="22dp"
-                android:text="Complemento"
+                android:text="@string/complemento"
                 android:textColor="@color/white"
                 android:textSize="13dp"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -369,7 +369,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:layout_marginRight="5dp"
-                        android:text="CEP"
+                        android:text="@string/cep"
                         android:textColor="@color/white"
                         android:textSize="13dp" />
 
@@ -396,7 +396,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="Bairro"
+                        android:text="@string/bairro"
                         android:textColor="@color/white"
                         android:textSize="13dp" />
 
@@ -435,7 +435,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:layout_marginRight="5dp"
-                        android:text="Cidade"
+                        android:text="@string/cidade"
                         android:textColor="@color/white"
                         android:textSize="13dp" />
 
@@ -462,7 +462,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="Estado"
+                        android:text="@string/estado"
                         android:textColor="@color/white"
                         android:textSize="13dp" />
 
@@ -486,7 +486,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="15dp"
                 android:backgroundTint="@color/turquoise_light"
-                android:text="CONCLUIR"
+                android:text="@string/concluir_botao"
                 android:textColor="@color/blue_navy"
                 android:textSize="14dp"
                 android:textStyle="bold"

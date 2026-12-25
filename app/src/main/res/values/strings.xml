@@ -22,4 +22,262 @@
     <!-- Informações Pessoais -->
     <string name="perfil_falha_ao_carregar">Não foi possível carregar seus dados.</string>
     <string name="tentar_de_novo">Tentar de novo</string>
+
+    <!-- activity_ajuda -->
+    <string name="voltar">Voltar</string>
+    <string name="ajuda">Ajuda</string>
+    <string name="icone_pulmao">🫁</string>
+    <string name="ajuda_sobre_titulo">O que é o Asthma Space?</string>
+    <string name="ajuda_sobre_texto">O Asthma Space é um aplicativo criado para ajudar pacientes com asma a monitorar sua saúde, registrar sintomas e manter suas informações médicas organizadas em um só lugar.</string>
+    <string name="funcionalidades_secao">FUNCIONALIDADES</string>
+    <string name="icone_pessoa">👤</string>
+    <string name="informacoes_pessoais">Informações Pessoais</string>
+    <string name="ajuda_informacoes_pessoais_texto">Acesse e edite seus dados pessoais como nome, telefone, endereço, medicamentos em uso e contato de emergência. Mantenha sempre atualizado para facilitar o atendimento médico.</string>
+    <string name="icone_estetoscopio">🩺</string>
+    <string name="historico_de_sintomas">Histórico de Sintomas</string>
+    <string name="ajuda_historico_texto">Registre episódios de crise com data, horário e intensidade. Marque os sintomas presentes como tosse, falta de ar ou chiado. Esse histórico pode ser compartilhado com seu médico.</string>
+    <string name="icone_sino">🔔</string>
+    <string name="notificacoes">Notificações</string>
+    <string name="ajuda_notificacoes_texto">Receba alertas importantes como avisos de qualidade do ar, orientações médicas e comunicados do sistema. Fique sempre informado sobre condições que podem afetar sua respiração.</string>
+    <string name="icone_engrenagem">⚙️</string>
+    <string name="configuracoes">Configurações</string>
+    <string name="ajuda_configuracoes_texto">Personalize o aplicativo de acordo com suas preferências. Gerencie sua conta, altere senha e controle as permissões do app.</string>
+    <string name="emergencia_secao">EMERGÊNCIA</string>
+    <string name="icone_sirene">🚨</string>
+    <string name="ajuda_crise_titulo">Em caso de crise grave</string>
+    <string name="ajuda_crise_texto">Se sentir falta de ar intensa, lábios azulados ou dificuldade para falar, ligue imediatamente para o SAMU (192) ou vá ao pronto-socorro mais próximo. Não espere os sintomas piorarem.</string>
+    <string name="duvidas_frequentes_secao">DÚVIDAS FREQUENTES</string>
+    <string name="ajuda_senha_pergunta">Como altero minha senha?</string>
+    <string name="ajuda_senha_resposta">Acesse Configurações > Conta > Alterar senha e siga as instruções.</string>
+    <string name="ajuda_dados_pergunta">Meus dados são seguros?</string>
+    <string name="ajuda_dados_resposta">Sim. Todas as informações são transmitidas de forma criptografada e armazenadas com segurança. Apenas você tem acesso aos seus dados.</string>
+    <string name="ajuda_internet_pergunta">Preciso de internet para usar o app?</string>
+    <string name="ajuda_internet_resposta">Sim. O Asthma Space precisa de conexão com a internet para sincronizar seus dados com o servidor e exibir notificações atualizadas.</string>
+
+    <!-- activity_alterar_senha -->
+    <string name="alterar_senha">Alterar Senha</string>
+    <string name="alterar_senha_orientacao">Por segurança, confirme sua senha atual antes de definir uma nova.</string>
+    <string name="senha_atual_secao">SENHA ATUAL</string>
+    <string name="digite_sua_senha_atual">Digite sua senha atual</string>
+    <string name="mostrar_senha">Mostrar senha</string>
+    <string name="nova_senha_secao">NOVA SENHA</string>
+    <string name="digite_a_nova_senha">Digite a nova senha</string>
+    <string name="confirmar_nova_senha_secao">CONFIRMAR NOVA SENHA</string>
+    <string name="confirme_a_nova_senha">Confirme a nova senha</string>
+    <string name="alterar_senha_regra">Mínimo de 8 caracteres. Use letras e números para maior segurança.</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="salvar_senha">Salvar senha</string>
+
+    <!-- activity_cadastrar -->
+    <string name="seja_bem_vindo_ao_asthma_space">Seja bem-vindo ao Asthma Space</string>
+    <string name="faca_o_seu_cadastro">Faça o seu cadastro!</string>
+    <string name="nome_completo_obrigatorio">Nome Completo *</string>
+    <string name="seu_nome_completo">Seu nome completo</string>
+    <string name="email_obrigatorio">Email *</string>
+    <string name="exemplo_email">seunome@email.com</string>
+    <string name="criar_senha_obrigatorio">Criar Senha *</string>
+    <string name="minimo_8_caracteres">Mínimo 8 caracteres</string>
+    <string name="confirmar_senha_obrigatorio">Confirmar Senha *</string>
+    <string name="repita_a_senha">Repita a senha</string>
+    <string name="mostrar_confirmacao_de_senha">Mostrar confirmação de senha</string>
+    <string name="cpf">CPF</string>
+    <string name="exemplo_cpf">00000000000</string>
+    <string name="telefone">Telefone</string>
+    <string name="exemplo_telefone">(00) 00000-0000</string>
+    <string name="data_de_nascimento_obrigatorio">Data de Nascimento *</string>
+    <string name="exemplo_data">DD/MM/AAAA</string>
+    <string name="sexo_obrigatorio">Sexo *</string>
+    <string name="continuar_botao">CONTINUAR</string>
+
+    <!-- activity_configuracoes -->
+    <string name="preferencias_secao">PREFERÊNCIAS</string>
+    <string name="config_notificacoes_do_ar">"🔔  Notificações do Ar"</string>
+    <string name="config_lembretes_de_medicacao">"💊  Lembretes de Medicação"</string>
+    <string name="localizacao_secao">LOCALIZAÇÃO</string>
+    <string name="config_permissao_de_localizacao">"📍  Permissão de Localização"</string>
+    <string name="icone_seta">›</string>
+    <string name="conta_secao">CONTA</string>
+    <string name="config_alterar_senha">"🔑  Alterar Senha"</string>
+    <string name="config_excluir_conta">"🗑️  Excluir conta"</string>
+    <string name="informacoes_secao">INFORMAÇÕES</string>
+    <string name="config_sobre_o_asthma_space">"ℹ️  Sobre o Asthma Space"</string>
+    <string name="config_sair_da_conta">"🚪  Sair da Conta"</string>
+
+    <!-- activity_esqueceu_senha -->
+    <string name="recuperar_senha">Recuperar senha</string>
+    <string name="recuperar_senha_orientacao">Informe o e-mail cadastrado para continuar.</string>
+    <string name="e_mail">E-mail</string>
+    <string name="exemplo_email_login">yourname@email.com</string>
+    <string name="voltar_ao_login">Voltar ao login</string>
+    <string name="verifique_seu_e_mail">Verifique seu e-mail</string>
+    <string name="recuperar_senha_codigo_enviado">Enviamos um código de 6 dígitos para o seu e-mail. Ele expira em 15 minutos.</string>
+    <string name="codigo_de_verificacao">Código de verificação</string>
+    <string name="exemplo_codigo">000000</string>
+    <string name="nao_recebeu_reenviar_codigo">Não recebeu? Reenviar código</string>
+    <string name="nova_senha">Nova senha</string>
+    <string name="nova_senha_orientacao">Escolha uma senha forte para sua conta.</string>
+    <string name="mostrar_nova_senha">Mostrar nova senha</string>
+    <string name="confirmar_nova_senha">Confirmar nova senha</string>
+    <string name="redefinir_senha_botao">REDEFINIR SENHA</string>
+    <string name="icone_certo">✓</string>
+    <string name="senha_redefinida">Senha redefinida!</string>
+    <string name="senha_redefinida_texto">Sua senha foi alterada com sucesso. Você já pode fazer login.</string>
+    <string name="ir_para_o_login_botao">IR PARA O LOGIN</string>
+
+    <!-- activity_inf_adicionais -->
+    <string name="informacoes_adicionais">Informações Adicionais</string>
+    <string name="medicamentos">Medicamentos</string>
+    <string name="problemas_respiratorios">Problemas Respiratórios</string>
+    <string name="asma">Asma</string>
+    <string name="rinite">Rinite</string>
+    <string name="bronquite">Bronquite</string>
+    <string name="dpoc">DPOC</string>
+    <string name="outros">Outros</string>
+    <string name="descreva_o_problema">Descreva o problema</string>
+    <string name="contato_de_emergencia">Contato de Emergência</string>
+    <string name="endereco">Endereço</string>
+    <string name="logradouro">Logradouro</string>
+    <string name="numero">Número</string>
+    <string name="complemento">Complemento</string>
+    <string name="cep">CEP</string>
+    <string name="bairro">Bairro</string>
+    <string name="cidade">Cidade</string>
+    <string name="estado">Estado</string>
+    <string name="concluir_botao">CONCLUIR</string>
+
+    <!-- activity_informacoes_pessoais -->
+    <string name="editar_perfil">Editar Perfil</string>
+    <string name="mantenha_seus_dados_atualizados">Mantenha seus dados atualizados</string>
+    <string name="dados_pessoais_secao">DADOS PESSOAIS</string>
+    <string name="nome_completo">Nome Completo</string>
+    <string name="seu_nome">Seu nome</string>
+    <string name="icone_cadeado">🔒</string>
+    <string name="cpf_opcional">CPF (opcional)</string>
+    <string name="sexo">Sexo</string>
+    <string name="data_de_nascimento">Data de Nascimento</string>
+    <string name="informacoes_de_saude_secao">INFORMAÇÕES DE SAÚDE</string>
+    <string name="exemplo_medicamentos">Ex: Seretide, Aerolin...</string>
+    <string name="problema_respiratorio">Problema respiratório</string>
+    <string name="exemplo_problema_respiratorio">Ex: Asma severa ...</string>
+    <string name="endereco_secao">ENDEREÇO</string>
+    <string name="cep_obrigatorio">CEP*</string>
+    <string name="exemplo_cep">00000-000</string>
+    <string name="logradouro_obrigatorio">Logradouro*</string>
+    <string name="exemplo_logradouro">Rua, Av...</string>
+    <string name="exemplo_numero">Nº</string>
+    <string name="exemplo_complemento">Apto, Bloco...</string>
+    <string name="bairro_obrigatorio">Bairro*</string>
+    <string name="cidade_obrigatorio">Cidade*</string>
+    <string name="uf_obrigatorio">UF*</string>
+    <string name="exemplo_uf">SP</string>
+    <string name="salvar_alteracoes">Salvar Alterações</string>
+
+    <!-- activity_login -->
+    <string name="login_slogan">Monitore sua respiração em tempo real</string>
+    <string name="login_apresentacao">O Asthma Space une tecnologia e empatia para prevenir crises e melhorar a vida de quem convive com doenças respiratórias.</string>
+    <string name="email">Email</string>
+    <string name="senha">Senha</string>
+    <string name="digite_sua_senha">Enter your password</string>
+    <string name="esqueceu_a_senha">Esqueceu a senha?</string>
+    <string name="entrar_botao">ENTRAR</string>
+    <string name="login_termos">Ao clicar em qualquer um dos botões de inscrição, você concorda com os termos de serviço.</string>
+    <string name="ou">ou</string>
+    <string name="criar_nova_conta">Criar nova conta</string>
+    <string name="login_suporte">Problemas para acessar sua conta?\nasthmaspace.noreply@gmail.com</string>
+
+    <!-- activity_notificacoes -->
+    <string name="marcar_todas_como_lidas">Marcar todas como lidas</string>
+    <string name="excluir_todas">Excluir todas</string>
+    <string name="nenhuma_notificacao_por_enquanto">Nenhuma notificação por enquanto.</string>
+
+    <!-- dialog_anotacoes_anteriores -->
+    <string name="fechar">Fechar</string>
+
+    <!-- dialog_novo_lembrete -->
+    <string name="titulo_secao">TÍTULO</string>
+    <string name="exemplo_lembrete">Ex: Usar inalador</string>
+    <string name="horario_secao">HORÁRIO</string>
+    <string name="toque_para_selecionar">Toque para selecionar</string>
+    <string name="data_inicio_secao">DATA INÍCIO</string>
+    <string name="recorrencia_secao">RECORRÊNCIA</string>
+    <string name="unica_vez">Única vez</string>
+    <string name="diaria">Diária</string>
+    <string name="semanal">Semanal</string>
+    <string name="seg">Seg</string>
+    <string name="ter">Ter</string>
+    <string name="qua">Qua</string>
+    <string name="qui">Qui</string>
+    <string name="sex">Sex</string>
+    <string name="sab">Sáb</string>
+    <string name="dom">Dom</string>
+    <string name="data_fim_opcional_secao">DATA FIM (OPCIONAL)</string>
+    <string name="sem_data_de_encerramento">Sem data de encerramento</string>
+    <string name="remover">Remover</string>
+
+    <!-- dialog_novo_sintoma -->
+    <string name="titulo_do_sintoma">Título do Sintoma</string>
+    <string name="exemplo_sintoma">Ex: Falta de ar, Crise noturna</string>
+    <string name="intensidade">Intensidade</string>
+    <string name="descricao_detalhada">Descrição Detalhada</string>
+    <string name="exemplo_sintoma_descricao">Ex: Tosse seca, chiado no peito...</string>
+
+    <!-- fragment_diario_sintomas -->
+    <string name="diario_de_sintomas">Diário de Sintomas</string>
+    <string name="pdf">PDF</string>
+    <string name="diario_saudacao">Olá, como você está se sentindo hoje?</string>
+    <string name="hoje">Hoje</string>
+    <string name="anteriores">Anteriores</string>
+    <string name="nova_anotacao">Nova Anotação</string>
+
+    <!-- fragment_educativo -->
+    <string name="espaco_educativo">Espaço Educativo</string>
+
+    <!-- fragment_lembretes -->
+    <string name="meus_lembretes">Meus Lembretes</string>
+    <string name="minhas_listas">Minhas Listas</string>
+    <string name="ultimos_7_dias">Últimos 7 dias</string>
+    <string name="diario">Diário</string>
+    <string name="editar">Editar</string>
+    <string name="novo_lembrete">Novo Lembrete</string>
+
+    <!-- fragment_perfil -->
+    <string name="usuario">Usuário</string>
+    <string name="sair">Sair</string>
+
+    <!-- fragment_tarefas -->
+    <string name="tarefas_do_dia">Tarefas do Dia</string>
+    <string name="tarefas_concluidas_hoje">Tarefas concluídas hoje</string>
+
+    <!-- fragment_tela_inicial -->
+    <string name="local_padrao">São Paulo, SP</string>
+    <string name="qualidade_do_ar_aqi">Qualidade do Ar (AQI)</string>
+    <string name="sem_valor">--</string>
+    <string name="detalhes_dos_poluentes">Detalhes dos Poluentes</string>
+    <string name="link_educativo">Não entende o que esses dados significam? Saiba mais.</string>
+
+    <!-- grupo_intensidade -->
+    <string name="leve">Leve</string>
+    <string name="moderada">Moderada</string>
+    <string name="intensa">Intensa</string>
+
+    <!-- item_anotacao_diario_edit -->
+    <string name="excluir">Excluir</string>
+    <string name="titulo_do_sintoma_dica">Título do sintoma</string>
+    <string name="descricao">Descrição</string>
+
+    <!-- item_artigo_educativo -->
+    <string name="ler">LER</string>
+
+    <!-- item_lembrete_edit -->
+    <string name="concluir_lembrete">Concluir lembrete</string>
+
+    <!-- item_notificacao -->
+    <string name="marcar_como_lida">Marcar como lida</string>
+
+    <!-- bottom_nav_menu -->
+    <string name="aba_home">Home</string>
+    <string name="aba_lembretes">Lembretes</string>
+    <string name="aba_tarefas">Tarefas</string>
+    <string name="aba_diario">Diário</string>
+    <string name="aba_educativo">Educativo</string>
 </resources>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -11,7 +12,7 @@
         android:id="@+id/text_data_anterior_item"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="23 de Julho de 2024"
+        tools:text="23 de Julho de 2024"
         android:textColor="@color/white"
         android:textSize="16sp" />
 

@@ -33,14 +33,14 @@
                 android:src="@drawable/ic_arrow_back"
                 app:tint="@color/blue_cyan"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Voltar"
+                android:contentDescription="@string/voltar"
                 android:padding="8dp" />
 
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Alterar Senha"
+                android:text="@string/alterar_senha"
                 android:textColor="@color/white"
                 android:textSize="20sp"
                 android:textStyle="bold"
@@ -66,7 +66,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Por segurança, confirme sua senha atual antes de definir uma nova."
+                android:text="@string/alterar_senha_orientacao"
                 android:textColor="@color/label_color"
                 android:textSize="13sp"
                 android:lineSpacingMultiplier="1.4"
@@ -76,7 +76,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="SENHA ATUAL"
+                android:text="@string/senha_atual_secao"
                 android:textColor="@color/label_color"
                 android:textSize="11sp"
                 android:textStyle="bold"
@@ -110,7 +110,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:hint="Digite sua senha atual"
+                        android:hint="@string/digite_sua_senha_atual"
                         android:inputType="textPassword"
                         android:textColor="@color/white"
                         android:textColorHint="@color/label_color"
@@ -125,7 +125,7 @@
                         android:src="@drawable/ic_visibility_off"
                         app:tint="@color/label_color"
                         android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Mostrar senha" />
+                        android:contentDescription="@string/mostrar_senha" />
 
                 </LinearLayout>
 
@@ -142,7 +142,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="NOVA SENHA"
+                android:text="@string/nova_senha_secao"
                 android:textColor="@color/label_color"
                 android:textSize="11sp"
                 android:textStyle="bold"
@@ -176,7 +176,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:hint="Digite a nova senha"
+                        android:hint="@string/digite_a_nova_senha"
                         android:inputType="textPassword"
                         android:textColor="@color/white"
                         android:textColorHint="@color/label_color"
@@ -191,7 +191,7 @@
                         android:src="@drawable/ic_visibility_off"
                         app:tint="@color/label_color"
                         android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Mostrar senha" />
+                        android:contentDescription="@string/mostrar_senha" />
 
                 </LinearLayout>
 
@@ -201,7 +201,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="CONFIRMAR NOVA SENHA"
+                android:text="@string/confirmar_nova_senha_secao"
                 android:textColor="@color/label_color"
                 android:textSize="11sp"
                 android:textStyle="bold"
@@ -235,7 +235,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:hint="Confirme a nova senha"
+                        android:hint="@string/confirme_a_nova_senha"
                         android:inputType="textPassword"
                         android:textColor="@color/white"
                         android:textColorHint="@color/label_color"
@@ -250,7 +250,7 @@
                         android:src="@drawable/ic_visibility_off"
                         app:tint="@color/label_color"
                         android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Mostrar senha" />
+                        android:contentDescription="@string/mostrar_senha" />
 
                 </LinearLayout>
 
@@ -285,7 +285,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Mínimo de 8 caracteres. Use letras e números para maior segurança."
+                        android:text="@string/alterar_senha_regra"
                         android:textColor="@color/label_color"
                         android:textSize="12sp"
                         android:lineSpacingMultiplier="1.4" />
@@ -308,7 +308,7 @@
                     android:layout_height="48dp"
                     android:layout_weight="1"
                     android:layout_marginEnd="8dp"
-                    android:text="Cancelar"
+                    android:text="@string/cancelar"
                     android:textColor="@color/label_color"
                     android:textSize="14sp"
                     android:backgroundTint="@color/blue_card" />
@@ -318,7 +318,7 @@
                     android:layout_width="0dp"
                     android:layout_height="48dp"
                     android:layout_weight="2"
-                    android:text="Salvar senha"
+                    android:text="@string/salvar_senha"
                     android:textColor="@color/blue_navy"
                     android:textSize="14sp"
                     android:textStyle="bold"

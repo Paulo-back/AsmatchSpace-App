@@ -72,7 +72,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="8dp"
-                        android:text="São Paulo, SP"
+                        android:text="@string/local_padrao"
                         android:textColor="@color/white"
                         android:textSize="18sp"/>
 
@@ -80,7 +80,7 @@
                         android:id="@+id/text_aqi_titulo"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Qualidade do Ar (AQI)"
+                        android:text="@string/qualidade_do_ar_aqi"
                         android:textColor="#D0FFFFFF"
                         android:textSize="16sp"/>
 
@@ -88,7 +88,7 @@
                         android:id="@+id/text_aqi_valor"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="--"
+                        android:text="@string/sem_valor"
                         android:textColor="@color/white"
                         android:textSize="80sp"
                         android:textStyle="bold"/>
@@ -124,7 +124,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:text="Detalhes dos Poluentes"
+                android:text="@string/detalhes_dos_poluentes"
                 android:textColor="@color/white"
                 android:textSize="20sp"
                 android:textStyle="bold"
@@ -146,7 +146,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Não entende o que esses dados significam? Saiba mais."
+                android:text="@string/link_educativo"
                 android:textAlignment="center"
                 android:textColor="@color/white"
                 android:textSize="14sp"

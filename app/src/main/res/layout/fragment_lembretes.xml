@@ -34,7 +34,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        android:text="Meus Lembretes"
+        android:text="@string/meus_lembretes"
         android:textColor="@color/white"
         android:textSize="24sp"
         android:textStyle="bold"
@@ -121,7 +121,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
         android:layout_marginStart="16dp"
-        android:text="Minhas Listas"
+        android:text="@string/minhas_listas"
         android:textColor="@color/white"
         android:textSize="20sp"
         android:textStyle="bold"
@@ -134,7 +134,7 @@
         android:layout_height="36dp"
         android:layout_marginTop="24dp"
         android:layout_marginEnd="16dp"
-        android:text="Últimos 7 dias"
+        android:text="@string/ultimos_7_dias"
         android:textSize="11sp"
         android:textColor="@color/turquoise_light"
         app:strokeColor="@color/turquoise_light"
@@ -174,7 +174,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Diário"
+            android:text="@string/diario"
             android:textColor="@color/label_color"
             android:textSize="11sp"
             android:layout_marginEnd="16dp" />
@@ -189,7 +189,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Semanal"
+            android:text="@string/semanal"
             android:textColor="@color/label_color"
             android:textSize="11sp" />
 
@@ -241,7 +241,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_margin="16dp"
-        android:text="Editar"
+        android:text="@string/editar"
         android:textColor="@color/blue_navy"
         app:backgroundTint="@color/turquoise_light"
         app:icon="@drawable/icon_edit"
@@ -254,7 +254,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_margin="16dp"
-        android:text="Novo Lembrete"
+        android:text="@string/novo_lembrete"
         android:textColor="@color/blue_navy"
         app:backgroundTint="@color/turquoise_light"
         app:icon="@android:drawable/ic_input_add"

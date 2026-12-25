@@ -57,7 +57,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="28dp"
-                android:text="Recuperar senha"
+                android:text="@string/recuperar_senha"
                 android:textColor="@color/white"
                 android:textSize="22dp"
                 android:textStyle="bold" />
@@ -68,7 +68,7 @@
                 android:layout_marginTop="10dp"
                 android:layout_marginBottom="24dp"
                 android:alpha="0.75"
-                android:text="Informe o e-mail cadastrado para continuar."
+                android:text="@string/recuperar_senha_orientacao"
                 android:textAlignment="center"
                 android:textColor="@color/white"
                 android:textSize="13dp" />
@@ -76,7 +76,7 @@
             <TextView
                 android:layout_width="280dp"
                 android:layout_height="wrap_content"
-                android:text="E-mail"
+                android:text="@string/e_mail"
                 android:textColor="@color/white"
                 android:textSize="13dp" />
 
@@ -86,7 +86,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
                 android:background="@drawable/text_box"
-                android:hint="yourname@email.com"
+                android:hint="@string/exemplo_email_login"
                 android:inputType="textEmailAddress"
                 android:padding="10dp"
                 android:textColor="@color/white"
@@ -99,7 +99,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:backgroundTint="@color/turquoise_light"
-                android:text="CONTINUAR"
+                android:text="@string/continuar_botao"
                 android:textColor="@color/blue_navy"
                 android:textSize="14dp"
                 android:textStyle="bold" />
@@ -109,7 +109,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Voltar ao login"
+                android:text="@string/voltar_ao_login"
                 android:textColor="@color/turquoise_light"
                 android:textSize="13dp" />
         </LinearLayout>
@@ -126,7 +126,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Verifique seu e-mail"
+                android:text="@string/verifique_seu_e_mail"
                 android:textColor="@color/white"
                 android:textSize="22dp"
                 android:textStyle="bold" />
@@ -138,7 +138,7 @@
                 android:layout_marginTop="10dp"
                 android:layout_marginBottom="24dp"
                 android:alpha="0.75"
-                android:text="Enviamos um código de 6 dígitos para o seu e-mail. Ele expira em 15 minutos."
+                android:text="@string/recuperar_senha_codigo_enviado"
                 android:textAlignment="center"
                 android:textColor="@color/white"
                 android:textSize="13dp" />
@@ -146,7 +146,7 @@
             <TextView
                 android:layout_width="280dp"
                 android:layout_height="wrap_content"
-                android:text="Código de verificação"
+                android:text="@string/codigo_de_verificacao"
                 android:textColor="@color/white"
                 android:textSize="13dp" />
 
@@ -157,7 +157,7 @@
                 android:layout_marginTop="5dp"
                 android:background="@drawable/text_box"
                 android:gravity="center"
-                android:hint="000000"
+                android:hint="@string/exemplo_codigo"
                 android:inputType="number"
                 android:letterSpacing="0.4"
                 android:maxLength="6"
@@ -172,7 +172,7 @@
                 android:layout_width="280dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Não recebeu? Reenviar código"
+                android:text="@string/nao_recebeu_reenviar_codigo"
                 android:textAlignment="center"
                 android:textColor="@color/turquoise_light"
                 android:textSize="13dp" />
@@ -183,7 +183,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:backgroundTint="@color/turquoise_light"
-                android:text="CONTINUAR"
+                android:text="@string/continuar_botao"
                 android:textColor="@color/blue_navy"
                 android:textSize="14dp"
                 android:textStyle="bold" />
@@ -193,7 +193,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Voltar"
+                android:text="@string/voltar"
                 android:textColor="@color/turquoise_light"
                 android:textSize="13dp" />
         </LinearLayout>
@@ -211,7 +211,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Nova senha"
+                android:text="@string/nova_senha"
                 android:textColor="@color/white"
                 android:textSize="22dp"
                 android:textStyle="bold" />
@@ -222,7 +222,7 @@
                 android:layout_marginTop="10dp"
                 android:layout_marginBottom="24dp"
                 android:alpha="0.75"
-                android:text="Escolha uma senha forte para sua conta."
+                android:text="@string/nova_senha_orientacao"
                 android:textAlignment="center"
                 android:textColor="@color/white"
                 android:textSize="13dp" />
@@ -230,7 +230,7 @@
             <TextView
                 android:layout_width="280dp"
                 android:layout_height="wrap_content"
-                android:text="Nova senha"
+                android:text="@string/nova_senha"
                 android:textColor="@color/white"
                 android:textSize="13dp" />
 
@@ -247,7 +247,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:background="@null"
-                    android:hint="Mínimo 8 caracteres"
+                    android:hint="@string/minimo_8_caracteres"
                     android:inputType="textPassword"
                     android:padding="10dp"
                     android:textColor="@color/white"
@@ -264,7 +264,7 @@
                     android:layout_height="36dp"
                     android:layout_marginEnd="4dp"
                     android:background="@null"
-                    android:contentDescription="Mostrar nova senha"
+                    android:contentDescription="@string/mostrar_nova_senha"
                     android:padding="6dp"
                     android:src="@drawable/ic_visibility_off"
                     app:layout_constraintBottom_toBottomOf="parent"
@@ -298,7 +298,7 @@
             <TextView
                 android:layout_width="280dp"
                 android:layout_height="wrap_content"
-                android:text="Confirmar nova senha"
+                android:text="@string/confirmar_nova_senha"
                 android:textColor="@color/white"
                 android:textSize="13dp" />
 
@@ -315,7 +315,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:background="@null"
-                    android:hint="Repita a senha"
+                    android:hint="@string/repita_a_senha"
                     android:inputType="textPassword"
                     android:padding="10dp"
                     android:textColor="@color/white"
@@ -332,7 +332,7 @@
                     android:layout_height="36dp"
                     android:layout_marginEnd="4dp"
                     android:background="@null"
-                    android:contentDescription="Mostrar confirmação de senha"
+                    android:contentDescription="@string/mostrar_confirmacao_de_senha"
                     android:padding="6dp"
                     android:src="@drawable/ic_visibility_off"
                     app:layout_constraintBottom_toBottomOf="parent"
@@ -348,7 +348,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:backgroundTint="@color/turquoise_light"
-                android:text="REDEFINIR SENHA"
+                android:text="@string/redefinir_senha_botao"
                 android:textColor="@color/blue_navy"
                 android:textSize="14dp"
                 android:textStyle="bold" />
@@ -367,7 +367,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="✓"
+                android:text="@string/icone_certo"
                 android:textColor="@color/turquoise_light"
                 android:textSize="52dp" />
 
@@ -375,7 +375,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Senha redefinida!"
+                android:text="@string/senha_redefinida"
                 android:textColor="@color/white"
                 android:textSize="22dp"
                 android:textStyle="bold" />
@@ -386,7 +386,7 @@
                 android:layout_marginTop="10dp"
                 android:layout_marginBottom="32dp"
                 android:alpha="0.75"
-                android:text="Sua senha foi alterada com sucesso. Você já pode fazer login."
+                android:text="@string/senha_redefinida_texto"
                 android:textAlignment="center"
                 android:textColor="@color/white"
                 android:textSize="13dp" />
@@ -396,7 +396,7 @@
                 android:layout_width="220dp"
                 android:layout_height="wrap_content"
                 android:backgroundTint="@color/turquoise_light"
-                android:text="IR PARA O LOGIN"
+                android:text="@string/ir_para_o_login_botao"
                 android:textColor="@color/blue_navy"
                 android:textSize="14dp"
                 android:textStyle="bold" />

@@ -9,7 +9,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Título do Sintoma"
+        android:text="@string/titulo_do_sintoma"
         android:textColor="@color/white"
         android:textSize="18sp"
         android:textStyle="bold" />
@@ -19,7 +19,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:hint="Ex: Falta de ar, Crise noturna"
+        android:hint="@string/exemplo_sintoma"
         android:inputType="textCapSentences"
         android:maxLength="255"
         android:textColor="@color/white"
@@ -29,7 +29,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="Intensidade"
+        android:text="@string/intensidade"
         android:textColor="@color/white"
         android:textSize="18sp"
         android:textStyle="bold" />
@@ -40,7 +40,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="Descrição Detalhada"
+        android:text="@string/descricao_detalhada"
         android:textColor="@color/white"
         android:textSize="18sp"
         android:textStyle="bold" />
@@ -51,7 +51,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:gravity="top"
-        android:hint="Ex: Tosse seca, chiado no peito..."
+        android:hint="@string/exemplo_sintoma_descricao"
         android:inputType="textMultiLine"
         android:minLines="3"
         android:textColor="@color/white"

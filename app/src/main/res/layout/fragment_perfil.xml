@@ -59,7 +59,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Usuário"
+                android:text="@string/usuario"
                 android:textAlignment="center"
                 android:textColor="@color/white"
                 android:textSize="26sp"
@@ -100,7 +100,7 @@
                         android:layout_toEndOf="@id/icon_inf_pessoais"
                         android:layout_marginStart="16dp"
                         android:layout_centerVertical="true"
-                        android:text="Informações Pessoais"
+                        android:text="@string/informacoes_pessoais"
                         android:textColor="@color/white"
                         android:textSize="18sp" />
                 </RelativeLayout>
@@ -132,7 +132,7 @@
                         android:layout_toEndOf="@id/icon_hist_sintomas"
                         android:layout_marginStart="16dp"
                         android:layout_centerVertical="true"
-                        android:text="Diário de Sintomas"
+                        android:text="@string/diario_de_sintomas"
                         android:textColor="@color/white"
                         android:textSize="18sp" />
                 </RelativeLayout>
@@ -164,7 +164,7 @@
                         android:layout_toEndOf="@id/icon_notific"
                         android:layout_marginStart="16dp"
                         android:layout_centerVertical="true"
-                        android:text="Notificações"
+                        android:text="@string/notificacoes"
                         android:textColor="@color/white"
                         android:textSize="18sp" />
                 </RelativeLayout>
@@ -196,7 +196,7 @@
                         android:layout_toEndOf="@id/icon_config"
                         android:layout_marginStart="16dp"
                         android:layout_centerVertical="true"
-                        android:text="Configurações"
+                        android:text="@string/configuracoes"
                         android:textColor="@color/white"
                         android:textSize="18sp" />
                 </RelativeLayout>
@@ -228,7 +228,7 @@
                         android:layout_toEndOf="@id/icon_ajuda"
                         android:layout_marginStart="16dp"
                         android:layout_centerVertical="true"
-                        android:text="Ajuda"
+                        android:text="@string/ajuda"
                         android:textColor="@color/white"
                         android:textSize="18sp" />
                 </RelativeLayout>
@@ -260,7 +260,7 @@
                         android:layout_toEndOf="@id/icon_sair"
                         android:layout_marginStart="16dp"
                         android:layout_centerVertical="true"
-                        android:text="Sair"
+                        android:text="@string/sair"
                         android:textColor="@color/white"
                         android:textSize="18sp" />
                 </RelativeLayout>

@@ -16,7 +16,7 @@
         android:src="@android:drawable/ic_menu_delete"
         app:tint="@android:color/holo_red_light"
         android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="Excluir"/>
+        android:contentDescription="@string/excluir"/>
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -29,7 +29,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@android:color/transparent"
-            android:hint="Título do sintoma"
+            android:hint="@string/titulo_do_sintoma_dica"
             android:maxLength="255"
             android:textColor="@color/white"
             android:textSize="16sp"
@@ -45,7 +45,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:background="@android:color/transparent"
-            android:hint="Descrição"
+            android:hint="@string/descricao"
             android:textColor="@color/white"
             android:textSize="14sp"
             android:inputType="textMultiLine" />

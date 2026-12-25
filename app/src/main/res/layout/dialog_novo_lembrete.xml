@@ -16,7 +16,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="TÍTULO"
+            android:text="@string/titulo_secao"
             android:textColor="@color/label_color"
             android:textSize="11sp"
             android:textStyle="bold"
@@ -35,7 +35,7 @@
                 android:id="@+id/edit_text_titulo_lembrete"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Ex: Usar inalador"
+                android:hint="@string/exemplo_lembrete"
                 android:textColor="@color/white"
                 android:textColorHint="@color/label_color"
                 android:textSize="14sp"
@@ -48,7 +48,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="HORÁRIO"
+            android:text="@string/horario_secao"
             android:textColor="@color/label_color"
             android:textSize="11sp"
             android:textStyle="bold"
@@ -86,14 +86,14 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Toque para selecionar"
+                    android:text="@string/toque_para_selecionar"
                     android:textColor="@color/label_color"
                     android:textSize="14sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="›"
+                    android:text="@string/icone_seta"
                     android:textColor="@color/turquoise_light"
                     android:textSize="18sp" />
 
@@ -105,7 +105,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="DATA INÍCIO"
+            android:text="@string/data_inicio_secao"
             android:textColor="@color/label_color"
             android:textSize="11sp"
             android:textStyle="bold"
@@ -143,14 +143,14 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Toque para selecionar"
+                    android:text="@string/toque_para_selecionar"
                     android:textColor="@color/label_color"
                     android:textSize="14sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="›"
+                    android:text="@string/icone_seta"
                     android:textColor="@color/turquoise_light"
                     android:textSize="18sp" />
 
@@ -162,7 +162,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="RECORRÊNCIA"
+            android:text="@string/recorrencia_secao"
             android:textColor="@color/label_color"
             android:textSize="11sp"
             android:textStyle="bold"
@@ -188,7 +188,7 @@
                     android:id="@+id/radio_nenhuma"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Única vez"
+                    android:text="@string/unica_vez"
                     android:textColor="@color/white"
                     android:textSize="14sp"
                     android:buttonTint="@color/turquoise_light"
@@ -199,7 +199,7 @@
                     android:id="@+id/radio_diaria"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Diária"
+                    android:text="@string/diaria"
                     android:textColor="@color/white"
                     android:textSize="14sp"
                     android:buttonTint="@color/turquoise_light"
@@ -210,7 +210,7 @@
                     android:id="@+id/radio_semanal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Semanal"
+                    android:text="@string/semanal"
                     android:textColor="@color/white"
                     android:textSize="14sp"
                     android:buttonTint="@color/turquoise_light"
@@ -246,7 +246,7 @@
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                     android:layout_weight="1" android:orientation="vertical" android:gravity="center">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="Seg" android:textColor="@color/label_color" android:textSize="10sp"/>
+                        android:text="@string/seg" android:textColor="@color/label_color" android:textSize="10sp"/>
                     <CheckBox android:id="@+id/cb_seg" android:layout_width="wrap_content"
                         android:layout_height="wrap_content" android:buttonTint="@color/turquoise_light"
                         android:layout_gravity="center"/>
@@ -255,7 +255,7 @@
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                     android:layout_weight="1" android:orientation="vertical" android:gravity="center">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="Ter" android:textColor="@color/label_color" android:textSize="10sp"/>
+                        android:text="@string/ter" android:textColor="@color/label_color" android:textSize="10sp"/>
                     <CheckBox android:id="@+id/cb_ter" android:layout_width="wrap_content"
                         android:layout_height="wrap_content" android:buttonTint="@color/turquoise_light"
                         android:layout_gravity="center"/>
@@ -264,7 +264,7 @@
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                     android:layout_weight="1" android:orientation="vertical" android:gravity="center">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="Qua" android:textColor="@color/label_color" android:textSize="10sp"/>
+                        android:text="@string/qua" android:textColor="@color/label_color" android:textSize="10sp"/>
                     <CheckBox android:id="@+id/cb_qua" android:layout_width="wrap_content"
                         android:layout_height="wrap_content" android:buttonTint="@color/turquoise_light"
                         android:layout_gravity="center"/>
@@ -273,7 +273,7 @@
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                     android:layout_weight="1" android:orientation="vertical" android:gravity="center">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="Qui" android:textColor="@color/label_color" android:textSize="10sp"/>
+                        android:text="@string/qui" android:textColor="@color/label_color" android:textSize="10sp"/>
                     <CheckBox android:id="@+id/cb_qui" android:layout_width="wrap_content"
                         android:layout_height="wrap_content" android:buttonTint="@color/turquoise_light"
                         android:layout_gravity="center"/>
@@ -282,7 +282,7 @@
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                     android:layout_weight="1" android:orientation="vertical" android:gravity="center">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="Sex" android:textColor="@color/label_color" android:textSize="10sp"/>
+                        android:text="@string/sex" android:textColor="@color/label_color" android:textSize="10sp"/>
                     <CheckBox android:id="@+id/cb_sex" android:layout_width="wrap_content"
                         android:layout_height="wrap_content" android:buttonTint="@color/turquoise_light"
                         android:layout_gravity="center"/>
@@ -291,7 +291,7 @@
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                     android:layout_weight="1" android:orientation="vertical" android:gravity="center">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="Sáb" android:textColor="@color/label_color" android:textSize="10sp"/>
+                        android:text="@string/sab" android:textColor="@color/label_color" android:textSize="10sp"/>
                     <CheckBox android:id="@+id/cb_sab" android:layout_width="wrap_content"
                         android:layout_height="wrap_content" android:buttonTint="@color/turquoise_light"
                         android:layout_gravity="center"/>
@@ -300,7 +300,7 @@
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                     android:layout_weight="1" android:orientation="vertical" android:gravity="center">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="Dom" android:textColor="@color/label_color" android:textSize="10sp"/>
+                        android:text="@string/dom" android:textColor="@color/label_color" android:textSize="10sp"/>
                     <CheckBox android:id="@+id/cb_dom" android:layout_width="wrap_content"
                         android:layout_height="wrap_content" android:buttonTint="@color/turquoise_light"
                         android:layout_gravity="center"/>
@@ -315,7 +315,7 @@
             android:id="@+id/label_data_fim"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="DATA FIM (OPCIONAL)"
+            android:text="@string/data_fim_opcional_secao"
             android:textColor="@color/label_color"
             android:textSize="11sp"
             android:textStyle="bold"
@@ -356,7 +356,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Sem data de encerramento"
+                    android:text="@string/sem_data_de_encerramento"
                     android:textColor="@color/label_color"
                     android:textSize="14sp" />
 
@@ -371,7 +371,7 @@
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
                     android:background="?attr/selectableItemBackground"
-                    android:text="Remover"
+                    android:text="@string/remover"
                     android:textColor="@color/turquoise_light"
                     android:textSize="14sp"
                     android:visibility="gone" />
@@ -379,7 +379,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="›"
+                    android:text="@string/icone_seta"
                     android:textColor="@color/turquoise_light"
                     android:textSize="18sp" />
 

@@ -81,7 +81,7 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Marcar como lida" />
+                android:contentDescription="@string/marcar_como_lida" />
 
             <ImageView
                 android:id="@+id/btnDeletarNotif"

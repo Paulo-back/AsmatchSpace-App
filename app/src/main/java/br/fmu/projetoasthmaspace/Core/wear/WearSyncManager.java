@@ -37,14 +37,15 @@ public class WearSyncManager {
     }
 
     // -------------------------------------------------------------------------
-    // Lembrete — chamado no NotificacaoScheduler junto com a notificação local
+    // Lembrete — chamado no LembreteReceiver junto com a notificação local
     // -------------------------------------------------------------------------
 
-    public void enviarLembrete(String medicamento, String horario, String observacao) {
-        PutDataMapRequest dataMap = PutDataMapRequest.create(PATH_LEMBRETE);
+    public void enviarLembrete(int id, String medicamento, String horario) {
+        // Um caminho por lembrete: no mesmo, dois do mesmo horário se sobrescreveriam
+        PutDataMapRequest dataMap = PutDataMapRequest.create(PATH_LEMBRETE + "/" + id);
+        dataMap.getDataMap().putInt("id", id);
         dataMap.getDataMap().putString("medicamento", medicamento);
-        dataMap.getDataMap().putString("horario", horario != null ? horario : "");
-        dataMap.getDataMap().putString("observacao", observacao != null ? observacao : "");
+        dataMap.getDataMap().putString("horario", horario);
         dataMap.getDataMap().putLong("ts", System.currentTimeMillis());
 
         enviar(dataMap.asPutDataRequest().setUrgent(), "lembrete");

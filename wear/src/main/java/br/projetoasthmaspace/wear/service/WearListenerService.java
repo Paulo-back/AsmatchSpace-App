@@ -15,6 +15,7 @@ import com.google.android.gms.wearable.DataMap;
 import com.google.android.gms.wearable.DataMapItem;
 import com.google.android.gms.wearable.WearableListenerService;
 
+import br.projetoasthmaspace.wear.NivelAr;
 import br.projetoasthmaspace.wear.R;
 
 public class WearListenerService extends WearableListenerService {
@@ -27,11 +28,10 @@ public class WearListenerService extends WearableListenerService {
 
     // IDs dos canais de notificação
     private static final String CANAL_AR        = "canal_qualidade_ar";
+    private static final String CANAL_AR_GRAVE  = "canal_qualidade_ar_grave";
     private static final String CANAL_LEMBRETE  = "canal_lembrete";
 
-    // IDs únicos para as notificações
     private static final int NOTIF_ID_AR        = 100;
-    private static final int NOTIF_ID_LEMBRETE  = 200;
 
     @Override
     public void onCreate() {
@@ -45,13 +45,14 @@ public class WearListenerService extends WearableListenerService {
             if (event.getType() != DataEvent.TYPE_CHANGED) continue;
 
             String path = event.getDataItem().getUri().getPath();
+            if (path == null) continue;
             DataMap dataMap = DataMapItem
                     .fromDataItem(event.getDataItem())
                     .getDataMap();
 
             if (PATH_QUALIDADE_AR.equals(path)) {
                 tratarQualidadeAr(dataMap);
-            } else if (PATH_LEMBRETE.equals(path)) {
+            } else if (path.startsWith(PATH_LEMBRETE + "/")) {
                 tratarLembrete(dataMap);
             }
         }
@@ -62,27 +63,20 @@ public class WearListenerService extends WearableListenerService {
     // -------------------------------------------------------------------------
 
     private void tratarQualidadeAr(DataMap dataMap) {
-        int aqi          = dataMap.getInt("aqi", 1);
+        int aqi          = dataMap.getInt("aqi", 0);
         String descricao = dataMap.getString("descricao", "");
         String cidade    = dataMap.getString("cidade", "sua região");
 
         Log.d(TAG, "AQI recebido: " + aqi + " — " + descricao);
 
-        String titulo  = tituloParaAqi(aqi);
+        boolean grave   = NivelAr.grave(aqi);
         String mensagem = "AQI " + aqi + " em " + cidade + ". " + descricao;
-        int prioridade  = aqi > 100
+        int prioridade  = grave
                 ? NotificationCompat.PRIORITY_HIGH
                 : NotificationCompat.PRIORITY_DEFAULT;
 
-        exibirNotificacao(CANAL_AR, NOTIF_ID_AR, titulo, mensagem, prioridade);
-    }
-
-    private String tituloParaAqi(int aqi) {
-        if (aqi <= 50)  return "✅ Ar bom";
-        if (aqi <= 100) return "😐 Ar moderado";
-        if (aqi <= 150) return "⚠️ Ar prejudicial a sensíveis";
-        if (aqi <= 200) return "🚨 Ar prejudicial";
-        return "☠️ Ar perigoso";
+        exibirNotificacao(grave ? CANAL_AR_GRAVE : CANAL_AR, PATH_QUALIDADE_AR, NOTIF_ID_AR,
+                NivelAr.titulo(aqi), mensagem, prioridade);
     }
 
     // -------------------------------------------------------------------------
@@ -92,16 +86,14 @@ public class WearListenerService extends WearableListenerService {
     private void tratarLembrete(DataMap dataMap) {
         String medicamento = dataMap.getString("medicamento", "medicamento");
         String horario     = dataMap.getString("horario", "");
-        String observacao  = dataMap.getString("observacao", "");
 
         Log.d(TAG, "Lembrete recebido");
 
         String titulo   = "💊 Hora do remédio";
         String mensagem = medicamento;
         if (!horario.isEmpty())     mensagem += " — " + horario;
-        if (!observacao.isEmpty())  mensagem += "\n" + observacao;
 
-        exibirNotificacao(CANAL_LEMBRETE, NOTIF_ID_LEMBRETE,
+        exibirNotificacao(CANAL_LEMBRETE, PATH_LEMBRETE, dataMap.getInt("id", 0),
                 titulo, mensagem, NotificationCompat.PRIORITY_HIGH);
     }
 
@@ -109,7 +101,7 @@ public class WearListenerService extends WearableListenerService {
     // Helpers
     // -------------------------------------------------------------------------
 
-    private void exibirNotificacao(String canalId, int notifId,
+    private void exibirNotificacao(String canalId, String tag, int notifId,
                                    String titulo, String mensagem, int prioridade) {
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, canalId)
                 .setSmallIcon(R.drawable.ic_notificacao_wear) // ícone 24x24 monocromático
@@ -120,7 +112,7 @@ public class WearListenerService extends WearableListenerService {
                 .setAutoCancel(true);
 
         try {
-            NotificationManagerCompat.from(this).notify(notifId, builder.build());
+            NotificationManagerCompat.from(this).notify(tag, notifId, builder.build());
         } catch (SecurityException e) {
             Log.e(TAG, "Permissão de notificação negada no watch", e);
         }
@@ -139,6 +131,13 @@ public class WearListenerService extends WearableListenerService {
                 NotificationManager.IMPORTANCE_DEFAULT);
         canalAr.setDescription("Alertas de qualidade do ar da sua região");
 
+        // Do Android 8 em diante a prioridade vem do canal, por isso um só para os alertas graves
+        NotificationChannel canalArGrave = new NotificationChannel(
+                CANAL_AR_GRAVE,
+                "Alertas de ar ruim",
+                NotificationManager.IMPORTANCE_HIGH);
+        canalArGrave.setDescription("Avisos quando o ar está ruim ou muito ruim");
+
         // Canal lembretes
         NotificationChannel canalLembrete = new NotificationChannel(
                 CANAL_LEMBRETE,
@@ -147,6 +146,7 @@ public class WearListenerService extends WearableListenerService {
         canalLembrete.setDescription("Avisos de hora de tomar o medicamento");
 
         nm.createNotificationChannel(canalAr);
+        nm.createNotificationChannel(canalArGrave);
         nm.createNotificationChannel(canalLembrete);
     }
 }

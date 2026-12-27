@@ -18,6 +18,7 @@ import java.util.Locale;
 import java.util.TimeZone;
 
 import br.fmu.projetoasthmaspace.Core.Util.LembreteAgendado;
+import br.fmu.projetoasthmaspace.Core.wear.WearSyncManager;
 import br.fmu.projetoasthmaspace.Data.Local.NotificacaoDatabase;
 import br.fmu.projetoasthmaspace.Data.Local.NotificacaoEntity;
 import br.fmu.projetoasthmaspace.R;
@@ -54,6 +55,8 @@ public class LembreteReceiver extends BroadcastReceiver {
         if (config.getBoolean("lembretes_ativos", true)) {
             dispararNotificacao(context, titulo, mensagem, requestCode);
             guardarNoHistorico(context, titulo, mensagem, templateId);
+            new WearSyncManager(context).enviarLembrete(requestCode, titulo,
+                    String.format(Locale.ROOT, "%02d:%02d", hora, minuto));
         }
 
         // Parte da data prevista, não de hoje: um disparo atrasado não muda o dia da semana

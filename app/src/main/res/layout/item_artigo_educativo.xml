@@ -14,12 +14,14 @@
         android:layout_marginStart="12dp"
         android:layout_marginEnd="12dp">
 
-        <ImageView
+        <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/artigo_imagem"
             android:layout_width="120dp"
             android:layout_height="120dp"
+            android:importantForAccessibility="no"
             android:scaleType="centerCrop"
-            android:src="@drawable/img_inalador" />
+            app:shapeAppearanceOverlay="@style/CantosArredondados"
+            tools:src="@drawable/aqi_card" />
 
         <LinearLayout
             android:layout_width="0dp"

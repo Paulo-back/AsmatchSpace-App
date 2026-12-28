@@ -66,7 +66,7 @@ public class EducativoFragment extends Fragment {
             "O que é o Índice de Qualidade do Ar (AQI)?",
             "Entenda como o AQI traduz os níveis de poluição em um indicador de saúde.",
             "O Índice de Qualidade do Ar (AQI) é uma escala numérica usada para comunicar ao público quão poluído o ar está atualmente ou quão poluído se prevê que se torne. À medida que o AQI aumenta, um percentual maior da população pode sentir efeitos adversos à saúde. Os valores vão de 0 (Bom) a mais de 300 (Perigoso), e cada nível corresponde a uma recomendação de saúde específica, ajudando você a tomar decisões para proteger seu sistema respiratório.",
-            R.drawable.aqi_card // TODO: Usar um ícone mais apropriado
+            R.drawable.aqi_card
         ));
         
         // Artigos sobre Poluentes
@@ -74,37 +74,37 @@ public class EducativoFragment extends Fragment {
             "O que são Partículas Finas (PM2.5)?",
             "Entenda um dos poluentes mais perigosos para a saúde respiratória.",
             "As PM2.5 são partículas minúsculas em suspensão no ar, com diâmetro de 2.5 micrômetros ou menos. Por serem tão pequenas, elas podem penetrar profundamente nos pulmões e até mesmo na corrente sanguínea, causando inflamação, agravando a asma e aumentando o risco de problemas cardiovasculares.",
-            R.drawable.pm25_card // TODO: Usar um ícone mais apropriado
+            R.drawable.pm25_card
         ));
         artigos.add(new Artigo(
             "O que são Partículas Inaláveis (PM10)?",
             "Saiba mais sobre as partículas maiores, mas ainda perigosas.",
             "As PM10 são partículas com diâmetro de 10 micrômetros ou menos. Elas são maiores que as PM2.5, mas ainda podem ser inaladas e se alojar nos pulmões, causando irritação nas vias aéreas, tosse, e dificuldade para respirar, especialmente em pessoas com asma.",
-            R.drawable.pm10_card// TODO: Usar um ícone mais apropriado
+            R.drawable.pm10_card
         ));
         artigos.add(new Artigo(
             "O que é o Ozônio (O₃)?",
             "Conheça o 'poluente do bom tempo' e seus riscos.",
             "O ozônio ao nível do solo é um gás irritante formado pela reação da luz solar com outros poluentes. Ele é um dos principais componentes da 'névoa fotoquímica' e pode causar dor no peito, tosse, irritação na garganta e agravar doenças respiratórias como a asma.",
-            R.drawable.ozonio_card // TODO: Usar um ícone mais apropriado
+            R.drawable.ozonio_card
         ));
         artigos.add(new Artigo(
             "O que é o Dióxido de Nitrogênio (NO₂)?",
             "Entenda este gás comum em áreas urbanas.",
             "O NO₂ é um gás avermelhado-marrom emitido principalmente pela queima de combustíveis em veículos e usinas de energia. A exposição a curto prazo pode agravar doenças respiratórias, enquanto a exposição a longo prazo pode contribuir para o desenvolvimento de asma.",
-            R.drawable.nitrogenio_card // TODO: Usar um ícone mais apropriado
+            R.drawable.nitrogenio_card
         ));
         artigos.add(new Artigo(
             "O que é o Dióxido de Enxofre (SO₂)?",
             "Saiba mais sobre este poluente industrial.",
             "O SO₂ é um gás incolor com um cheiro forte, emitido principalmente pela queima de combustíveis fósseis em usinas de energia e processos industriais. Ele pode irritar o sistema respiratório e agravar a asma, especialmente durante atividades físicas.",
-            R.drawable.dioxido_de_enxofre_card // TODO: Usar um ícone mais apropriado
+            R.drawable.dioxido_de_enxofre_card
         ));
         artigos.add(new Artigo(
             "O que é o Monóxido de Carbono (CO)?",
             "Conheça os perigos do 'assassino silencioso'.",
             "O CO é um gás inodoro e incolor produzido pela queima incompleta de combustíveis. Em altas concentrações, ele reduz a quantidade de oxigênio que pode ser transportada no sangue, o que é especialmente perigoso para pessoas com doenças cardíacas e respiratórias.",
-            R.drawable.carbono_card // TODO: Usar um ícone mais apropriado
+            R.drawable.carbono_card
         ));
 
         // Artigos Originais

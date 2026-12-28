@@ -6,12 +6,22 @@
         <item name="android:background">#162040</item>
         <item name="android:textColor">#FFFFFF</item>
         <item name="android:windowTitleStyle">@style/DialogTitleStyle</item>
+        <item name="buttonBarPositiveButtonStyle">@style/BotaoDoDialogo</item>
+        <item name="buttonBarNegativeButtonStyle">@style/BotaoDoDialogo</item>
+        <item name="buttonBarNeutralButtonStyle">@style/BotaoDoDialogo</item>
+        <item name="android:buttonBarPositiveButtonStyle">@style/BotaoDoDialogo</item>
+        <item name="android:buttonBarNegativeButtonStyle">@style/BotaoDoDialogo</item>
+        <item name="android:buttonBarNeutralButtonStyle">@style/BotaoDoDialogo</item>
     </style>
 
     <style name="DialogTitleStyle" parent="Base.DialogWindowTitle.AppCompat">
         <item name="android:textColor">#FFFFFF</item>
         <item name="android:textSize">18sp</item>
         <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="BotaoDoDialogo" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+        <item name="android:textColor">@color/turquoise_light</item>
     </style>
 
 </resources>

@@ -11,7 +11,8 @@ import java.io.File;
 import java.util.Map;
 
 import br.fmu.projetoasthmaspace.Core.Domain.Log.SharedPreferencesKeys;
-import br.fmu.projetoasthmaspace.Core.Util.AlarmeLembreteUtil;
+import br.fmu.projetoasthmaspace.Core.Util.UltimaLocalizacao;
+import br.fmu.projetoasthmaspace.Data.worker.LembreteScheduler;
 
 public class UserSessionManager {
 
@@ -152,7 +153,8 @@ public class UserSessionManager {
 
 
     public void clear(Context context) {
-        AlarmeLembreteUtil.cancelarTodos(context);
+        LembreteScheduler.cancelarTodos(context);
+        UltimaLocalizacao.apagar(context);
         prefs.edit().clear().apply();
     }
 

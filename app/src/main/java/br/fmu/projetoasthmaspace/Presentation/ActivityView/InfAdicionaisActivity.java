@@ -6,14 +6,12 @@ import android.util.Log;
 import android.view.View;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.gson.Gson;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import br.fmu.projetoasthmaspace.Core.Util.ValidadorCadastro;
 import br.fmu.projetoasthmaspace.Data.Service.ViaCep.ApiViaCep;
 import br.fmu.projetoasthmaspace.Core.Domain.Cliente.DadosCadastroCliente;
 import br.fmu.projetoasthmaspace.Core.Domain.Cliente.DadosDetalhamentoCliente;
@@ -47,7 +45,7 @@ public class InfAdicionaisActivity extends BaseActivity  {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
+        ocuparTelaInteira();
         binding = ActivityInfAdicionaisBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
@@ -114,7 +112,6 @@ public class InfAdicionaisActivity extends BaseActivity  {
 
                 ViaCepResponse dados = response.body();
                 Log.d("VIA_CEP", "erro field: " + dados.erro);
-                Log.d("VIA_CEP", "logradouro: " + dados.logradouro);
 
                 if (Boolean.TRUE.equals(dados.erro)) {
                     Toast.makeText(InfAdicionaisActivity.this,
@@ -127,10 +124,6 @@ public class InfAdicionaisActivity extends BaseActivity  {
                 binding.editTextBairro.setText(dados.bairro);
                 binding.editTextCidade.setText(dados.localidade);
                 binding.editTextEstado.setText(dados.uf);
-
-                if (dados.complemento != null && !dados.complemento.isEmpty()) {
-                    binding.editTextComplemento.setText(dados.complemento);
-                }
 
                 binding.editTextNumero.requestFocus();
             }
@@ -153,6 +146,18 @@ public class InfAdicionaisActivity extends BaseActivity  {
     }
 
     private void enviarCadastro() {
+        String contato = binding.editTextContatoEmerg.getText().toString();
+        String erroContato = ValidadorCadastro.erroTelefone(contato);
+        if (erroContato != null) {
+            binding.editTextContatoEmerg.setError(erroContato);
+            binding.editTextContatoEmerg.requestFocus();
+            Toast.makeText(this, erroContato, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Evita enviar duas vezes; volta a ser liberado se o cadastro falhar
+        binding.btnConcluir.setEnabled(false);
+
         DadosEndereco endereco = new DadosEndereco(
                 binding.editTextLogradouro.getText().toString(),
                 binding.editTextBairro.getText().toString(),
@@ -174,7 +179,7 @@ public class InfAdicionaisActivity extends BaseActivity  {
                 endereco,
                 coletarProblemasRespiratorios(),
                 binding.editTextMedicamentos.getText().toString(),
-                binding.editTextContatoEmerg.getText().toString()
+                ValidadorCadastro.soDigitos(contato)
         );
 
         api = ApiClient.getApiService(getApplicationContext());
@@ -189,23 +194,18 @@ public class InfAdicionaisActivity extends BaseActivity  {
                     session.saveNome(usuarioCriado.getNome());
                     fazerLoginAutomatico(session, email, senha);
                 } else {
-                    try {
-                        Gson gson = new Gson();
-                        String erroJson = response.errorBody().string();
-                        ErroPadrao erro = gson.fromJson(erroJson, ErroPadrao.class);
-                        Toast.makeText(InfAdicionaisActivity.this, erro.mensagem, Toast.LENGTH_LONG).show();
-                    } catch (Exception e) {
-                        Toast.makeText(InfAdicionaisActivity.this,
-                                "Erro ao processar resposta do servidor",
-                                Toast.LENGTH_LONG).show();
-                    }
+                    binding.btnConcluir.setEnabled(true);
+                    Toast.makeText(InfAdicionaisActivity.this,
+                            ErroPadrao.mensagem(response, "Não foi possível concluir o cadastro. Tente de novo."),
+                            Toast.LENGTH_LONG).show();
                 }
             }
 
             @Override
             public void onFailure(Call<DadosDetalhamentoCliente> call, Throwable t) {
+                binding.btnConcluir.setEnabled(true);
                 Toast.makeText(InfAdicionaisActivity.this,
-                        "Falha de conexão: " + t.getMessage(),
+                        "Falha de conexão. Tente de novo.",
                         Toast.LENGTH_LONG).show();
             }
         });

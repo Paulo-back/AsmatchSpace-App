@@ -7,6 +7,8 @@ public class LembreteTemplateRequest {
     public String dataFim;
     public String tipoRecorrencia;
     public String diasSemana;
+    /** O servidor mantém a data final quando ela não é enviada; true pede para apagá-la. */
+    public Boolean removerDataFim;
 
     // Lembrete simples (sem recorrência)
     public LembreteTemplateRequest(String titulo, String horario, String dataInicio) {

@@ -24,7 +24,7 @@ public class QualidadeArReceiver extends BroadcastReceiver {
                 .build();
         WorkManager.getInstance(context)
                 .enqueueUniqueWork(
-                        "qualidade_ar_check",
+                        NotificacaoScheduler.TRABALHO,
                         ExistingWorkPolicy.KEEP,
                         workRequest
                 );

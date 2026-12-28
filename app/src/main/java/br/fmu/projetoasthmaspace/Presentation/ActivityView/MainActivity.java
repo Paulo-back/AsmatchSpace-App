@@ -1,24 +1,19 @@
 package br.fmu.projetoasthmaspace.Presentation.ActivityView;
 
-import android.content.Context;
+import android.Manifest;
 import android.content.Intent;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.graphics.BitmapShader;
-import android.graphics.Canvas;
-import android.graphics.Paint;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.Rect;
-import android.graphics.Shader;
-import android.graphics.drawable.BitmapDrawable;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.PowerManager;
-import android.provider.Settings;
 import android.util.Log;
 import android.view.View;
-import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -27,19 +22,19 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
-import java.io.File;
-import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.List;
 
+import br.fmu.projetoasthmaspace.Presentation.FotoDePerfil;
 import br.fmu.projetoasthmaspace.Core.Navegation.NavegacaoCallback;
 import br.fmu.projetoasthmaspace.Core.Session.UserServiceHelper;
 import br.fmu.projetoasthmaspace.Core.Domain.Cliente.DadosDetalhamentoCliente;
 import br.fmu.projetoasthmaspace.Core.Session.UserSessionManager;
+import br.fmu.projetoasthmaspace.Core.Util.PermissoesLembrete;
 import br.fmu.projetoasthmaspace.Presentation.Fragment.DiarioSintomasFragment;
 import br.fmu.projetoasthmaspace.Presentation.Fragment.EducativoFragment;
+import br.fmu.projetoasthmaspace.Presentation.Fragment.LembretesFragment;
+import br.fmu.projetoasthmaspace.Presentation.Fragment.PerfilFragment;
+import br.fmu.projetoasthmaspace.Presentation.Fragment.TarefasFragment;
+import br.fmu.projetoasthmaspace.Presentation.Fragment.TelaInicialFragment;
 import br.fmu.projetoasthmaspace.R;
 import br.fmu.projetoasthmaspace.Data.Service.Client.ApiClient;
 import br.fmu.projetoasthmaspace.databinding.ActivityMainBinding;
@@ -49,35 +44,27 @@ import retrofit2.Response;
 
 public class MainActivity extends AppCompatActivity implements NavegacaoCallback {
 
-    ActivityMainBinding binding;
+    private ActivityMainBinding binding;
 
     // Fragments mantidos vivos — nunca recriados ao trocar de aba
-    private final TelaInicialFragment  fragHome      = new TelaInicialFragment();
-    private final LembretesActivity    fragLembretes = new LembretesActivity();
-    private final TarefasActivity      fragTarefas   = new TarefasActivity();
-    private final DiarioSintomasFragment fragDiario  = new DiarioSintomasFragment();
-    private final EducativoFragment    fragEducativo  = new EducativoFragment();
+    private Fragment fragHome;
+    private Fragment fragLembretes;
+    private Fragment fragTarefas;
+    private Fragment fragDiario;
+    private Fragment fragEducativo;
+
+    private static final String KEY_ABA_ATIVA = "aba_ativa";
 
     private Fragment fragAtivo;
 
-    // -------------------------------------------------------------------------
-    // Legado — lista estática usada em outras partes do app
-    // -------------------------------------------------------------------------
-    public static class Lembrete {
-        public String titulo;
-        public String horario;
-        public Date data;
-        public boolean concluida;
+    private static final String KEY_PERMISSOES_EXPLICADAS = "permissoes_lembrete_explicadas";
+    private static final String KEY_NOTIFICACAO_PEDIDA    = "permissao_notificacao_pedida";
 
-        public Lembrete(String titulo, String horario, Date data) {
-            this.titulo   = titulo;
-            this.horario  = horario;
-            this.data     = data;
-            this.concluida = false;
-        }
-    }
+    private AlertDialog dialogoPermissao;
 
-    public static List<Lembrete> listaDeLembretes = new ArrayList<>();
+    private final ActivityResultLauncher<String> pedidoDeNotificacao = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(),
+            liberada -> { if (liberada) pedirAlarmeExato(); });
 
     // -------------------------------------------------------------------------
     // onCreate
@@ -111,9 +98,8 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
 
             return WindowInsetsCompat.CONSUMED;
         });
-        solicitarIgnorarOtimizacaoBateria();
-        tratarIntentDeNotificacao(getIntent());
-
+        // Ao recriar a tela, o intent antigo volta com o extra e reabriria as notificações
+        if (savedInstanceState == null) tratarIntentDeNotificacao(getIntent());
 
 
         // Validação do token
@@ -129,9 +115,9 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
             @Override
             public void onResponse(Call<DadosDetalhamentoCliente> call,
                                    Response<DadosDetalhamentoCliente> response) {
+                // Token recusado (401) é tratado no AuthInterceptor; outros erros mantêm a sessão
                 if (!response.isSuccessful()) {
-                    session.clear(MainActivity.this);
-                    redirecionarParaLogin();
+                    Log.w("MainActivity", "Token não validado, resposta " + response.code());
                 }
             }
             @Override
@@ -140,33 +126,29 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
             }
         });
 
-        if (listaDeLembretes.isEmpty()) preencherLembretesExemplo();
-
         // Adiciona todos os fragments de uma vez, escondendo os que não são o inicial
         FragmentManager fm = getSupportFragmentManager();
         FragmentTransaction ft = fm.beginTransaction();
-        ft.add(R.id.frameLayout, fragHome,      "HOME");
-        ft.add(R.id.frameLayout, fragLembretes, "LEMBRETES");
-        ft.add(R.id.frameLayout, fragTarefas,   "TAREFAS");
-        ft.add(R.id.frameLayout, fragDiario,    "DIARIO");
-        ft.add(R.id.frameLayout, fragEducativo, "EDUCATIVO");
-        ft.hide(fragLembretes);
-        ft.hide(fragTarefas);
-        ft.hide(fragDiario);
-        ft.hide(fragEducativo);
-        ft.commit();
+        fragHome      = restaurarOuAdicionar(ft, "HOME",      new TelaInicialFragment());
+        fragLembretes = restaurarOuAdicionar(ft, "LEMBRETES", new LembretesFragment());
+        fragTarefas   = restaurarOuAdicionar(ft, "TAREFAS",   new TarefasFragment());
+        fragDiario    = restaurarOuAdicionar(ft, "DIARIO",    new DiarioSintomasFragment());
+        fragEducativo = restaurarOuAdicionar(ft, "EDUCATIVO", new EducativoFragment());
+        if (!ft.isEmpty()) ft.commit();
         getSupportFragmentManager().addOnBackStackChangedListener(() -> {
             if (getSupportFragmentManager().getBackStackEntryCount() == 0) {
-                carregarFotoPerfilToolbar();
+                FotoDePerfil.mostrar(binding.toolbarPerfilIcon);
             }
         });
 
-        fragAtivo = fragHome;
+        Fragment abaAnterior = savedInstanceState == null ? null
+                : fm.findFragmentByTag(savedInstanceState.getString(KEY_ABA_ATIVA));
+        fragAtivo = abaAnterior != null ? abaAnterior : fragHome;
 
         // Perfil — ainda usa replace pois é uma tela separada
         binding.toolbarPerfilContainer.setOnClickListener(v -> {
             Log.d("MainActivity", "perfil clicado");
-            mostrarFragmentAvulso(new PerfilActivity());
+            mostrarFragmentAvulso(new PerfilFragment());
             binding.bottomNavigationView.getMenu().setGroupCheckable(0, true, false);
             for (int i = 0; i < binding.bottomNavigationView.getMenu().size(); i++) {
                 binding.bottomNavigationView.getMenu().getItem(i).setChecked(false);
@@ -185,39 +167,14 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
             else if (id == R.id.navigation_educativo) mostrarFragment(fragEducativo);
             return true;
         });
-
-        carregarNomeUsuario();
     }
     @Override
     protected void onResume() {
         super.onResume();
-        carregarFotoPerfilToolbar();
+        FotoDePerfil.mostrar(binding.toolbarPerfilIcon);
+        carregarNomeUsuario(); // pode ter mudado em Informações Pessoais
     }
 
-
-    private void carregarFotoPerfilToolbar() {
-        String path = new UserSessionManager(this).getFotoPath();
-        if (path == null) return;
-
-        File arquivo = new File(path);
-        if (!arquivo.exists()) return;
-
-        try {
-            InputStream is = getContentResolver().openInputStream(Uri.fromFile(arquivo));
-            Bitmap original = BitmapFactory.decodeStream(is);
-
-            // Remove o tint corretamente (ImageViewCompat em vez de setColorFilter)
-            androidx.core.widget.ImageViewCompat.setImageTintList(
-                    binding.toolbarPerfilIcon, null
-            );
-
-            binding.toolbarPerfilIcon.setImageDrawable(
-                    new BitmapDrawable(getResources(), recortarCirculo(original))
-            );
-        } catch (Exception e) {
-            Log.e("MainActivity", "Erro ao carregar foto toolbar: " + e.getMessage());
-        }
-    }
 
     // Chamado quando o app já está aberto e chega uma nova notificação
     @Override
@@ -235,23 +192,24 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
         }
     }
 
-    private Bitmap recortarCirculo(Bitmap bitmap) {
-        int tamanho = Math.min(bitmap.getWidth(), bitmap.getHeight());
-        Bitmap saida = Bitmap.createBitmap(tamanho, tamanho, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(saida);
-        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        paint.setShader(new BitmapShader(
-                Bitmap.createScaledBitmap(bitmap, tamanho, tamanho, true),
-                Shader.TileMode.CLAMP, Shader.TileMode.CLAMP
-        ));
-        canvas.drawCircle(tamanho / 2f, tamanho / 2f, tamanho / 2f, paint);
-        return saida;
-    }
-
-
     // -------------------------------------------------------------------------
     // Navegação
     // -------------------------------------------------------------------------
+
+    /** Ao recriar a tela (giro, tema, volta do segundo plano), o Android já restaurou as abas. */
+    private Fragment restaurarOuAdicionar(FragmentTransaction ft, String tag, Fragment nova) {
+        Fragment restaurada = getSupportFragmentManager().findFragmentByTag(tag);
+        if (restaurada != null) return restaurada;
+        ft.add(R.id.frameLayout, nova, tag);
+        if (!"HOME".equals(tag)) ft.hide(nova);
+        return nova;
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (fragAtivo != null) outState.putString(KEY_ABA_ATIVA, fragAtivo.getTag());
+    }
 
     /** Troca entre os fragments fixos usando show/hide — sem recriar. */
     private void mostrarFragment(Fragment alvo) {
@@ -281,7 +239,6 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
         UserSessionManager session = new UserSessionManager(this);
         String nomeCompleto = session.getNome();
         String token = session.getToken();
-        Log.d("MainActivity", "getNome retornou: " + nomeCompleto);
 
         if (nomeCompleto != null && !nomeCompleto.trim().isEmpty()) {
             String primeiroNome = nomeCompleto.split(" ")[0];
@@ -291,7 +248,6 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
             UserServiceHelper.buscarNomeUsuario(this, new UserServiceHelper.NomeCallback() {
                 @Override
                 public void onSuccess(String nome) {
-                    Log.d("MainActivity", "buscarNome onSuccess: " + nome);
                     session.saveNome(nome);
                     runOnUiThread(() -> {
                         String primeiroNome = nome.split(" ")[0];
@@ -308,23 +264,6 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
         }
     }
 
-    private void preencherLembretesExemplo() {
-        Date hoje = new Date();
-        listaDeLembretes.add(new Lembrete("Usar Inalador Preventivo", "08:00", hoje));
-        listaDeLembretes.add(new Lembrete("Medir pico de fluxo",      "08:15", hoje));
-        listaDeLembretes.add(new Lembrete("Tomar antialérgico",        "12:00", hoje));
-        listaDeLembretes.add(new Lembrete("Usar Inalador Preventivo",  "20:00", hoje));
-
-        Calendar cal = Calendar.getInstance();
-        cal.add(Calendar.DAY_OF_YEAR, -1);
-        Date ontem = cal.getTime();
-
-        Lembrete l1 = new Lembrete("Tomar Comprimido",         "22:00", ontem); l1.concluida = true;
-        Lembrete l2 = new Lembrete("Usar Inalador de Alívio",  "15:30", ontem); l2.concluida = true;
-        listaDeLembretes.add(l1);
-        listaDeLembretes.add(l2);
-    }
-
     private void redirecionarParaLogin() {
         Intent intent = new Intent(this, LoginActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
@@ -332,20 +271,82 @@ public class MainActivity extends AppCompatActivity implements NavegacaoCallback
         finish();
     }
 
-    private void solicitarIgnorarOtimizacaoBateria() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-            if (pm != null && !pm.isIgnoringBatteryOptimizations(getPackageName())) {
-                Intent intent = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
-                intent.setData(Uri.parse("package:" + getPackageName()));
-                startActivity(intent);
-            }
+    // -------------------------------------------------------------------------
+    // Permissões dos lembretes
+    // -------------------------------------------------------------------------
+
+    /** Explica e pede uma única vez. Depois disso, o aviso na aba Lembretes assume. */
+    public void explicarPermissoesDeLembrete() {
+        SharedPreferences config = getSharedPreferences("CONFIG", MODE_PRIVATE);
+        boolean tudoLiberado = PermissoesLembrete.notificacaoLiberada(this, PermissoesLembrete.CANAL_LEMBRETES)
+                && PermissoesLembrete.alarmeExatoLiberado(this);
+        if (tudoLiberado || config.getBoolean(KEY_PERMISSOES_EXPLICADAS, false)
+                || isFinishing() || dialogoPermissao != null) return;
+
+        dialogoPermissao = new AlertDialog.Builder(this, R.style.DialogTheme)
+                .setTitle(R.string.permissao_lembrete_titulo)
+                .setMessage(R.string.permissao_lembrete_texto)
+                .setPositiveButton(R.string.ativar, (d, w) -> ativarPermissoesDeLembrete())
+                .setNegativeButton(R.string.agora_nao, null)
+                .setOnDismissListener(d -> {
+                    // Fechar por rotação ou saída da tela não conta como resposta
+                    if (!isChangingConfigurations() && !isFinishing()) {
+                        config.edit().putBoolean(KEY_PERMISSOES_EXPLICADAS, true).apply();
+                    }
+                })
+                .show();
+    }
+
+    /** Leva à próxima permissão que falta: primeiro a notificação, depois o alarme exato. */
+    public void ativarPermissoesDeLembrete() {
+        if (PermissoesLembrete.notificacaoLiberada(this, PermissoesLembrete.CANAL_LEMBRETES)) {
+            pedirAlarmeExato();
+            return;
+        }
+
+        SharedPreferences config = getSharedPreferences("CONFIG", MODE_PRIVATE);
+        boolean faltaPermissao = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED;
+        // Depois de duas recusas o Android não mostra mais a pergunta: só resta a tela de configurações
+        boolean podePerguntar = faltaPermissao
+                && (!config.getBoolean(KEY_NOTIFICACAO_PEDIDA, false)
+                || shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS));
+
+        if (podePerguntar) {
+            config.edit().putBoolean(KEY_NOTIFICACAO_PEDIDA, true).apply();
+            pedidoDeNotificacao.launch(Manifest.permission.POST_NOTIFICATIONS);
+        } else {
+            startActivity(PermissoesLembrete.telaDeNotificacoes(this));
         }
     }
 
-        @Override
-        public void navegarParaEducativo () {
-            mostrarFragment(fragEducativo);
-            binding.bottomNavigationView.setSelectedItemId(R.id.navigation_educativo);
-        }
+    private void pedirAlarmeExato() {
+        if (PermissoesLembrete.alarmeExatoLiberado(this) || isFinishing()) return;
+
+        dialogoPermissao = new AlertDialog.Builder(this, R.style.DialogTheme)
+                .setTitle(R.string.permissao_alarme_titulo)
+                .setMessage(R.string.permissao_alarme_texto)
+                .setPositiveButton(R.string.abrir_configuracao, (d, w) ->
+                        startActivity(PermissoesLembrete.telaDeAlarmeExato(this)))
+                .setNegativeButton(R.string.agora_nao, null)
+                .show();
     }
+
+    @Override
+    protected void onDestroy() {
+        if (dialogoPermissao != null) dialogoPermissao.dismiss();
+        super.onDestroy();
+    }
+
+    @Override
+    public void navegarParaEducativo() {
+        mostrarFragment(fragEducativo);
+        binding.bottomNavigationView.setSelectedItemId(R.id.navigation_educativo);
+    }
+
+    @Override
+    public void navegarParaDiario() {
+        binding.bottomNavigationView.setSelectedItemId(R.id.navigation_diario);
+    }
+}

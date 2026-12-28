@@ -1,10 +1,10 @@
 package br.fmu.projetoasthmaspace.Data.Service.QualityAir;
 
 import br.fmu.projetoasthmaspace.BuildConfig;
+import br.fmu.projetoasthmaspace.Data.Service.Client.HttpLogs;
 import okhttp3.HttpUrl;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
-import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
@@ -23,6 +23,8 @@ public class ApiOpenWeather {
         if (retrofit == null) {
 
             OkHttpClient client = new OkHttpClient.Builder()
+                    // Antes do interceptor da chave, para o appid não aparecer no log
+                    .addInterceptor(HttpLogs.criar())
                     .addInterceptor(chain -> {
                         Request original = chain.request();
                         HttpUrl url = original.url().newBuilder()
@@ -33,12 +35,9 @@ public class ApiOpenWeather {
                                 .url(url)
                                 .build();
 
-                        return chain.proceed(request);
+                        // Devolve a resposta com a URL original: o log também mostra a URL da resposta
+                        return chain.proceed(request).newBuilder().request(original).build();
                     })
-                    .addInterceptor(
-                            new HttpLoggingInterceptor()
-                                    .setLevel(HttpLoggingInterceptor.Level.BODY)
-                    )
                     .build();
 
             retrofit = new Retrofit.Builder()

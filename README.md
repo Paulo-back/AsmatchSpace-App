@@ -121,6 +121,9 @@ git clone https://github.com/Paulo-back/AsmatchSpace-App.git
 # Configure o local.properties com sua chave da API OpenWeather:
 # OPENWEATHER_API_KEY=sua_chave_aqui
 
+# Só para gerar o APK de release: copie keystore.properties.example
+# para keystore.properties e preencha os dados do keystore
+
 # Execute no dispositivo/emulador
 ```
 

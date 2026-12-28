@@ -7,14 +7,12 @@ import br.fmu.projetoasthmaspace.Core.Domain.Lembretes.LembreteTemplate;
 import br.fmu.projetoasthmaspace.Core.Domain.Lembretes.LembreteTemplateRequest;
 import br.fmu.projetoasthmaspace.Core.Util.AlterarSenhaRequest;
 import br.fmu.projetoasthmaspace.Core.Util.AtualizarRequest;
-import br.fmu.projetoasthmaspace.Core.Domain.Cliente.ClienteResponse;
 import br.fmu.projetoasthmaspace.Core.Domain.Cliente.DadosCadastroCliente;
 import br.fmu.projetoasthmaspace.Core.Domain.Cliente.DadosDetalhamentoCliente;
 import br.fmu.projetoasthmaspace.Core.Domain.Diario.DiarioRequest;
 import br.fmu.projetoasthmaspace.Core.Domain.Diario.DiarioResponse;
 import br.fmu.projetoasthmaspace.Core.Domain.Log.LoginRequest;
 import br.fmu.projetoasthmaspace.Core.Domain.Log.TokenResponse;
-import br.fmu.projetoasthmaspace.Core.Domain.Log.UsuarioResponse;
 import br.fmu.projetoasthmaspace.Core.Util.MensagemResponse;
 import br.fmu.projetoasthmaspace.Core.Util.PaginaResponse;
 import br.fmu.projetoasthmaspace.Core.Util.RedefinirSenhaComCodigoRequest;
@@ -41,9 +39,6 @@ public interface ApiService {
     Call<DadosDetalhamentoCliente> cadastrarCliente(@Body DadosCadastroCliente request);
 
     @PUT("clientes/atualizar")
-    Call<ClienteResponse> atualizarCliente(@Body AtualizarRequest request);
-
-    @PUT("clientes/atualizar")
     Call<DadosDetalhamentoCliente> atualizarPerfil(@Body AtualizarRequest request);
 
     @PUT("clientes/senha")
@@ -57,14 +52,6 @@ public interface ApiService {
 
     @GET("clientes/me/id")
     Call<Long> getMeuId();
-
-//    @GET("clientes/me")
-//    Call<DadosDetalhamentoCliente> getMeuPerfil(
-//            @Header("Authorization") String token
-//    );
-
-    @GET("/usuarios/me")
-    Call<UsuarioResponse> getUsuarioLogado();
 
 
     // -------- DIÁRIO DE SINTOMAS --------

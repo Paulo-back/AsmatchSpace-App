@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:padding="12dp"
@@ -19,7 +20,7 @@
             android:id="@+id/item_titulo"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Título do Sintoma"
+            tools:text="Título do Sintoma"
             android:textColor="@color/white"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -29,7 +30,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Intensidade: Moderada"
+            tools:text="Intensidade: Moderada"
             android:textColor="#D0FFFFFF"
             android:textSize="14sp"/>
 
@@ -38,7 +39,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Descrição dos sintomas..."
+            tools:text="Descrição dos sintomas..."
             android:textColor="#B3FFFFFF"
             android:ellipsize="end"
             android:maxLines="1" />
@@ -51,7 +52,7 @@
         android:layout_alignParentEnd="true"
         android:layout_centerVertical="true"
         android:layout_marginStart="16dp"
-        android:text="14:30"
+        tools:text="14:30"
         android:textColor="@color/white"
         android:textSize="14sp" />
 

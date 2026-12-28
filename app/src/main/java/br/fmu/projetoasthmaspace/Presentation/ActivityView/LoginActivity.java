@@ -5,13 +5,9 @@ import android.os.Bundle;
 
 import android.text.method.HideReturnsTransformationMethod;
 import android.text.method.PasswordTransformationMethod;
-import android.widget.EditText;
-import android.widget.ImageButton;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.splashscreen.SplashScreen;
 import androidx.core.view.ViewCompat;
@@ -51,7 +47,7 @@ public class LoginActivity extends BaseActivity {
             return;
         }
 
-        EdgeToEdge.enable(this);
+        ocuparTelaInteira();
         binding = ActivityLoginBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
@@ -110,7 +106,7 @@ public class LoginActivity extends BaseActivity {
     }
 
     private void fazerLogin() {
-        String email = binding.editTextEmail.getText().toString();
+        String email = binding.editTextEmail.getText().toString().trim();
         String senha = binding.editTextSenha.getText().toString();
 
         if (email.isEmpty() || senha.isEmpty()) {

@@ -27,14 +27,14 @@
             android:src="@drawable/ic_arrow_back"
             app:tint="#4FC3F7"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Voltar"
+            android:contentDescription="@string/voltar"
             android:padding="8dp" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Ajuda"
+            android:text="@string/ajuda"
             android:textColor="#FFFFFF"
             android:textSize="22sp"
             android:textStyle="bold"
@@ -79,14 +79,14 @@
                     android:padding="20dp">
 
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🫁" android:textSize="28sp" android:layout_marginEnd="12dp"/>
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="O que é o Asthma Space?" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/icone_pulmao" android:textSize="28sp" android:layout_marginEnd="12dp"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/ajuda_sobre_titulo" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold"/>
                     </LinearLayout>
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="O Asthma Space é um aplicativo criado para ajudar pacientes com asma a monitorar sua saúde, registrar sintomas e manter suas informações médicas organizadas em um só lugar."
+                        android:text="@string/ajuda_sobre_texto"
                         android:textColor="#8EADD4"
                         android:textSize="14sp"
                         android:lineSpacingExtra="4dp"/>
@@ -98,7 +98,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="FUNCIONALIDADES"
+                android:text="@string/funcionalidades_secao"
                 android:textColor="#4FC3F7"
                 android:textSize="11sp"
                 android:textStyle="bold"
@@ -116,10 +116,10 @@
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
 
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="👤" android:textSize="22sp" android:layout_marginEnd="12dp"/>
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Informações Pessoais" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/icone_pessoa" android:textSize="22sp" android:layout_marginEnd="12dp"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/informacoes_pessoais" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
                     </LinearLayout>
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Acesse e edite seus dados pessoais como nome, telefone, endereço, medicamentos em uso e contato de emergência. Mantenha sempre atualizado para facilitar o atendimento médico." android:textColor="#8EADD4" android:textSize="14sp" android:lineSpacingExtra="4dp"/>
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ajuda_informacoes_pessoais_texto" android:textColor="#8EADD4" android:textSize="14sp" android:lineSpacingExtra="4dp"/>
 
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
@@ -135,10 +135,10 @@
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
 
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🩺" android:textSize="22sp" android:layout_marginEnd="12dp"/>
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Histórico de Sintomas" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/icone_estetoscopio" android:textSize="22sp" android:layout_marginEnd="12dp"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/historico_de_sintomas" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
                     </LinearLayout>
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Registre episódios de crise com data, horário e intensidade. Marque os sintomas presentes como tosse, falta de ar ou chiado. Esse histórico pode ser compartilhado com seu médico." android:textColor="#8EADD4" android:textSize="14sp" android:lineSpacingExtra="4dp"/>
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ajuda_historico_texto" android:textColor="#8EADD4" android:textSize="14sp" android:lineSpacingExtra="4dp"/>
 
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
@@ -154,10 +154,10 @@
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
 
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🔔" android:textSize="22sp" android:layout_marginEnd="12dp"/>
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Notificações" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/icone_sino" android:textSize="22sp" android:layout_marginEnd="12dp"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/notificacoes" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
                     </LinearLayout>
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Receba alertas importantes como avisos de qualidade do ar, orientações médicas e comunicados do sistema. Fique sempre informado sobre condições que podem afetar sua respiração." android:textColor="#8EADD4" android:textSize="14sp" android:lineSpacingExtra="4dp"/>
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ajuda_notificacoes_texto" android:textColor="#8EADD4" android:textSize="14sp" android:lineSpacingExtra="4dp"/>
 
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
@@ -173,10 +173,10 @@
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
 
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⚙️" android:textSize="22sp" android:layout_marginEnd="12dp"/>
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Configurações" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/icone_engrenagem" android:textSize="22sp" android:layout_marginEnd="12dp"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/configuracoes" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
                     </LinearLayout>
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Personalize o aplicativo de acordo com suas preferências. Gerencie sua conta, altere senha e controle as permissões do app." android:textColor="#8EADD4" android:textSize="14sp" android:lineSpacingExtra="4dp"/>
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ajuda_configuracoes_texto" android:textColor="#8EADD4" android:textSize="14sp" android:lineSpacingExtra="4dp"/>
 
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
@@ -185,7 +185,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="EMERGÊNCIA"
+                android:text="@string/emergencia_secao"
                 android:textColor="#FF6B6B"
                 android:textSize="11sp"
                 android:textStyle="bold"
@@ -204,10 +204,10 @@
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
 
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🚨" android:textSize="22sp" android:layout_marginEnd="12dp"/>
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Em caso de crise grave" android:textColor="#FF6B6B" android:textSize="15sp" android:textStyle="bold"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/icone_sirene" android:textSize="22sp" android:layout_marginEnd="12dp"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/ajuda_crise_titulo" android:textColor="#FF6B6B" android:textSize="15sp" android:textStyle="bold"/>
                     </LinearLayout>
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Se sentir falta de ar intensa, lábios azulados ou dificuldade para falar, ligue imediatamente para o SAMU (192) ou vá ao pronto-socorro mais próximo. Não espere os sintomas piorarem." android:textColor="#E8A0A0" android:textSize="14sp" android:lineSpacingExtra="4dp"/>
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ajuda_crise_texto" android:textColor="#E8A0A0" android:textSize="14sp" android:lineSpacingExtra="4dp"/>
 
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
@@ -216,7 +216,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="DÚVIDAS FREQUENTES"
+                android:text="@string/duvidas_frequentes_secao"
                 android:textColor="#4FC3F7"
                 android:textSize="11sp"
                 android:textStyle="bold"
@@ -232,8 +232,8 @@
                 app:cardElevation="6dp"
                 app:cardBackgroundColor="#162040">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Como altero minha senha?" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="6dp"/>
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Acesse Configurações > Conta > Alterar senha e siga as instruções." android:textColor="#8EADD4" android:textSize="14sp" android:lineSpacingExtra="4dp"/>
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ajuda_senha_pergunta" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="6dp"/>
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ajuda_senha_resposta" android:textColor="#8EADD4" android:textSize="14sp" android:lineSpacingExtra="4dp"/>
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
@@ -245,8 +245,8 @@
                 app:cardElevation="6dp"
                 app:cardBackgroundColor="#162040">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Meus dados são seguros?" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="6dp"/>
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Sim. Todas as informações são transmitidas de forma criptografada e armazenadas com segurança. Apenas você tem acesso aos seus dados." android:textColor="#8EADD4" android:textSize="14sp" android:lineSpacingExtra="4dp"/>
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ajuda_dados_pergunta" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="6dp"/>
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ajuda_dados_resposta" android:textColor="#8EADD4" android:textSize="14sp" android:lineSpacingExtra="4dp"/>
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
@@ -258,8 +258,8 @@
                 app:cardElevation="6dp"
                 app:cardBackgroundColor="#162040">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Preciso de internet para usar o app?" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="6dp"/>
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Sim. O Asthma Space precisa de conexão com a internet para sincronizar seus dados com o servidor e exibir notificações atualizadas." android:textColor="#8EADD4" android:textSize="14sp" android:lineSpacingExtra="4dp"/>
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ajuda_internet_pergunta" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="6dp"/>
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ajuda_internet_resposta" android:textColor="#8EADD4" android:textSize="14sp" android:lineSpacingExtra="4dp"/>
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 

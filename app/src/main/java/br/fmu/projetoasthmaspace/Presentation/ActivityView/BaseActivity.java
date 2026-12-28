@@ -1,9 +1,12 @@
 package br.fmu.projetoasthmaspace.Presentation.ActivityView;
 
+import android.graphics.Color;
 import android.os.Build;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 
+import androidx.activity.EdgeToEdge;
+import androidx.activity.SystemBarStyle;
 import androidx.appcompat.app.AppCompatActivity;
 
 public abstract class BaseActivity extends AppCompatActivity {
@@ -14,6 +17,12 @@ public abstract class BaseActivity extends AppCompatActivity {
         if (hasFocus) {
             configurarImmersiveMode();
         }
+    }
+
+    /** O padrão do EdgeToEdge segue o tema do celular e deixaria hora e bateria escuras sobre o azul. */
+    protected void ocuparTelaInteira() {
+        SystemBarStyle iconesClaros = SystemBarStyle.dark(Color.TRANSPARENT);
+        EdgeToEdge.enable(this, iconesClaros, iconesClaros);
     }
 
     private void configurarImmersiveMode() {

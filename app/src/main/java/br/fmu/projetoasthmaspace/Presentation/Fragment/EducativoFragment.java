@@ -64,8 +64,14 @@ public class EducativoFragment extends Fragment {
         // Artigo sobre AQI (agora no topo)
         artigos.add(new Artigo(
             "O que é o Índice de Qualidade do Ar (AQI)?",
-            "Entenda como o AQI traduz os níveis de poluição em um indicador de saúde.",
-            "O Índice de Qualidade do Ar (AQI) é uma escala numérica usada para comunicar ao público quão poluído o ar está atualmente ou quão poluído se prevê que se torne. À medida que o AQI aumenta, um percentual maior da população pode sentir efeitos adversos à saúde. Os valores vão de 0 (Bom) a mais de 300 (Perigoso), e cada nível corresponde a uma recomendação de saúde específica, ajudando você a tomar decisões para proteger seu sistema respiratório.",
+            "Entenda a escala de 1 a 5 que aparece no aplicativo.",
+            "O Índice de Qualidade do Ar (AQI) resume em um número a poluição do ar. Aqui no Asthma Space ele vai de 1 a 5: quanto maior o número, pior o ar.\n\n" +
+                    "🟢 1 – Bom: ar limpo, sem restrições.\n\n" +
+                    "🟡 2 – Razoável: seguro para a maioria. Se você é sensível, evite esforço prolongado.\n\n" +
+                    "🟠 3 – Moderado: pode causar desconforto. Prefira atividades em local fechado.\n\n" +
+                    "🔴 4 – Ruim: evite atividades ao ar livre e tenha seus medicamentos por perto.\n\n" +
+                    "🟣 5 – Muito ruim: evite sair e procure atendimento ao menor sinal de crise.\n\n" +
+                    "💡 Outros aplicativos e sites podem usar uma escala de 0 a 500. Os números não são equivalentes: um \"5\" lá é ar bom, e aqui é o pior nível.",
             R.drawable.aqi_card
         ));
         
@@ -108,19 +114,19 @@ public class EducativoFragment extends Fragment {
         ));
 
         // Artigos Originais
-        artigos.add(new Artigo("Aonde Guardar seu Inalador", "Um guia sobre os melhores locais para armazenar seu inalador.",
+        artigos.add(new Artigo("Onde Guardar seu Inalador", "Um guia sobre os melhores locais para armazenar seu inalador.",
                 "Um guia sobre os melhores locais para armazenar seu inalador.\n\n" +
                         "Guardar o inalador corretamente garante que ele funcione quando você precisar.\n\n" +
                         "✅ Recomendado: temperatura ambiente (15°C–25°C), dentro de estojo na bolsa ou na cabeceira da cama.\n\n" +
                         "❌ Evite: porta-luvas do carro (calor), banheiro (umidade) e geladeira (frio reduz eficácia).\n\n" +
                         "\uD83D\uDCA1 Agite antes de usar e verifique sempre a validade.", R.drawable.inalador_guardar_card));
-        artigos.add(new Artigo("Como Limpar seu Espaçador",
-                "Um guia passo a passo para manter seu Inalador limpo.",
-                        "Um guia passo a passo para manter seu inalador limpo.\n\n" +
-                        "Limpe o inalador semanalmente para evitar acúmulo de resíduos e garantir a dose correta.\n\n" +
-                        "\uD83E\uDDFC Como limpar: desmonte, mergulhe em água morna com detergente neutro por 15 min, enxágue e seque ao ar livre. Não esfregue — cria eletrostática.\n\n" +
-                        "⚠\uFE0F Substitua a cada 6–12 meses ou se aparecerem rachaduras.\n\n" +
-                        "\uD83D\uDCA1 Após limpar, faça um jato de teste antes de usar.\n\n", R.drawable.inalador_limpo_card));
+        artigos.add(new Artigo("Como Limpar seu Espaçador e seu Inalador",
+                "Cada peça tem um cuidado diferente.",
+                "🧼 Espaçador: desmonte e lave com água morna e detergente neutro. Não use esponja, álcool nem água quente. Deixe secar ao ar, sem passar pano, e só monte quando estiver bem seco.\n\n" +
+                        "💨 Inalador em spray (bombinha): retire o frasco de metal e não o molhe. Lave só a parte de plástico em água morna corrente, uma vez por semana. Deixe secar bem antes de recolocar o frasco.\n\n" +
+                        "⚠️ Inalador de pó: nunca use água.\n\n" +
+                        "🔁 Troque o espaçador a cada 6 a 12 meses, ou antes se houver rachaduras ou válvula endurecida.\n\n" +
+                        "💡 Siga sempre a bula e o manual do seu produto. Em caso de dúvida, fale com seu médico ou farmacêutico.", R.drawable.inalador_limpo_card));
     }
 
     private void adicionarArtigo(final Artigo artigo) {

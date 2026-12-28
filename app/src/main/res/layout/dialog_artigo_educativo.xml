@@ -16,14 +16,24 @@
         android:textSize="22sp"
         android:textStyle="bold" />
 
-    <TextView
-        android:id="@+id/dialog_conteudo"
+    <!-- O peso faz o texto encolher e rolar em telas pequenas, sem empurrar o botão para fora -->
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        tools:text="Conteúdo do artigo aqui..."
-        android:textColor="@color/white"
-        android:textSize="16sp" />
+        android:layout_weight="1"
+        android:fadeScrollbars="false">
+
+        <TextView
+            android:id="@+id/dialog_conteudo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingEnd="10dp"
+            tools:text="Conteúdo do artigo aqui..."
+            android:textColor="@color/white"
+            android:textSize="16sp" />
+
+    </ScrollView>
 
     <Button
         android:id="@+id/dialog_btn_fechar"
